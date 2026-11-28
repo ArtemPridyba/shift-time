@@ -71,6 +71,9 @@ var _seen_level := -1
 var _ticks := 60.0
 ## Real physics ticks per second, for speeds the player feels (`rise_px_per_second`).
 var _real_ticks := 60.0
+## Level units moved this tick, by the tank itself and by pumps (`pour`):
+## the flow shows their net way.
+var _moved := 0
 ## The look; it keeps marks, never references to bodies.
 var look := WaterLook.new()
 ## The world tick the tank shows, from `RoomTime`.
@@ -207,6 +210,7 @@ func restore_state(state: Dictionary) -> void:
 
 func simulate_tick(_tick: int) -> void:
 	flow = 0
+	_moved = 0
 	if powered:
 		var direction := open_flow
 		if turn_after_ticks >= 0:
@@ -216,9 +220,25 @@ func simulate_tick(_tick: int) -> void:
 			if turned():
 				direction = -open_flow
 		var next := clampi(level + direction * _step, 0, LEVEL_MAX)
-		flow = signi(next - level)
+		_moved = next - level
+		flow = signi(_moved)
 		level = next
 	_apply()
+
+
+## Moves the level by up to `units` from outside: a pump that takes the water
+## to another tank or brings it from one (`WaterPump`, level 09). Clamped to
+## the tank; returns the units really moved, so what one tank gives the other
+## receives and no water is made or lost. Runs at the head, after the tank's
+## own `simulate_tick` of the same tick (the pump stands after the tanks).
+func pour(units: int) -> int:
+	var next := clampi(level + units, 0, LEVEL_MAX)
+	var moved := next - level
+	level = next
+	_moved += moved
+	flow = signi(_moved)
+	_apply()
+	return moved
 
 
 func on_time_direction_changed(direction: int) -> void:
@@ -313,6 +333,10 @@ func _draw() -> void:
 		# A film thinner than a pixel has no polygon to triangulate.
 		return
 	var points := _surface_points()
+	# A wave may press the surface down onto the bottom of a nearly empty
+	# tank; a point on the bottom line leaves no polygon to triangulate.
+	for i in points.size():
+		points[i].y = minf(points[i].y, -1.0)
 	var uvs := PackedVector2Array()
 	points.append(Vector2(size.x / 2.0, 0.0))
 	points.append(Vector2(-size.x / 2.0, 0.0))

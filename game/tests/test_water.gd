@@ -365,6 +365,134 @@ func test_player_drowns_when_stuck_under_water_and_the_room_restarts() -> void:
 	await _free_room(room)
 
 
+## A float of its own width (level 09: the bridge is four cells) gets a shape
+## of its own; the scene's shape, shared by every other float, stays as it was.
+func test_float_width_makes_a_shape_of_its_own() -> void:
+	var wide: WaterFloat = (load(FLOAT_PATH) as PackedScene).instantiate()
+	wide.width = 256.0
+	var usual: WaterFloat = (load(FLOAT_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(wide)
+	_tree.root.add_child(usual)
+	check(wide.body_size() == Vector2(256, 32), "a float of width 256 must be 256 px wide, is %s" % wide.body_size())
+	check(usual.body_size() == Vector2(192, 32), "a float without a width keeps the scene's 192 px")
+	var wide_shape := (wide.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
+	check(wide_shape.size.x == 256.0, "the wide float's collision must be as wide as it is drawn")
+	check(((usual.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size.x == 192.0, "the shared shape must stay 192 px")
+	wide.queue_free()
+	usual.queue_free()
+	await _tree.process_frame
+
+
+# --- pumps between tanks (level 09, D225) --------------------------------
+
+## The water is one: a pump takes from one tank what it gives the other, both
+## pumps in one tick included, and under Shift it all runs back without jumps.
+func test_pumps_move_the_same_water_both_ways() -> void:
+	var room := _pump_room(true)
+	var r: Water = room.get_node("R")
+	var m: Water = room.get_node("M")
+	var t: Water = room.get_node("T")
+	var p1: WaterPump = room.get_node("P1")
+	var p2: WaterPump = room.get_node("P2")
+	var world := TimeWorld.from_config(Content.time())
+	var objects: Array = room.get_children()
+	var totals_ok := true
+	var levels: Array[Dictionary] = []
+	world.tick(FWD, objects)
+	for i in 400:
+		if i == 150:
+			p2.powered = true
+		world.tick(FWD, objects)
+		totals_ok = totals_ok and r.level + m.level + t.level + p1.drained == Water.LEVEL_MAX
+		levels.append({"r": r.level, "m": m.level, "t": t.level})
+	check(totals_ok, "R + M + T + drained must stay one tank of water on every tick")
+	check(r.level == 0 and m.level == 0 and t.level == Water.LEVEL_MAX, "R must end in T through M")
+	check(p1.drained == 0, "routed to M, nothing may go down the drain")
+	var steps_ok := true
+	var previous := {"r": r.level, "m": m.level, "t": t.level}
+	var back_ok := true
+	for i in 500:
+		world.tick(BACK, objects)
+		totals_ok = totals_ok and r.level + m.level + t.level + p1.drained == Water.LEVEL_MAX
+		for key: String in ["r", "m", "t"]:
+			var now := int({"r": r.level, "m": m.level, "t": t.level}[key])
+			steps_ok = steps_ok and absi(now - int(previous[key])) <= p1.step() + p2.step()
+			previous[key] = now
+	check(totals_ok, "under Shift the water must stay one tank as well")
+	check(steps_ok, "under Shift every level must move by at most a pump step a tick")
+	check(r.level == Water.LEVEL_MAX and m.level == 0 and t.level == 0, "rewound to frame 0 R must be full again")
+	for i in 200:
+		world.tick(FWD, objects)
+		back_ok = back_ok and levels[i] == {"r": r.level, "m": m.level, "t": t.level}
+	check(back_ok, "releasing Shift must replay the recorded pumping (rule A)")
+	room.free()
+
+
+## Its route lever off, the pump sends the water down the drain; once there
+## is nothing to move, the room stands still and the history stops growing.
+func test_pump_routed_off_drains_and_then_holds() -> void:
+	var room := _pump_room(false)
+	var r: Water = room.get_node("R")
+	var m: Water = room.get_node("M")
+	var p1: WaterPump = room.get_node("P1")
+	var world := TimeWorld.from_config(Content.time())
+	var objects: Array = room.get_children()
+	world.tick(FWD, objects)
+	for i in 30:
+		world.tick(FWD, objects)
+	check(r.flow < 0 and m.flow == 0 and m.level == 0, "routed to the drain, R must fall and M stay empty")
+	check(r.level + p1.drained == Water.LEVEL_MAX, "what leaves R must be counted down the drain")
+	for i in 400:
+		world.tick(FWD, objects)
+	var frames := world.timeline.size()
+	for i in 120:
+		world.tick(FWD, objects)
+	check(r.level == 0 and r.flow == 0, "an empty R must stand still")
+	check(world.timeline.size() == frames, "a pump with nothing to move must not grow the history")
+	check(p1.to_drain(), "the lever off must route the pump to the drain")
+	(room.get_node("V1") as Lever).on = true
+	check(not p1.to_drain(), "the lever on must route the pump to its target")
+	room.free()
+
+
+## R, M and T in a room with route lever V1 (on or off), P1 (R to M by V1)
+## and P2 (M to T, off); the pumps after the tanks, as in level 09.
+func _pump_room(v1_on: bool) -> Node2D:
+	var room := Node2D.new()
+	var r := _tank(Water.LEVEL_MAX, false, -1)
+	r.name = "R"
+	r.object_id = "r"
+	var m := _tank(0, false, 1)
+	m.name = "M"
+	m.object_id = "m"
+	var t := _tank(0, false, 1)
+	t.name = "T"
+	t.object_id = "t"
+	var v1: Lever = (load(LEVER_PATH) as PackedScene).instantiate()
+	v1.name = "V1"
+	v1.object_id = "v1"
+	v1.on = v1_on
+	for node: Node in [r, m, t, v1]:
+		room.add_child(node)
+	var p1 := WaterPump.new()
+	p1.name = "P1"
+	p1.object_id = "p1"
+	p1.source_id = "r"
+	p1.target_id = "m"
+	p1.route_id = "v1"
+	p1.powered = true
+	p1.configure(5.0, Content.time())
+	room.add_child(p1)
+	var p2 := WaterPump.new()
+	p2.name = "P2"
+	p2.object_id = "p2"
+	p2.source_id = "m"
+	p2.target_id = "t"
+	p2.configure(2.5, Content.time())
+	room.add_child(p2)
+	return room
+
+
 # --- helpers ----------------------------------------------------------------
 
 func _tank(level: int, powered: bool, flow: int) -> Water:

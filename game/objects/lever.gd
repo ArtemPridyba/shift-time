@@ -54,7 +54,9 @@ func wheel_angle() -> float:
 		var water := node as Water
 		if water != null and targets.has(water.object_id):
 			return water.look.valve_angle(float(water.level) / Water.LEVEL_MAX)
-	return 0.0
+	# A valve that controls no water (a route of a pump, level 09) stands a
+	# quarter turn round while on.
+	return PI / 2.0 if on else 0.0
 
 
 func _ready() -> void:

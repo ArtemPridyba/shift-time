@@ -10,15 +10,32 @@ const BODY_COLOR := Color("#6b717a")
 const ACCENT_COLOR := Color("#7FE8FF")
 
 
+## The float's width in px; 0 keeps the scene's shape (192 px). A level sets
+## it for a float of another width (level 09: the bridge is four cells); the
+## float then gets a shape of its own, the scene's shape stays shared.
+@export var width := 0.0
+
+
 func _init() -> void:
 	sync_to_physics = true
 
 
+func _ready() -> void:
+	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if width > 0.0 and shape != null and shape.shape is RectangleShape2D:
+		var own := RectangleShape2D.new()
+		own.size = Vector2(width, (shape.shape as RectangleShape2D).size.y)
+		shape.shape = own
+
+
 func body_size() -> Vector2:
+	var size := Vector2(192, 32)
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if shape != null and shape.shape is RectangleShape2D:
-		return (shape.shape as RectangleShape2D).size
-	return Vector2(192, 32)
+		size = (shape.shape as RectangleShape2D).size
+	if width > 0.0:
+		size.x = width
+	return size
 
 
 func _draw() -> void:
