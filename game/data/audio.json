@@ -7,10 +7,10 @@
 	"rewind_pitch_max": 1.5,
 	"positional": { "max_distance_px": 2600, "attenuation": 1.0, "panning": 0.5 },
 	"sounds": {
-		"time_rewind_start": { "db": -13.0 },
-		"time_rewind_loop": { "db": -13.3, "loop": true },
-		"time_rewind_gust": { "db": -14.1, "loop": true },
-		"time_rewind_end": { "db": -15.0 },
+		"time_rewind_start": { "db": -7.7 },
+		"time_rewind_loop": { "db": -10.5, "loop": true },
+		"time_rewind_gust": { "db": -9.2, "loop": true },
+		"time_rewind_end": { "db": -8.1 },
 		"step_1": { "db": -10.0 },
 		"step_2": { "db": -10.0 },
 		"step_3": { "db": -9.0 },
@@ -49,7 +49,7 @@
 		"ui_click": { "db": -8.0 },
 		"level_done": { "db": -5.0 }
 	},
-	"time": { "loop": "time_rewind_loop", "gust": "time_rewind_gust", "gust_speed": 0.7, "gust_motion": 0.35, "gust_kick": 0.3, "gust_rise_seconds": 0.35, "gust_fall_seconds": 0.9, "pitch_follow": 0.5, "pinned_db": -10.0, "fade_seconds": 0.1 },
+	"time": { "loop": "time_rewind_loop", "gust": "time_rewind_gust", "gust_speed": 0.7, "gust_motion": 0.35, "gust_kick": 0.3, "gust_rise_seconds": 0.35, "gust_fall_seconds": 0.9, "pitch_follow": 1.0, "pinned_db": -10.0, "fade_seconds": 0.1 },
 	"heroine": {
 		"steps": ["step_1", "step_2", "step_3", "step_4"],
 		"step_px": 55,
