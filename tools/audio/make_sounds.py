@@ -260,61 +260,329 @@ def sound(name: str, loop: float = 0.0, reverse: bool = True, about: str = ""):
     return deco
 
 
-# Time: what Shift sounds like (played by the time sound and the rewind loop).
+# Shift is the whistle of wind (C1, Boris 28.11, by his two examples): noise
+# through a narrow resonance around 600 Hz whose pitch rises with the gust and
+# falls as it passes, over a softer wide band of air; almost nothing above
+# 3 kHz. A natural sound everyone knows and stops noticing, so pressing Shift a
+# hundred times never tires. `q` is how narrow the whistle is; `body` the wide
+# band under it; `rumble` the low push of the air.
+# `palette` colours the whistle in the game's own way: "duct" blows it through
+# an iron air duct, "flywheel" lays a heavy flywheel spinning under it, "echo"
+# adds its own echo run backwards, so it swells into every gust.
+# WIND picks the variant (`--wind` overrides it).
+_WHISTLE = {"center": 600.0, "q": 22.0, "body": 0.3, "second": 0.04, "rumble": 0.45, "top": 3000.0, "palette": ""}
+WINDS = {
+    "whistle": _WHISTLE,
+    "wide": dict(_WHISTLE, q=7.0, body=0.45, second=0.05, rumble=0.55),
+    "duct": dict(_WHISTLE, palette="duct"),
+    "flywheel": dict(_WHISTLE, palette="flywheel"),
+    "echo": dict(_WHISTLE, palette="echo"),
+    "grains": dict(_WHISTLE, palette="grains"),
+    "vortex": dict(_WHISTLE, palette="vortex"),
+    "inhale": dict(_WHISTLE, palette="inhale"),
+    "frozen": dict(_WHISTLE, palette="frozen"),
+    # Not wind at all, only its motion (rise, gusts, fall): other voices for Shift.
+    "harp": dict(_WHISTLE, voice="harp"),
+    "dust": dict(_WHISTLE, voice="dust"),
+    "tape": dict(_WHISTLE, voice="tape"),
+    "glass": dict(_WHISTLE, voice="glass"),
+}
+# The strong layer the game fades in as the rewind speeds up and the world moves:
+# the same wind, higher, wider and pushier.
+GUST = {"center": 1.22, "q": 0.55, "body": 1.6, "rumble": 1.3}
+WIND = "whistle"
 
-@sound("time_rewind_start", reverse=False, about="Shift pressed: the tape catches and spins up backwards")
-def time_rewind_start(rng):
-    n = n_of(0.6)
+
+def _resonance(x, centers, q):
+    """A state-variable band-pass whose centre moves per sample: a whistle that glides."""
+    out = np.empty_like(x)
+    f = 2.0 * np.sin(np.pi * np.clip(centers, 20.0, SR / 6) / SR)
+    damp = 1.0 / q
+    low = band = 0.0
+    for k in range(len(x)):
+        high = x[k] - low - damp * band
+        band += f[k] * high
+        low += f[k] * band
+        out[k] = band
+    return out
+
+
+def _wind(rng, n, centers, w, spin=None, loop=False):
+    """The whistle of wind for the band centres `centers` (Hz per sample);
+    `spin` is the flywheel's turns a second per sample, `loop` a seamless loop."""
+    if w.get("voice"):
+        drive = np.asarray(centers, dtype=float) / w["center"]
+        return VOICES[w["voice"]](rng, len(drive), drive, loop)
+    x = _resonance(colored(rng, n, -1.0), centers, w["q"])
+    x /= np.std(x) + 1e-12
+    x += w["second"] * _resonance(colored(rng, n, -1.0), centers * 2.0, w["q"]) / 0.3
+    body = swept_noise(rng, n, centers, 0.9, -1.0)
+    x += w["body"] * body
+    x += w["rumble"] * lowpass(colored(rng, n, -2.0), 250)
+    x = lowpass(x, w["top"], 2)
+    x /= np.std(x) + 1e-12
+    if w["palette"] == "duct":
+        pipe = resonate(x, [125.0 * k for k in range(1, 12)], 35.0, [1.0 / np.sqrt(k) for k in range(1, 12)])
+        x = 0.55 * x + 0.8 * pipe / (np.std(pipe) + 1e-12)
+    elif w["palette"] == "flywheel":
+        turns = np.full(n, 18.0) if spin is None else spin
+        phase = 2 * np.pi * np.cumsum(turns) / SR
+        hum = sum(a * np.sin(k * phase) for k, a in ((3, 1.0), (6, 0.5), (9, 0.25), (12, 0.12)))
+        hum *= 1.0 + 0.3 * np.sin(phase)
+        whir = bandpass(rng.standard_normal(n), 180, 420) * (1.0 + 0.6 * np.sin(phase))
+        x += 0.55 * hum + 0.25 * whir / (np.std(whir) + 1e-12)
+    elif w["palette"] == "echo":
+        ir = reverb_ir(rng, 1.6, 2200.0, 0.02)
+        if loop:
+            k = len(x)
+            back = np.fft.irfft(np.fft.rfft(x[::-1], k) * np.fft.rfft(np.pad(ir, (0, max(0, k - len(ir))))[:k], k), k)[::-1]
+        else:
+            back = signal.fftconvolve(x[::-1], ir)[: len(x)][::-1]
+        x = x + 0.9 * back / (np.std(back) + 1e-12)
+    elif w["palette"] == "grains":
+        x = _reversed_grains(x, 0.1, loop)
+    elif w["palette"] == "vortex":
+        x = _vortex(x, loop)
+    elif w["palette"] == "inhale" and loop:
+        x = x * _inhales(len(x))
+    elif w["palette"] == "frozen":
+        x = _smear(rng, x, 0.35, loop)
+    return x
+
+
+def _reversed_grains(x, seconds, loop):
+    """The sound cut into short grains, each played backwards and overlapped:
+    the same wind, flowing against the grain."""
+    size = n_of(seconds) // 2 * 2
+    hop = size // 2
+    win = np.hanning(size)
+    n = len(x)
+    src = np.concatenate([x, x[:size]]) if loop else np.pad(x, (0, size))
+    out = np.zeros(n + size)
+    for start in range(-hop, n, hop):
+        idx = np.arange(start, start + size)
+        seg = src[idx % len(src)] if loop else np.where((idx >= 0) & (idx < n), src[np.clip(idx, 0, len(src) - 1)], 0.0)
+        out[max(start, 0):start + size] += (seg[::-1] * win)[max(-start, 0):]
+    return out[:n]
+
+
+def _vortex(x, loop):
+    """The whistle circling round the listener: two copies swing nearer and
+    farther, so the pitch sways (Doppler) and the loudness turns."""
+    n = len(x)
     t = times(n)
-    up = swell(n, 2.2)
-    x = 0.55 * swept_noise(rng, n, np.geomspace(6000, 700, n), 0.55) * up
-    boom = thump(n_of(0.7), 70, 42, 0.18)[::-1][-n:]
-    x += 0.9 * boom
-    f = np.geomspace(240, 1500, n) * (1 + 0.012 * np.sin(2 * np.pi * 9 * t))
-    x += 0.18 * (sine(f, n) + 0.35 * sine(f * 2, n)) * swell(n, 1.4)
-    catch = clank(rng, 0.12, 2300, bright=0.6, body=0.2, ring=0.15)
-    place(x, catch, n - len(catch) + n_of(0.02), 0.35)
-    return fade(x, 0.01, 0.006)
+    turn = 0.75 if not loop else round(0.75 * 6.0) / 6.0
+    phase = 2 * np.pi * turn * t
+    out = np.zeros(n)
+    for offset in (0.0, np.pi):
+        delay = n_of(0.006) * (1.0 + np.sin(phase + offset))
+        pos = np.arange(n) - delay
+        y = np.interp(pos % n, np.arange(n), x) if loop else np.interp(pos, np.arange(n), x, left=0.0)
+        out += y * (1.0 + 0.55 * np.sin(phase + offset + np.pi / 2))
+    return out
 
 
-@sound("time_rewind_loop", loop=2.4, reverse=False, about="Shift held: tape whir, reversed clock ticks, a low flutter")
-def time_rewind_loop(rng):
-    length, xf = 2.4, 0.3
-    n = n_of(length + xf)
+def _inhales(n):
+    """Gusts played backwards: each swells slowly and breaks off short."""
+    env = np.full(n, 0.45)
+    t = times(n)
+    for at, rise in ((1.6, 1.3), (3.9, 1.7), (5.7, 1.2), (7.6, 1.3)):
+        shape = np.clip((t - (at - rise)) / rise, 0.0, 1.0) ** 2.2
+        shape *= np.clip((at + 0.12 - t) / 0.12, 0.0, 1.0)
+        env = np.maximum(env, 0.45 + 0.75 * shape)
+    return env
+
+
+def _smear(rng, x, seconds, loop):
+    """The sound frozen in time: its spectrum blurred over `seconds` with
+    random phases, a glassy wind that hangs in the air."""
+    size, hop = 2048, 512
+    k = int(seconds * SR / hop)
+    src = np.concatenate([x[-size:], x, x[:size]]) if loop else np.pad(x, (size, size))
+    _, _, z = signal.stft(src, SR, nperseg=size, noverlap=size - hop)
+    mag = np.abs(z)
+    kernel = np.hanning(2 * k + 1)
+    kernel /= kernel.sum()
+    mag = np.apply_along_axis(lambda row: np.convolve(row, kernel, mode="same"), 1, mag)
+    z = mag * np.exp(1j * rng.uniform(0, 2 * np.pi, mag.shape))
+    _, y = signal.istft(z, SR, nperseg=size, noverlap=size - hop)
+    y = y[size:size + len(x)]
+    return 0.35 * x / (np.std(x) + 1e-12) + y / (np.std(y) + 1e-12)
+
+
+# --- other voices for Shift: the gust's motion, a new sound --------------------
+# `drive` is the gust's strength per sample (about 0.7 calm .. 1.3 strong).
+
+def _slow(rng, n, rate, loop):
+    """A smooth random wander 0..1 at about `rate` Hz (seamless over a 6 s loop)."""
+    if loop:
+        return 0.5 + 0.5 * (lfo(n, [rate, rate * 1.7, rate * 2.9], 1.0, 6.0, rng) - 1.0)
+    x = lowpass(rng.standard_normal(n + SR), rate, 2)[SR:]
+    return np.clip(0.5 + x / (4 * np.std(x) + 1e-12), 0.0, 1.0)
+
+
+def _voice_harp(rng, n, drive, loop):
+    """An aeolian harp: wind singing in the crane's cables. Overtones of a low
+    string come and go; a stronger gust wakes higher ones."""
+    t = times(n)
+    f0 = 98.0
+    x = np.zeros(n)
+    for k in range(2, 11):
+        wake = 1.0 / (1.0 + np.exp(-(drive * 9.0 - k) / 0.8))
+        level = _slow(rng, n, 0.25 + 0.05 * k, loop) ** 1.5 * wake / np.sqrt(k)
+        f = f0 * k * (1.0 + 0.002 * np.sin(2 * np.pi * (0.5 if not loop else 3 / 6.0) * t + rng.uniform(0, 6.3)))
+        x += level * sine(f, n, rng.uniform(0, 6.3))
+        breath = bandpass(rng.standard_normal(n), f0 * k * 0.985, f0 * k * 1.015, 1)
+        x += 0.6 * level * breath / (np.std(breath) + 1e-12) * 0.15
+    air = lowpass(colored(rng, n, -1.0), 1200) * 0.08
+    return lowpass(x + air * drive, 2500, 2)
+
+
+# G major pentatonic, in tune, kept to the middle (C1: the low G and the high G
+# stood out; the rewind's speed-up lifts the pitch a little more).
+DUST_NOTES = [440.0, 493.9, 587.3, 659.3]
+
+
+def _chime(f, swell, fall=0.1, forward=False):
+    """One clean glassy chime: almost a sine with a faint second partial.
+    Backwards (default) it swells for `swell` seconds and fades in `fall`;
+    no hard edge anywhere, so a cloud of them never pricks the ear."""
+    if forward:
+        m = n_of(0.9)
+        t = times(m)
+        env = np.clip(t / 0.012, 0.0, 1.0) * np.exp(-t / 0.28)
+    else:
+        m = n_of(swell + fall)
+        t = times(m)
+        up = np.clip(t / swell, 0.0, 1.0) ** 2.0
+        down = np.cos(np.clip((t - swell) / fall, 0.0, 1.0) * np.pi / 2) ** 2
+        env = up * down
+    return env * (sine(f, m) + 0.1 * sine(2.0 * f, m) + 0.02 * sine(3.0 * f, m))
+
+
+def _voice_dust(rng, n, drive, loop):
+    """Dust flying back: a sparse cloud of clean chimes, each backwards (swelling
+    in, fading soft), more of them as the gust grows; a little room around them."""
+    x = np.zeros(n)
+    for at in poisson_times(rng, 9.0, n / SR):
+        i = min(int(at * SR), n - 1)
+        if rng.uniform() > (drive[i] - 0.6) * 1.5:
+            continue
+        chime = _chime(rng.choice(DUST_NOTES), rng.uniform(0.2, 0.45))
+        start = i - len(chime) // 2
+        place(x, chime * rng.uniform(0.35, 1.0), start)
+        if loop:
+            if start < 0:
+                place(x, chime, start + n)
+            if start + len(chime) > n:
+                place(x, chime, start - n)
+    return reverb(x, rng, 1.1, 0.12, 3000, loop=loop)[:n] if loop else reverb(x, rng, 1.1, 0.12, 3000)[:n]
+
+
+def _dust_start(rng):
+    """Shift pressed: three chimes rising, each backwards, gathering into the cloud."""
+    x = np.zeros(n_of(1.0))
+    for k, f in enumerate([493.9, 587.3, 659.3]):
+        place(x, _chime(f, 0.24 + 0.06 * k) * (0.6 + 0.12 * k), n_of(0.08 * k))
+    return reverb(x, rng, 1.1, 0.12, 3000)[: len(x)]
+
+
+def _dust_end(rng):
+    """Shift released: one chime rings forward — time runs on."""
+    x = _chime(587.3, 0.0, forward=True) + 0.35 * _chime(784.0, 0.0, forward=True)
+    return reverb(x, rng, 1.1, 0.12, 3000)
+
+
+def _voice_tape(rng, n, drive, loop):
+    """A warm chord off a tape running backwards: its pitch follows the tape's
+    speed, its swells are reversed (swelling in, cut soft)."""
+    t = times(n)
+    speed = np.clip(0.55 + 0.45 * drive, 0.6, 1.15)
+    wow = 1.0 + 0.008 * np.sin(2 * np.pi * (0.5 if loop else 0.45) * t)
+    x = np.zeros(n)
+    for f, a in ((146.8, 1.0), (174.6, 0.7), (220.0, 0.8), (329.6, 0.45), (440.0, 0.25)):
+        ff = f * speed * wow
+        x += a * (sine(ff, n, rng.uniform(0, 6.3)) + 0.3 * sine(ff * 2.0, n) + 0.12 * sine(ff * 3.0, n))
+    swells = np.zeros(n)
+    period = 1.5 if loop else 1.2
+    for k in range(int(np.ceil(n / n_of(period))) + 1):
+        m = n_of(period)
+        shape = np.linspace(0.0, 1.0, m) ** 2.5
+        cut = n_of(0.12)
+        shape[-cut:] *= np.cos(np.linspace(0.0, np.pi / 2, cut)) ** 2
+        place(swells, shape, k * m)
+    x *= 0.55 + 0.45 * swells
+    hiss = highpass(colored(rng, n, -1.0), 2000) * 0.015
+    return lowpass(x * drive + hiss, 2200, 2)
+
+
+def _voice_glass(rng, n, drive, loop):
+    """A wet finger round a glass: pure tones beating slowly, swelling with the gust."""
     t = times(n)
     x = np.zeros(n)
-    # The spool's whine, wobbling (integer cycles over the loop).
-    f = 1150 * (1 + 0.035 * np.sin(2 * np.pi * (5 / length) * t))
-    x += 0.07 * (sine(f, n) + 0.4 * sine(f * 2.01, n))
-    # Reversed clock ticks every 0.3 s: a swell that ends on the tick.
-    tick = clank(rng, 0.16, 3100, bright=0.8, body=0.25, ring=0.12)
-    tick = reverb(tick, rng, 0.35, 0.3, 5000)[: n_of(0.3)][::-1]
-    step = n_of(0.3)
-    for k in range(int(np.ceil(n / step)) + 1):
-        place(x, tick, k * step - len(tick) + n_of(0.004), 0.45 if k % 2 else 0.32)
-    # Garbled reversed blips: speech of the world run backwards.
-    for at in poisson_times(rng, 9.0, length + xf):
-        m = n_of(rng.uniform(0.05, 0.12))
-        blip = modal(rng, m, rng.choice([520, 660, 780, 990, 1170, 1320]), [1, 2.0, 3.1], [0.04, 0.025, 0.015])
-        place(x, blip[::-1] * swell(m, 0.5), n_of(at), 0.1)
-    # Air rushing past, trembling.
-    air = highpass(colored(rng, n, -1.0), 1800) * lfo(n, [6.0], 0.35, length)
-    x += 0.09 * air
-    # A low flutter of the whole hall.
-    x += 0.12 * (sine(55, n) + 0.5 * sine(110, n)) * lfo(n, [1.25], 0.4, length)
+    for f, a in ((523.3, 1.0), (784.0, 0.5), (1046.5, 0.18)):
+        beat = 1.2 if not loop else 7 / 6.0
+        x += a * (sine(f, n) + sine(f + beat, n, 1.0))
+    rub = bandpass(colored(rng, n, -1.0), 480, 1150) * 0.08
+    level = np.clip(drive - 0.35, 0.0, 1.2)
+    return lowpass((x + rub) * level, 3000, 2)
+
+
+VOICES = {"harp": _voice_harp, "dust": _voice_dust, "tape": _voice_tape, "glass": _voice_glass}
+
+
+# Time: what Shift sounds like (played by the time sound and the rewind loop).
+
+@sound("time_rewind_start", reverse=False, about="Shift pressed: the wind whistles up as a gust comes (C1; WIND picks the voice)")
+def time_rewind_start(rng):
+    w = WINDS[WIND]
+    if w.get("voice") == "dust":
+        return _dust_start(rng)
+    n = n_of(1.0)
+    t = times(n)
+    rise = np.clip(t / 0.45, 0.0, 1.0)
+    rise = rise * rise * (3 - 2 * rise)
+    settle = np.clip((t - 0.45) / 0.45, 0.0, 1.0)
+    env = rise * (1.0 - 0.45 * settle)
+    centers = w["center"] * (0.7 + 0.38 * rise - 0.08 * settle)
+    x = _wind(rng, n, centers, w, spin=18.0 * (0.55 + 0.45 * rise)) * env
+    return fade(x, 0.03, 0.25)
+
+
+@sound("time_rewind_loop", loop=6.0, reverse=False, about="Shift held: the wind whistles on, rising and falling with the gusts (C1)")
+def time_rewind_loop(rng):
+    w = WINDS[WIND]
+    length, xf = 6.0, 1.0
+    n = n_of(length + xf)
+    gusts = lfo(n, [0.17, 0.33, 0.5], 1.0, length, rng) - 1.0
+    centers = w["center"] * 2 ** (0.18 * gusts)
+    x = _wind(rng, n, centers, w, loop=True) * (1.0 + 0.35 * gusts)
     return seamless(x, xf)
 
 
-@sound("time_rewind_end", reverse=False, about="Shift released: the world snaps back to play")
+@sound("time_rewind_gust", loop=6.0, reverse=False, about="Shift held, the strong layer: gusts the game fades in as the rewind speeds up and the world rolls back (C1)")
+def time_rewind_gust(rng):
+    w = WINDS[WIND]
+    w = dict(w, center=w["center"] * GUST["center"], q=w["q"] * GUST["q"], body=w["body"] * GUST["body"], rumble=w["rumble"] * GUST["rumble"])
+    length, xf = 6.0, 1.0
+    n = n_of(length + xf)
+    gusts = lfo(n, [0.33, 0.67, 1.0], 1.0, length, rng) - 1.0
+    centers = w["center"] * 2 ** (0.25 * gusts)
+    x = _wind(rng, n, centers, w, spin=np.full(n, 24.0), loop=True) * (1.0 + 0.5 * gusts)
+    return seamless(x, xf)
+
+
+@sound("time_rewind_end", reverse=False, about="Shift released: the whistle falls and the gust passes (C1)")
 def time_rewind_end(rng):
-    n = n_of(0.5)
+    w = WINDS[WIND]
+    if w.get("voice") == "dust":
+        return _dust_end(rng)
+    n = n_of(0.9)
     t = times(n)
-    x = 0.6 * swept_noise(rng, n, np.geomspace(900, 5000, n), 0.5) * decay(n, 0.09, 0.004)
-    x += 0.8 * thump(n, 95, 55, 0.07)
-    f = np.geomspace(1500, 260, n)
-    x += 0.15 * (sine(f, n) + 0.3 * sine(f * 2, n)) * decay(n, 0.12, 0.002)
-    x += 0.2 * clank(rng, 0.5, 1900, bright=0.5, body=0.0, ring=0.12)
-    return fade(x, 0.002, 0.05)
+    env = np.clip(t / 0.05, 0.0, 1.0) * np.exp(-np.maximum(t - 0.05, 0.0) / 0.25)
+    centers = w["center"] * np.geomspace(1.0, 0.65, n)
+    x = _wind(rng, n, centers, w, spin=np.geomspace(18.0, 9.0, n)) * env
+    return fade(x, 0.02, 0.25)
 
 
 # The heroine (live: always forward, no reversed twin).
@@ -410,13 +678,16 @@ def valve(rng):
     return reverb(fade(x), rng, 0.9, 0.18)
 
 
-@sound("pickup", about="a small iron thing taken in hand")
+@sound("pickup", about="a hand takes an iron thing: a muffled tunk and cloth (C1: no bright ring)")
 def pickup(rng):
-    n = n_of(0.25)
-    x = 0.4 * modal(rng, n, 2100, [1, 1.52, 2.73, 3.9], [0.07, 0.05, 0.03, 0.02])
-    x += 0.35 * swept_noise(rng, n, np.geomspace(900, 2400, n), 0.6) * env_ar(n, 0.02, 0.05)
-    x += 0.3 * burst(rng, n, 2000, 8000, 0.003)
-    return fade(x, 0.001, 0.03)
+    n = n_of(0.3)
+    x = 0.5 * modal(rng, n, 410, [1, 2.3, 3.9], [0.06, 0.035, 0.02], [1.0, 0.4, 0.15])
+    x += 0.5 * thump(n, 190, 140, 0.03)
+    m = n_of(0.12)
+    cloth = bandpass(colored(rng, m, -1.0), 350, 1800) * env_ar(m, 0.02, 0.03)
+    place(x, 0.25 * cloth, 0)
+    x = lowpass(x, 1800, 2)
+    return fade(x, 0.004, 0.04)
 
 
 @sound("drop", about="an iron thing put down on the floor")
@@ -428,11 +699,14 @@ def drop(rng):
     return reverb(fade(x), rng, 0.7, 0.14)
 
 
-@sound("plate", about="a time plate under the boot: a heavy click and a pneumatic hiss")
+@sound("plate", about="a time plate under the boot: a muffled heavy click and a pneumatic hiss")
 def plate(rng):
     n = n_of(0.5)
+    # C1: the click is muffled (lowpass, softer contact); the draws stay as
+    # before, so the hiss is the same one the team liked.
     x = 0.8 * modal(rng, n, 560, [1, 2.5, 4.1], [0.06, 0.04, 0.02]) + 0.9 * thump(n, 130, 85, 0.04)
-    x += 0.5 * burst(rng, n, 1000, 7000, 0.004)
+    x += 0.25 * burst(rng, n, 600, 2500, 0.006)
+    x = fade(lowpass(x, 1600, 2), 0.004, 0.0)
     m = n_of(0.3)
     hiss = highpass(rng.standard_normal(m), 3000) * env_ar(m, 0.01, 0.08)
     place(x, 0.18 * hiss, n_of(0.04))
@@ -555,35 +829,37 @@ def cart_roll(rng):
 
 # Level 05: the crane and the collapse.
 
-@sound("crane_break", about="the crane breaks loose and screeches down its rail")
+@sound("crane_break", about="the crane breaks loose and groans down its rail (C1: lower, no high screech)")
 def crane_break(rng):
     n = n_of(3.2)
     t = times(n)
     x = np.zeros(n)
-    place(x, clank(rng, 1.2, 520, bright=1.2, body=1.0, ring=0.8), 0)
-    snap = 0.8 * burst(rng, n_of(0.1), 1500, 9000, 0.01)
+    place(x, clank(rng, 1.2, 420, bright=0.4, body=1.0, ring=0.6), 0)
+    snap = 0.4 * lowpass(burst(rng, n_of(0.1), 600, 3000, 0.01), 2500)
     place(x, snap, 0)
-    screech_env = env_ar(n, 0.25, 0.9) * np.clip((2.95 - t) / 0.4, 0.0, 1.0)
-    for f, a in ((1900, 0.12), (2650, 0.08), (3700, 0.04)):
-        wob = f * (1 + 0.02 * np.sin(2 * np.pi * rng.uniform(4, 7) * t) + 0.01 * rng.standard_normal(n).cumsum() / np.sqrt(n))
-        x += a * sine(wob, n) * screech_env
-    x += 0.35 * swept_noise(rng, n, np.geomspace(1600, 900, n), 0.4) * screech_env
-    x += 0.5 * lowpass(colored(rng, n, -2.0), 200) * env_ar(n, 0.2, 1.2)
+    groan_env = env_ar(n, 0.3, 0.9) * np.clip((2.95 - t) / 0.4, 0.0, 1.0)
+    for f, a in ((620, 0.09), (930, 0.05), (1240, 0.025)):
+        wob = f * (1 + 0.015 * np.sin(2 * np.pi * rng.uniform(3, 5) * t) + 0.01 * rng.standard_normal(n).cumsum() / np.sqrt(n))
+        x += a * sine(wob, n) * groan_env
+    x += 0.3 * swept_noise(rng, n, np.geomspace(900, 450, n), 0.5) * groan_env
+    x += 0.55 * lowpass(colored(rng, n, -2.0), 200) * env_ar(n, 0.2, 1.2)
     for at in poisson_times(rng, 8.0, 2.6, 0.2):
-        place(x, 0.12 * modal(rng, n_of(0.05), rng.uniform(2500, 4000), [1, 1.6], [0.01, 0.006]), n_of(at))
-    return reverb(fade(x, 0.0005, 0.3), rng, 1.8, 0.3, 2800)
+        place(x, 0.08 * modal(rng, n_of(0.05), rng.uniform(900, 1500), [1, 1.6], [0.012, 0.007]), n_of(at))
+    x = lowpass(x, 3000, 2)
+    return reverb(fade(x, 0.003, 0.3), rng, 1.8, 0.3, 2400)
 
 
-@sound("crane_brake", about="the crane's brake: a squeal and a clunk")
+@sound("crane_brake", about="the crane's brake: a low moan of the shoes and a clunk (C1: no squeal)")
 def crane_brake(rng):
     n = n_of(1.2)
     t = times(n)
-    env = env_ar(n, 0.04, 0.35)
-    f = 2400 * (1 + 0.01 * np.sin(2 * np.pi * 6 * t))
-    x = 0.25 * (sine(f, n) + 0.4 * sine(f * 2.02, n) + 0.2 * sine(f * 0.5, n)) * env
-    x += 0.2 * bandpass(rng.standard_normal(n), 1500, 6000) * env
-    place(x, clank(rng, 0.6, 330, bright=0.7, body=1.0, ring=0.5), n_of(0.45))
-    return reverb(fade(x, 0.002, 0.1), rng, 1.4, 0.25, 3000)
+    env = env_ar(n, 0.08, 0.3)
+    f = 780 * (1 + 0.012 * np.sin(2 * np.pi * 5 * t))
+    x = 0.12 * (sine(f, n) + 0.35 * sine(f * 1.51, n) + 0.3 * sine(f * 0.5, n)) * env
+    x += 0.2 * bandpass(rng.standard_normal(n), 300, 1800) * env
+    place(x, clank(rng, 0.6, 300, bright=0.35, body=1.0, ring=0.4), n_of(0.45))
+    x = lowpass(x, 2500, 2)
+    return reverb(fade(x, 0.004, 0.1), rng, 1.4, 0.25, 2400)
 
 
 @sound("quake", about="a push of the collapse: a deep blast, rumble and falling stones")
@@ -751,20 +1027,22 @@ def ambience_factory(rng):
     return seamless(x, xf)
 
 
-@sound("ui_move", reverse=False, about="menu: focus moves to another button")
+@sound("ui_move", reverse=False, about="menu: focus moves, a soft felt thup with no click (C1)")
 def ui_move(rng):
-    n = n_of(0.08)
-    x = 0.6 * modal(rng, n, 2600, [1, 2.4], [0.012, 0.008]) + 0.2 * burst(rng, n, 3000, 9000, 0.0015)
-    return fade(x, 0.0003, 0.02)
+    n = n_of(0.12)
+    x = thump(n, 330, 240, 0.03) * np.clip(times(n) / 0.006, 0.0, 1.0)
+    x += 0.15 * bandpass(rng.standard_normal(n), 200, 900) * env_ar(n, 0.006, 0.02)
+    x = lowpass(x, 900, 2)
+    return fade(x, 0.004, 0.04)
 
 
-@sound("ui_click", reverse=False, about="menu: a button pressed, like a relay")
+@sound("ui_click", reverse=False, about="menu: a button pressed, a soft muffled relay (C1)")
 def ui_click(rng):
     n = n_of(0.2)
-    x = 0.7 * burst(rng, n, 2000, 9000, 0.0025) + 0.6 * modal(rng, n, 1500, [1, 2.2, 3.7], [0.03, 0.018, 0.01])
-    x += 0.5 * thump(n, 230, 170, 0.02)
-    place(x, 0.35 * burst(rng, n_of(0.05), 2500, 9000, 0.002) + 0.25 * modal(rng, n_of(0.05), 1900, [1, 2.2], [0.012, 0.008]), n_of(0.035))
-    return reverb(fade(x, 0.0003, 0.03), rng, 0.5, 0.08)
+    x = 0.5 * thump(n, 210, 150, 0.025) + 0.4 * modal(rng, n, 560, [1, 2.2, 3.7], [0.025, 0.014, 0.008], [1.0, 0.35, 0.12])
+    place(x, 0.2 * modal(rng, n_of(0.05), 700, [1, 2.2], [0.01, 0.006], [1.0, 0.3]), n_of(0.04))
+    x = lowpass(x, 1800, 2)
+    return reverb(fade(x, 0.003, 0.03), rng, 0.5, 0.06, 2000)
 
 
 @sound("level_done", reverse=False, about="the exit: a latch, a pneumatic hiss, two soft chimes")
@@ -843,7 +1121,10 @@ def main(argv: list[str]) -> int:
     parser.add_argument("names", nargs="*", help="only these sounds (default: all)")
     parser.add_argument("--sheet", type=Path, help="also draw spectrograms into this PNG")
     parser.add_argument("--list", action="store_true", help="print the sounds and stop")
+    parser.add_argument("--wind", choices=sorted(WINDS), help="variant of the Shift wind (default: WIND)")
     args = parser.parse_args(argv)
+    global WIND
+    WIND = args.wind or WIND
     if args.list:
         for name, spec in SOUNDS.items():
             print(f"{name:20s} {'loop ' + str(spec['loop']) + ' s' if spec['loop'] else 'one-shot':12s} {'+rev' if spec['reverse'] else '    '}  {spec['about']}")
