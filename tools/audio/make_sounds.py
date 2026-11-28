@@ -533,7 +533,7 @@ VOICES = {"harp": _voice_harp, "dust": _voice_dust, "tape": _voice_tape, "glass"
 
 # Time: what Shift sounds like (played by the time sound and the rewind loop).
 
-@sound("time_rewind_start", reverse=False, about="Shift pressed: the wind whistles up as a gust comes (C1)")
+@sound("time_rewind_start", reverse=False, about="Shift pressed: chimes rise backwards into the cloud of dust (C1; WIND picks the voice)")
 def time_rewind_start(rng):
     w = WINDS[WIND]
     if w.get("voice") == "dust":
@@ -549,7 +549,7 @@ def time_rewind_start(rng):
     return fade(x, 0.03, 0.25)
 
 
-@sound("time_rewind_loop", loop=6.0, reverse=False, about="Shift held: the wind whistles on, rising and falling with the gusts (C1)")
+@sound("time_rewind_loop", loop=6.0, reverse=False, about="Shift held: dust flying back, a sparse cloud of clean backwards chimes (C1)")
 def time_rewind_loop(rng):
     w = WINDS[WIND]
     length, xf = 6.0, 1.0
@@ -560,7 +560,7 @@ def time_rewind_loop(rng):
     return seamless(x, xf)
 
 
-@sound("time_rewind_gust", loop=6.0, reverse=False, about="Shift held, the strong layer: gusts the game fades in as the rewind speeds up and the world moves (C1)")
+@sound("time_rewind_gust", loop=6.0, reverse=False, about="Shift held, the strong layer: a denser cloud the game fades in as the rewind speeds up and the world rolls back (C1)")
 def time_rewind_gust(rng):
     w = WINDS[WIND]
     w = dict(w, center=w["center"] * GUST["center"], q=w["q"] * GUST["q"], body=w["body"] * GUST["body"], rumble=w["rumble"] * GUST["rumble"])
@@ -572,7 +572,7 @@ def time_rewind_gust(rng):
     return seamless(x, xf)
 
 
-@sound("time_rewind_end", reverse=False, about="Shift released: the whistle falls and the gust passes (C1)")
+@sound("time_rewind_end", reverse=False, about="Shift released: one chime rings forward, time runs on (C1)")
 def time_rewind_end(rng):
     w = WINDS[WIND]
     if w.get("voice") == "dust":
