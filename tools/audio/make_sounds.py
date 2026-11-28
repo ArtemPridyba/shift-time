@@ -290,7 +290,7 @@ WINDS = {
 # The strong layer the game fades in as the rewind speeds up and the world moves:
 # the same wind, higher, wider and pushier.
 GUST = {"center": 1.22, "q": 0.55, "body": 1.6, "rumble": 1.3}
-WIND = "whistle"
+WIND = "dust"
 
 
 def _resonance(x, centers, q):
@@ -438,25 +438,57 @@ def _voice_harp(rng, n, drive, loop):
     return lowpass(x + air * drive, 2500, 2)
 
 
+DUST_NOTES = [392.0, 440.0, 493.9, 587.3, 659.3, 784.0]   # G major pentatonic, in tune
+
+
+def _chime(f, swell, fall=0.1, forward=False):
+    """One clean glassy chime: almost a sine with a faint second partial.
+    Backwards (default) it swells for `swell` seconds and fades in `fall`;
+    no hard edge anywhere, so a cloud of them never pricks the ear."""
+    if forward:
+        m = n_of(0.9)
+        t = times(m)
+        env = np.clip(t / 0.012, 0.0, 1.0) * np.exp(-t / 0.28)
+    else:
+        m = n_of(swell + fall)
+        t = times(m)
+        up = np.clip(t / swell, 0.0, 1.0) ** 2.0
+        down = np.cos(np.clip((t - swell) / fall, 0.0, 1.0) * np.pi / 2) ** 2
+        env = up * down
+    return env * (sine(f, m) + 0.1 * sine(2.0 * f, m) + 0.02 * sine(3.0 * f, m))
+
+
 def _voice_dust(rng, n, drive, loop):
-    """Dust flying back: tiny glass chimes, each played backwards (swelling in,
-    gone); more of them as the gust grows."""
+    """Dust flying back: a sparse cloud of clean chimes, each backwards (swelling
+    in, fading soft), more of them as the gust grows; a little room around them."""
     x = np.zeros(n)
-    notes = [587.3, 659.3, 784.0, 880.0, 987.8, 1174.7, 1318.5]
-    seconds = n / SR
-    rate = 14.0
-    for at in poisson_times(rng, rate, seconds):
+    for at in poisson_times(rng, 9.0, n / SR):
         i = min(int(at * SR), n - 1)
-        if rng.uniform() > (drive[i] - 0.55) * 1.4:
+        if rng.uniform() > (drive[i] - 0.6) * 1.5:
             continue
-        m = n_of(rng.uniform(0.25, 0.6))
-        chime = modal(rng, m, rng.choice(notes), [1, 2.76, 5.4], [0.25, 0.08, 0.03], [1.0, 0.25, 0.08], 0.0)
-        chime = fade(chime[::-1], 0.0, 0.03)
-        place(x, chime * rng.uniform(0.3, 1.0), i - m // 2)
-        if loop and i - m // 2 < 0:
-            place(x, chime * 0.6, n + i - m // 2)
-    bed = lowpass(colored(rng, n, -1.0), 900) * 0.05 * drive
-    return lowpass(x + bed, 3500, 2)
+        chime = _chime(rng.choice(DUST_NOTES), rng.uniform(0.2, 0.45))
+        start = i - len(chime) // 2
+        place(x, chime * rng.uniform(0.35, 1.0), start)
+        if loop:
+            if start < 0:
+                place(x, chime, start + n)
+            if start + len(chime) > n:
+                place(x, chime, start - n)
+    return reverb(x, rng, 1.1, 0.12, 3000, loop=loop)[:n] if loop else reverb(x, rng, 1.1, 0.12, 3000)[:n]
+
+
+def _dust_start(rng):
+    """Shift pressed: four chimes rising, each backwards, gathering into the cloud."""
+    x = np.zeros(n_of(1.0))
+    for k, f in enumerate([392.0, 493.9, 587.3, 784.0]):
+        place(x, _chime(f, 0.22 + 0.05 * k) * (0.55 + 0.1 * k), n_of(0.07 * k))
+    return reverb(x, rng, 1.1, 0.12, 3000)[: len(x)]
+
+
+def _dust_end(rng):
+    """Shift released: one chime rings forward — time runs on."""
+    x = _chime(587.3, 0.0, forward=True) + 0.35 * _chime(784.0, 0.0, forward=True)
+    return reverb(x, rng, 1.1, 0.12, 3000)
 
 
 def _voice_tape(rng, n, drive, loop):
@@ -502,6 +534,8 @@ VOICES = {"harp": _voice_harp, "dust": _voice_dust, "tape": _voice_tape, "glass"
 @sound("time_rewind_start", reverse=False, about="Shift pressed: the wind whistles up as a gust comes (C1)")
 def time_rewind_start(rng):
     w = WINDS[WIND]
+    if w.get("voice") == "dust":
+        return _dust_start(rng)
     n = n_of(1.0)
     t = times(n)
     rise = np.clip(t / 0.45, 0.0, 1.0)
@@ -539,6 +573,8 @@ def time_rewind_gust(rng):
 @sound("time_rewind_end", reverse=False, about="Shift released: the whistle falls and the gust passes (C1)")
 def time_rewind_end(rng):
     w = WINDS[WIND]
+    if w.get("voice") == "dust":
+        return _dust_end(rng)
     n = n_of(0.9)
     t = times(n)
     env = np.clip(t / 0.05, 0.0, 1.0) * np.exp(-np.maximum(t - 0.05, 0.0) / 0.25)
