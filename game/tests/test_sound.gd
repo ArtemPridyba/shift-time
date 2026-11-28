@@ -58,6 +58,7 @@ func test_audio_data_check_catches_broken_data() -> void:
 		"no gap between menu moves": func(d: Dictionary) -> void: d["ui"].erase("move_gap_seconds"),
 		"a gust layer that does not loop": func(d: Dictionary) -> void: d["time"]["gust"] = "door_stop",
 		"a negative push of the gust": func(d: Dictionary) -> void: d["time"]["gust_kick"] = -1,
+		"no pitch_follow of Shift": func(d: Dictionary) -> void: d["time"].erase("pitch_follow"),
 	}
 	for what: String in cases:
 		var broken := good.duplicate(true)

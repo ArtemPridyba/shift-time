@@ -315,7 +315,7 @@ static func validate(data: Variant, check_files := true) -> PackedStringArray:
 	_expect_name(errors, sounds, d, ["time", "loop"], true)
 	_expect_name(errors, sounds, d, ["time", "gust"], true)
 	if d.get("time") is Dictionary:
-		for key in ["gust_speed", "gust_motion", "gust_kick", "gust_rise_seconds", "gust_fall_seconds"]:
+		for key in ["gust_speed", "gust_motion", "gust_kick", "gust_rise_seconds", "gust_fall_seconds", "pitch_follow"]:
 			if not _is_number(d["time"].get(key)) or float(d["time"][key]) < 0.0:
 				errors.append("audio.json: time.%s must be a number >= 0" % key)
 		if not _is_number(d["time"].get("pinned_db")) or not _is_number(d["time"].get("fade_seconds")):

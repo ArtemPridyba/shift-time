@@ -438,7 +438,9 @@ def _voice_harp(rng, n, drive, loop):
     return lowpass(x + air * drive, 2500, 2)
 
 
-DUST_NOTES = [392.0, 440.0, 493.9, 587.3, 659.3, 784.0]   # G major pentatonic, in tune
+# G major pentatonic, in tune, kept to the middle (C1: the low G and the high G
+# stood out; the rewind's speed-up lifts the pitch a little more).
+DUST_NOTES = [440.0, 493.9, 587.3, 659.3]
 
 
 def _chime(f, swell, fall=0.1, forward=False):
@@ -478,10 +480,10 @@ def _voice_dust(rng, n, drive, loop):
 
 
 def _dust_start(rng):
-    """Shift pressed: four chimes rising, each backwards, gathering into the cloud."""
+    """Shift pressed: three chimes rising, each backwards, gathering into the cloud."""
     x = np.zeros(n_of(1.0))
-    for k, f in enumerate([392.0, 493.9, 587.3, 784.0]):
-        place(x, _chime(f, 0.22 + 0.05 * k) * (0.55 + 0.1 * k), n_of(0.07 * k))
+    for k, f in enumerate([493.9, 587.3, 659.3]):
+        place(x, _chime(f, 0.24 + 0.06 * k) * (0.6 + 0.12 * k), n_of(0.08 * k))
     return reverb(x, rng, 1.1, 0.12, 3000)[: len(x)]
 
 

@@ -128,7 +128,8 @@ func _update_rewind(delta: float, rewinding: bool, manager: Node, room_time: Nod
 		db += float(time_data.get("pinned_db", 0.0))   # at frame 0 the world stands
 	var speed := float(manager.rewind_speed) if manager != null else 1.0
 	_rewind.volume_db = db
-	_rewind.pitch_scale = SoundRules.rewind_pitch(config, speed)
+	# Shift follows the speed-up only by `pitch_follow`: the chimes must not climb too high (C1).
+	_rewind.pitch_scale = 1.0 + (SoundRules.rewind_pitch(config, speed) - 1.0) * float(time_data.get("pitch_follow", 1.0))
 	_update_gust(delta, time_data, gust_name, speed, rewinding and not pinned, room_time)
 
 
