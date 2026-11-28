@@ -495,6 +495,12 @@ static func _object_settings_problems(settings: Variant, where: String) -> Packe
 				errors.append_array(_winch_key_problems(value, "%s: 'objects.%s.keys'" % [where, id]))
 			elif str(key) == "cycle" and not value in LEVEL_DOOR_CYCLES:
 				errors.append("%s: 'objects.%s.cycle' must be one of %s" % [where, id, LEVEL_DOOR_CYCLES])
+			# A tank or a pump of a level (level 09) obeys max_state_step like the
+			# tank of objects.json: 10000 is Water.LEVEL_MAX, a level unit counts a
+			# tenth of a step (the monkey's FINE_KEYS).
+			if str(key) == "full_seconds" and _is_number(value) and float(value) > 0.0:
+				if 1000.0 / (float(value) * world_ticks_per_second(time())) > float(time()["max_state_step"]):
+					errors.append("%s: 'objects.%s.full_seconds' is too short: the level would jump more than max_state_step per tick" % [where, id])
 			# A level's own sprinkler spin-up obeys max_state_step like the one
 			# of objects.json (found by the monkey, D201). 1000 is Sprinkler.FLOW_MAX.
 			if str(key) == "spin_up_seconds" and _is_number(value) and float(value) > 0.0:

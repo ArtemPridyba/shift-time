@@ -1,0 +1,11 @@
+{
+	"level": "level_09",
+	"expect": "no_exit",
+	"segments": [
+		{ "actions": [], "ticks": 40 },
+		{ "actions": ["move_right"], "ticks": 32 },
+		{ "actions": [], "ticks": 30 },
+		{ "actions": ["rewind"], "ticks": 500 },
+		{ "actions": [], "ticks": 120 }
+	]
+}
