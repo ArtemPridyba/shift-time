@@ -124,6 +124,10 @@ const GATE_CELLS := Rect2(25.6, 4.5, 0.4, 2.5)
 const HOIST_Y := 10.625
 const HOIST_RAIL_Y := 8.125
 const HOIST_FROM_X := 7.0
+## The folding step out of the parked cart (Artem 29.11, `Minecart.step_rect`):
+## on the shaft wall over the tub's back; its bottom stays above her seated
+## head.
+const STEP_CELLS := Rect2(27.35, 8.1, 0.65, 0.2)
 
 
 func _initialize() -> void:
@@ -251,6 +255,7 @@ func _initialize() -> void:
 	cart.position = PARK * CELL
 	cart.gate_rect = Rect2(GATE_CELLS.position * CELL, GATE_CELLS.size * CELL)
 	cart.starts_on_launch = PackedStringArray(["metronome"])
+	cart.step_rect = Rect2(STEP_CELLS.position * CELL, STEP_CELLS.size * CELL)
 	_own(root, cart)
 
 	var exit: ExitZone = (load("res://objects/exit_zone.tscn") as PackedScene).instantiate()

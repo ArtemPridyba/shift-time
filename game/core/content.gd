@@ -76,7 +76,7 @@ const RAIL_SWITCH_KEYS: Array[String] = ["move_seconds"]
 ## brake and the start in px a second squared, its shape in px.
 const MINECART_KEYS: Array[String] = [
 	"speed_px", "accel_px", "brake_px", "creep_px", "launch_seconds", "bump_seconds", "bounce_px",
-	"shake_px", "hoist_speed_px", "length_px", "body_px", "wheelbase_px", "wheel_radius_px", "seat_px", "seat_height_px", "deck_px", "board_px",
+	"shake_px", "hoist_speed_px", "length_px", "body_px", "wheelbase_px", "wheel_radius_px", "seat_px", "seat_height_px", "deck_px", "board_px", "step_seconds",
 ]
 const LEVER_KEYS: Array[String] = ["interact_radius_px"]
 ## The plug of level 02's pipe (D164): an item, like the flamethrower; all above 0.
