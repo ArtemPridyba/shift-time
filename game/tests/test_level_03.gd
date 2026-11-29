@@ -703,7 +703,7 @@ func test_level_03_geometry() -> void:
 	# Lit under an armed detector, the fire is still in the rain when the rain
 	# is full: the rope is put out (D236).
 	var spin_up := float(Content.level_for_scene(LEVEL_PATH)["objects"]["sprinkler"]["spin_up_seconds"])
-	var burn := float(Content.objects()["rope"]["burn_seconds"])
+	var burn := float(stop.burn_ticks) / 60.0
 	var fire := stop.point_at(spin_up / burn + 0.05)
 	check(Rect2(zone.position, zone.size).has_point(stop.to_global(fire)), "the rain is full while the rope's fire is still under it")
 	var blocks: TileMapLayer = room.get_node("Blocks")
@@ -728,7 +728,14 @@ func test_level_03_windows() -> void:
 	# The window is the past that still has the lift down (D193).
 	var gone := float(objects["lift_rope"]["burn_seconds"]) + float(objects["lift"]["rise_seconds"]) / tempo
 	check(float(time["history_seconds"]) - gone >= 3.0, "after the lift has gone the past keeps it down long enough to come back")
-	check(float(Content.objects()["rope"]["burn_seconds"]) >= 3.0 and not (objects.get("stop_rope", {}) as Dictionary).has("burn_seconds"), "the cage's rope burns at least 3 s: time to jump into the cage")
+	# The cage's rope burns faster than the common 3 s (D242): from its cleat
+	# (column 21.5) to the cage (column 25.5) she runs about a second, the
+	# rope keeps at least one more for the jump, and then she does not stand
+	# in the cage waiting (D223).
+	var walk_speed := float(Content.player()["walk_speed"])
+	var run := (25.5 - 21.5) * 64.0 / walk_speed
+	var stop_burn := float((objects["stop_rope"] as Dictionary)["burn_seconds"])
+	check(stop_burn >= run + 1.0 and stop_burn < float(Content.objects()["rope"]["burn_seconds"]), "the cage's rope burns longer than the run to the cage plus a second, and faster than the common rope")
 	var rain: Dictionary = objects["sprinkler"]
 	check(float(rain["rain_seconds"]) >= 3.0, "the rain runs long enough to read")
 	var walk := float(Content.player()["walk_speed"])
