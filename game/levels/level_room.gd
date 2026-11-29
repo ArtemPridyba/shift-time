@@ -20,6 +20,7 @@ func _ready() -> void:
 		if zoom is float or zoom is int:
 			player.set_level_zoom(float(zoom))
 		player.show_overview(float(Content.camera().get("overview_start_seconds", 0.0)))
+		player.set_fatal_fall(float(Content.level_for_scene(scene_file_path).get("fatal_fall_cells", 0.0)) * WorldData.CELL)
 	var exit := get_node_or_null("Exit") as ExitZone
 	if exit != null:
 		exit.reached.connect(_on_exit_reached)
@@ -66,7 +67,7 @@ func _on_fell() -> void:
 	restart()
 
 
-## The reset key, drowning and burning bring the hero in again.
+## The reset key, drowning, burning and a fatal fall bring the hero in again.
 func restart() -> void:
 	super.restart()
 	_begin_intro()
