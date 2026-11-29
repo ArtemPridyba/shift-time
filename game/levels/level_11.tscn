@@ -1,0 +1,177 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://levels/level_room.gd" id="1_v6gi3"]
+[ext_resource type="TileSet" path="res://levels/blockout/blockout_tileset.tres" id="2_rjodl"]
+[ext_resource type="Script" path="res://art/world/world_back.gd" id="3_o4lgy"]
+[ext_resource type="Script" path="res://objects/entrance_frame.gd" id="4_hblnf"]
+[ext_resource type="Script" path="res://objects/stairs.gd" id="5_4ul1j"]
+[ext_resource type="PackedScene" path="res://objects/water.tscn" id="6_jjsmp"]
+[ext_resource type="Script" path="res://objects/water.gd" id="7_ae8rw"]
+[ext_resource type="PackedScene" path="res://objects/water_float.tscn" id="8_kdyqy"]
+[ext_resource type="Script" path="res://objects/water_float.gd" id="9_1on5h"]
+[ext_resource type="Script" path="res://art/world/world_ground.gd" id="10_fhudr"]
+[ext_resource type="Script" path="res://objects/water_pump.gd" id="11_a0xac"]
+[ext_resource type="PackedScene" path="res://objects/lever.tscn" id="12_nyftl"]
+[ext_resource type="Script" path="res://objects/lever.gd" id="13_lyvhm"]
+[ext_resource type="Script" path="res://art/world/world_light.gd" id="14_ghyan"]
+[ext_resource type="PackedScene" path="res://objects/exit_zone.tscn" id="15_t55nb"]
+[ext_resource type="Script" path="res://objects/exit_zone.gd" id="16_luetm"]
+[ext_resource type="Script" path="res://objects/exit_door.gd" id="17_noapl"]
+[ext_resource type="Script" path="res://objects/beacon.gd" id="18_qhj4x"]
+[ext_resource type="PackedScene" path="res://objects/player.tscn" id="19_lu43l"]
+[ext_resource type="Script" path="res://objects/player.gd" id="20_urfho"]
+[ext_resource type="Script" path="res://levels/room_time.gd" id="21_3y2xi"]
+
+[node name="Level11" type="Node2D" unique_id=1511399263]
+script = ExtResource("1_v6gi3")
+
+[node name="Blocks" type="TileMapLayer" parent="." unique_id=841671188]
+visible = false
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAPAAEAAAAAAAAAAAAQAAEAAAAAAAAAAAARAAEAAAAAAAAAAAASAAEAAAAAAAAAAAATAAEAAAAAAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAAAAAAAAAAWAAEAAAAAAAAAAAAXAAEAAAAAAAAAAAAYAAEAAAAAAAAAAAAZAAEAAAAAAAAAAAAaAAEAAAAAAAAAAAAbAAEAAAAAAAAAAAAcAAEAAAAAAAAAAAAdAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAdAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAdAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAdAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAdAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAdAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAaAAcAAAAAAAAAAAAbAAcAAAAAAAAAAAAcAAcAAAAAAAAAAAAdAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAVAAgAAAAAAAAAAAAWAAgAAAAAAAAAAAAaAAgAAAAAAAAAAAAbAAgAAAAAAAAAAAAcAAgAAAAAAAAAAAAdAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAAAAAAAAAAaAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAAcAAkAAAAAAAAAAAAdAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAABAAoAAAAAAAAAAAACAAoAAAAAAAAAAAADAAoAAAAAAAAAAAALAAoAAAAAAAAAAAAMAAoAAAAAAAAAAAANAAoAAAAAAAAAAAAVAAoAAAAAAAAAAAAWAAoAAAAAAAAAAAAaAAoAAAAAAAAAAAAbAAoAAAAAAAAAAAAcAAoAAAAAAAAAAAAdAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAaAAsAAAAAAAAAAAAbAAsAAAAAAAAAAAAcAAsAAAAAAAAAAAAdAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAABAAwAAAAAAAAAAAACAAwAAAAAAAAAAAADAAwAAAAAAAAAAAAEAAwAAAAAAAAAAAAFAAwAAAAAAAAAAAAGAAwAAAAAAAAAAAAHAAwAAAAAAAAAAAAIAAwAAAAAAAAAAAAJAAwAAAAAAAAAAAAKAAwAAAAAAAAAAAALAAwAAAAAAAAAAAAMAAwAAAAAAAAAAAANAAwAAAAAAAAAAAAOAAwAAAAAAAAAAAAPAAwAAAAAAAAAAAAQAAwAAAAAAAAAAAARAAwAAAAAAAAAAAASAAwAAAAAAAAAAAATAAwAAAAAAAAAAAAUAAwAAAAAAAAAAAAVAAwAAAAAAAAAAAAWAAwAAAAAAAAAAAAaAAwAAAAAAAAAAAAbAAwAAAAAAAAAAAAcAAwAAAAAAAAAAAAdAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAABAA0AAAAAAAAAAAACAA0AAAAAAAAAAAADAA0AAAAAAAAAAAAEAA0AAAAAAAAAAAAFAA0AAAAAAAAAAAAGAA0AAAAAAAAAAAAHAA0AAAAAAAAAAAAIAA0AAAAAAAAAAAAJAA0AAAAAAAAAAAAKAA0AAAAAAAAAAAALAA0AAAAAAAAAAAAMAA0AAAAAAAAAAAANAA0AAAAAAAAAAAAOAA0AAAAAAAAAAAAPAA0AAAAAAAAAAAAQAA0AAAAAAAAAAAARAA0AAAAAAAAAAAASAA0AAAAAAAAAAAATAA0AAAAAAAAAAAAUAA0AAAAAAAAAAAAVAA0AAAAAAAAAAAAWAA0AAAAAAAAAAAAaAA0AAAAAAAAAAAAbAA0AAAAAAAAAAAAcAA0AAAAAAAAAAAAdAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAAAAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAAAAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAABAA8AAAAAAAAAAAACAA8AAAAAAAAAAAADAA8AAAAAAAAAAAAEAA8AAAAAAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAAAAAAAAAAHAA8AAAAAAAAAAAAIAA8AAAAAAAAAAAAJAA8AAAAAAAAAAAAKAA8AAAAAAAAAAAALAA8AAAAAAAAAAAAMAA8AAAAAAAAAAAANAA8AAAAAAAAAAAAOAA8AAAAAAAAAAAAPAA8AAAAAAAAAAAAQAA8AAAAAAAAAAAARAA8AAAAAAAAAAAASAA8AAAAAAAAAAAATAA8AAAAAAAAAAAAUAA8AAAAAAAAAAAAVAA8AAAAAAAAAAAAWAA8AAAAAAAAAAAAXAA8AAAAAAAAAAAAYAA8AAAAAAAAAAAAZAA8AAAAAAAAAAAAaAA8AAAAAAAAAAAAbAA8AAAAAAAAAAAAcAA8AAAAAAAAAAAAdAA8AAAAAAAAAAAAAABAAAAAAAAAAAAABABAAAAAAAAAAAAACABAAAAAAAAAAAAADABAAAAAAAAAAAAAEABAAAAAAAAAAAAAFABAAAAAAAAAAAAAGABAAAAAAAAAAAAAHABAAAAAAAAAAAAAIABAAAAAAAAAAAAAJABAAAAAAAAAAAAAKABAAAAAAAAAAAAALABAAAAAAAAAAAAAMABAAAAAAAAAAAAANABAAAAAAAAAAAAAOABAAAAAAAAAAAAAPABAAAAAAAAAAAAAQABAAAAAAAAAAAAARABAAAAAAAAAAAAASABAAAAAAAAAAAAATABAAAAAAAAAAAAAUABAAAAAAAAAAAAAVABAAAAAAAAAAAAAWABAAAAAAAAAAAAAXABAAAAAAAAAAAAAYABAAAAAAAAAAAAAZABAAAAAAAAAAAAAaABAAAAAAAAAAAAAbABAAAAAAAAAAAAAcABAAAAAAAAAAAAAdABAAAAAAAAAAAAA=")
+tile_set = ExtResource("2_rjodl")
+
+[node name="SpawnPoint" type="Marker2D" parent="." unique_id=1107820442]
+position = Vector2(96, 512)
+
+[node name="WorldBack" type="Node2D" parent="." unique_id=1939085817]
+script = ExtResource("3_o4lgy")
+level_id = "level_11"
+
+[node name="Entrance" type="Node2D" parent="." unique_id=1296303201]
+position = Vector2(64, 384)
+script = ExtResource("4_hblnf")
+size = Vector2(64, 128)
+
+[node name="Stairs" type="StaticBody2D" parent="." unique_id=1747905547]
+script = ExtResource("5_4ul1j")
+cells = Rect2i(8, 8, 3, 3)
+descends_right = false
+profile = PackedVector2Array()
+
+[node name="TankR" type="Node2D" parent="." unique_id=337526163 instance=ExtResource("6_jjsmp")]
+process_physics_priority = -40
+z_index = -1
+position = Vector2(480, 704)
+script = ExtResource("7_ae8rw")
+object_id = "tank_r"
+size = Vector2(448, 168)
+outlet_side = -1
+
+[node name="Riser" type="AnimatableBody2D" parent="TankR" unique_id=1371666055 instance=ExtResource("8_kdyqy")]
+position = Vector2(-64, 0)
+collision_mask = 0
+script = ExtResource("9_1on5h")
+width = 192.0
+
+[node name="TankM" type="Node2D" parent="." unique_id=1891435234 instance=ExtResource("6_jjsmp")]
+process_physics_priority = -40
+z_index = -1
+position = Vector2(1120, 704)
+script = ExtResource("7_ae8rw")
+object_id = "tank_m"
+size = Vector2(448, 168)
+level = 0
+open_flow = 1
+outlet_side = -1
+
+[node name="Bridge" type="AnimatableBody2D" parent="TankM" unique_id=924075853 instance=ExtResource("8_kdyqy")]
+collision_mask = 0
+script = ExtResource("9_1on5h")
+width = 256.0
+
+[node name="TankT" type="Node2D" parent="." unique_id=757920402 instance=ExtResource("6_jjsmp")]
+process_physics_priority = -40
+z_index = -1
+position = Vector2(1568, 960)
+script = ExtResource("7_ae8rw")
+object_id = "tank_t"
+size = Vector2(192, 416)
+level = 0
+open_flow = 1
+outlet_side = -1
+
+[node name="Lift" type="AnimatableBody2D" parent="TankT" unique_id=1841200610 instance=ExtResource("8_kdyqy")]
+collision_mask = 0
+script = ExtResource("9_1on5h")
+width = 192.0
+
+[node name="WorldGround" type="Node2D" parent="." unique_id=1669389626]
+script = ExtResource("10_fhudr")
+level_id = "level_11"
+
+[node name="Pump1" type="Node2D" parent="." unique_id=532254448]
+position = Vector2(360, 832)
+script = ExtResource("11_a0xac")
+object_id = "pump_1"
+source_id = "tank_r"
+target_id = "tank_m"
+route_id = "v1"
+powered = true
+intake = PackedVector2Array(-64, -128, -64, 0, 0, 0)
+outlet = PackedVector2Array(0, 0, 520, 0, 520, -305, 560, -305)
+drain = PackedVector2Array(0, 0, 0, 256)
+arrow_at = Vector2(0, -60)
+
+[node name="Pump2" type="Node2D" parent="." unique_id=1800332453]
+position = Vector2(800, 880)
+script = ExtResource("11_a0xac")
+object_id = "pump_2"
+source_id = "tank_m"
+target_id = "tank_t"
+intake = PackedVector2Array(134, -176, 134, 0, 0, 0)
+outlet = PackedVector2Array(0, 0, 0, 112, 600, 112, 600, -345, 692, -345)
+drain = PackedVector2Array()
+arrow_at = Vector2(-40, -270)
+
+[node name="ValveV1" type="Area2D" parent="." unique_id=1162021928 groups=["temporal"] instance=ExtResource("12_nyftl")]
+position = Vector2(416, 480)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("13_lyvhm")
+object_id = "v1"
+target_ids = PackedStringArray()
+look = 1
+
+[node name="ValveV2" type="Area2D" parent="." unique_id=1205636283 groups=["temporal"] instance=ExtResource("12_nyftl")]
+position = Vector2(1024, 496)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("13_lyvhm")
+object_id = "v2"
+target_id = "pump_2"
+target_ids = PackedStringArray()
+look = 1
+
+[node name="WorldLight" type="Node2D" parent="." unique_id=937328431]
+script = ExtResource("14_ghyan")
+level_id = "level_11"
+
+[node name="Exit" type="Area2D" parent="." unique_id=1584412322 instance=ExtResource("15_t55nb")]
+position = Vector2(1792, 384)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_luetm")
+size = Vector2(128, 128)
+
+[node name="ExitDoor" type="Node2D" parent="Exit" unique_id=177816023]
+position = Vector2(0, 64)
+script = ExtResource("17_noapl")
+
+[node name="Beacon" type="Node2D" parent="Exit" unique_id=79640914]
+position = Vector2(-66, -54)
+script = ExtResource("18_qhj4x")
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1447482138 instance=ExtResource("19_lu43l")]
+z_index = 2
+collision_layer = 2
+script = ExtResource("20_urfho")
+
+[node name="RoomTime" type="Node" parent="." unique_id=526564275]
+process_physics_priority = -50
+script = ExtResource("21_3y2xi")
+player_path = NodePath("../Player")

@@ -435,6 +435,58 @@
 		"title": "08 Crane"
 	},
 	{
+		"id": "level_11",
+		"scene": "res://levels/level_11.tscn",
+		"prelude_seconds": 3,
+		"intro_seconds": 0.6,
+		"camera_zoom": 1.0,
+		"objects": {
+			"tank_r": { "outlet_inset_px": 40, "lifts_player": false },
+			"tank_m": { "outlet_inset_px": 24, "lifts_player": false },
+			"tank_t": { "outlet_inset_px": 20, "lifts_player": false },
+			"pump_1": { "full_seconds": 6 },
+			"pump_2": { "full_seconds": 1.6 },
+			"v2": { "interact_radius_px": 40 }
+		},
+		"world": {
+			"_about": "Level 09 «Rise» (scene level_11, D236): level 02 «Dive» (scene level_09) without the dive, a playtest variant in the free slot 09. The same room and water; the stairs out of R are three cells across (columns 8-10), the float FR (columns 5-7) lies in R a cell clear of the entrance floor, valve V1 hangs on a pipe from the roof over FR (reached only from FR at the top: the water of the past lifts her to it), valve V2 hangs over the bridge's left end (reached only from the bridge at the top; M has no stairs, so the bridge sinks with her and Shift brings her up). Lamps: 0 over the entrance, 1 over V1, 2 over the walkway, 3 over V2 and the bridge, 4 over T and the exit. pump_2 full_seconds: M into T; quick enough that she cannot turn V2 and run to the ledge before the bridge is too low. lifts_player false: the water never carries her, only the floats do.",
+			"ceiling": 2,
+			"back": [
+				{ "kind": "truss", "rect": [1, 2, 28, 0.5] },
+				{ "kind": "window", "rect": [3.4, 3.4, 1.15, 2.6] },
+				{ "kind": "window", "rect": [16.9, 3.0, 1.15, 2.6] },
+				{ "kind": "window", "rect": [22.4, 3.4, 1.15, 2.6] },
+				{ "kind": "column", "rect": [12.35, 2, 0.3, 6] },
+				{ "kind": "column", "rect": [21.85, 2, 0.3, 6] },
+				{ "kind": "pipe", "rect": [9.6, 2, 0.18, 6] },
+				{ "kind": "pipe", "rect": [6.41, 2, 0.18, 4.95] },
+				{ "kind": "pipe", "rect": [15.91, 2, 0.18, 4.95] },
+				{ "kind": "rust", "rect": [7.2, 4.6, 1.3, 0.8] },
+				{ "kind": "soot", "rect": [1.6, 3.6, 1.4, 0.8] },
+				{ "kind": "cracks", "rect": [19.0, 6.4, 1.1, 0.8] },
+				{ "kind": "stain", "rect": [5.2, 9.4, 1.3, 0.9] },
+				{ "kind": "stain", "rect": [15.0, 9.6, 1.3, 0.9] },
+				{ "kind": "plaster", "rect": [27.2, 3.2, 1.0, 0.7] }
+			],
+			"front": [
+				{ "kind": "bricks", "rect": [2.4, 7.78, 1.2, 0.22] },
+				{ "kind": "bricks", "rect": [28.2, 6.78, 1.0, 0.22] }
+			],
+			"lamps": [
+				{ "x": 2.4, "drop": 3.0, "radius_px": 320 },
+				{ "x": 6.5, "drop": 3.2, "radius_px": 380 },
+				{ "x": 11.8, "drop": 3.4, "radius_px": 320 },
+				{ "x": 16.8, "drop": 3.4, "radius_px": 420 },
+				{ "x": 25.4, "drop": 2.6, "radius_px": 440 }
+			],
+			"ground": {
+				"concrete": [[0, 8, 4, 9], [11, 8, 3, 9], [21, 8, 2, 9], [26, 7, 4, 10]],
+				"roof": [[0, 0, 30, 2]]
+			}
+		},
+		"title": "09 Rise"
+	},
+	{
 		"id": "level_10",
 		"scene": "res://levels/level_10.tscn",
 		"prelude_seconds": 0.5,

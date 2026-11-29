@@ -66,6 +66,14 @@ func _ready() -> void:
 	add_to_group("temporal")
 
 
+## Settings of this lever from the level's entry in `data/levels.json`:
+## `interact_radius_px`, how near her feet must be, instead of the project's
+## value (level 11: V2 over the bridge turns only from the bridge at the top).
+func apply_settings(settings: Dictionary) -> void:
+	if settings.has("interact_radius_px"):
+		_radius = float(settings["interact_radius_px"])
+
+
 func capture_state() -> Dictionary:
 	return {"on": on}
 
