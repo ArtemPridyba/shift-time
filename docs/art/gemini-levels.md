@@ -230,6 +230,42 @@ This room: a dark crane hall, one screen, darker than the others. A high ledge a
 
 Так же, как 06 (ветка `claude/level-07-plates`): схема — после PR, `python3 tools/gemini_scheme.py level_07`. Детали — из 04: плиты (П-04-а), рельсы и стрелки (П-04-б), вагонетка и подъёмник (П-04-в); заслонки — набор (Н-5).
 
+### Уровень 02 «Нырок» (сцена `level_09`) — один экран, 30×17 клеток (С6, 29.11)
+
+- **Схема:** [gemini/level09_scheme.png](gemini/level09_scheme.png), запасная [gemini/level09_clean.png](gemini/level09_clean.png). Карточка — [levels/02_new.md](../levels/02_new.md).
+- **Картинка:** одна, 3840×2160; в игре — `rect` `[0, 0, 30.22, 17]`. Камера показывает всю комнату (D232, зум 1), так что картинка видна целиком, 2 пикселя картинки на пиксель экрана.
+- **Номера:** 1 вход; 2 бак R; 3 задвижка V1 на дне R — код; 4 ступени в R — нарисовать; 5 насос P1 — код; 6 мостки, рычаг V2 — код; 7 насос P2 — код; 8 бак M; 9 поплавок-мост FM — код; 10 уступ; 11 бак T; 12 поплавок-лифт F — код; 13 выход на башне. Оранжевые линии без номеров — трубы насосов, их рисует код (стрелки, бег воды).
+- **Почему запрос длинный** (Борис, 29.11): Gemini рисует комнату цельной, только когда понимает, что в ней происходит. Поэтому сначала — что это за зал и как в нём ходит вода, потом по номерам: что это, что тут делает игра и что рисовать ему. Вещи, которые рисует код, названы без цвета, чтобы он их не нарисовал.
+- **Имена файлов:** `g09_room_v1.jpg`, `g09_room_dark_v1.jpg` (по сцене `level_09`, чтобы не спутать со старым 02 «Поток», у которого `g02_…`).
+- **Проверка:** `python3 tools/gemini_scheme.py level_09 --check docs/art/gemini/raw/g09_room_v1.jpg`.
+
+**Запрос Ф-09** (приложить только `level09_scheme.png`):
+
+```text
+Repaint the attached scheme as a finished 2D game background for my side-view puzzle-platformer, 16:9, 3840x2160. Strict side view like the cross-section of a building, no perspective. The scheme is an exact layout: keep every shape in the same place and the same size. Grey is solid masonry: dark red brick walls and riveted steel floor plates on brick plinths with rust streaks. The cyan lines are the top faces of floors: the walking surface must be exactly on them, with a thin strip of the top face visible. Green lines are slopes or flights of worn brick steps: exactly along them. The dark brown area is the inside of a night factory hall: sooty red brick back wall, tall arched windows with broken panes, black cast-iron columns, iron trusses and hanging cables under the roof; the darker band at the top is the roof. Magenta rectangles are empty dark doorways in a flat steel frame, no door leaf. Orange outlines are where the game draws moving things: paint only the back wall there, nothing standing in front of it. Blue outlines are water basins: paint them dry and empty, concrete with dark wet stains and rust; the game draws the water. Small yellow dots on thin lines are lamp bulbs: paint no lamp, only a soft warm cone of light from each dot down the wall and floor, with dust in it, and deep shadows between the cones. Nothing else glows; no cyan, purple or magenta anywhere. The white circles with numbers are notes for you, listed below: leave no circles, numbers, text, lines or coloured marks in the picture. No people.
+
+WHAT THIS ROOM IS. The old pump hall of the same night factory. Three open water tanks are sunk into the floor in a row, and one and the same water is pumped from tank to tank by two pumps that sit in the foundation under the floor. The heroine (1.4 cells tall) enters at the top left, walks over the tanks and leaves through a door high on a brick tower at the right. In the game the water rises and falls, and it runs backwards when the player rewinds time: at the start the water of the first tank drains away down a sewer; the heroine rewinds, dives to a valve at the bottom of that tank while it is still full and turns it; then the water is pumped into the second tank, where it lifts a wide float that becomes a bridge, and then into the deep third tank, where it lifts a float lift up to the exit door. This is only so you understand the room. Your picture is the building itself, still and empty: no water, no floats, no valves, no lever, no pumps, no pipes, no door leaf; the game draws all of these on top of your picture, exactly where the scheme shows them.
+
+THE TANKS. Each tank is an open rectangular concrete tank with a worn riveted steel lip at its rim, cut open like a cross-section: we see its back wall and its flat bottom on the cyan line. Paint them dry, with dark wet stains, rust drips and a clear tide line of old water just under each rim, so the player sees that water stood here. The tank bottoms are as dark as the rest of the floor.
+
+1: the entrance, an empty dark doorway in the left wall; the floor to its right is where the heroine starts.
+2: tank R, 7 cells wide and 3 deep. Here the water drains away at the start.
+3: the game draws a valve handwheel on the bottom of R that sends the water either down the sewer or on to tank M. Paint only the bare back wall and bottom of the tank there; a dark round pipe opening low in the back wall behind it is welcome.
+4: a flight of worn concrete steps inside R exactly along the green line, from the bottom of the tank up to its right rim, built solid against the tank's right wall, so the heroine can walk down to the valve and back up.
+5: below the floor, in the foundation, the game draws pump P1 and its pipes (the orange lines): from the bottom of R down to the sewer at the bottom edge of the picture, and across to tank M. Paint plain dark foundation masonry there: no pump, no pipes.
+6: a short brick pier between R and M with a riveted steel walkway plate on top, on the cyan line. The game draws a lever here that starts the second pump. Paint only the back wall behind it.
+7: under the walkway, in the foundation, the game draws pump P2 that lifts the water from M into T. Plain dark masonry there, no machine.
+8: tank M, the same size as R. On its back wall two thin vertical iron guide rails from the bottom to the rim, at both ends of the orange outline 9, where the float rides up and down.
+9: the game draws a wide flat steel pontoon float here; it lies on the bottom of the empty tank and rises with the water up to the rim, and then it is the bridge over M. Paint nothing there, only the tank's back wall and bottom.
+10: a narrow brick ledge between M and T, at the same height as the floors.
+11: tank T, a deep narrow shaft of a tank, 3 cells wide and 7 deep, its bottom near the lower edge of the picture. Two iron guide rails run down its back wall from the rim to the bottom, for the float lift.
+12: the game draws a float lift here, a steel platform as wide as the tank, lying on its bottom; water pumped into T lifts it to the rim, and from it the heroine steps up to the exit. Paint nothing there, only the shaft.
+13: the exit: an empty dark doorway in a flat steel frame, in the wall above a tall solid brick tower at the right; its threshold is on the cyan line. The game draws a heavy door leaf and a small signal lamp in it.
+Lamps hang over the entrance, over the bottom of R, over the walkway, over M and over T and the exit: only their warm cones, as said above.
+```
+
+Дальше — общие запросы раздела 1: «стиль» (приложить `raw/f1_room_v1.jpg`), «4K», «Ф-т» (тёмная версия). Предметы этого уровня — код, П-запросы пока не нужны.
+
 ## 3. Что делает Claude Code, когда картинка готова
 
 - Проверка: `python3 tools/gemini_scheme.py level_NN --check raw/…jpg [--part K]`.
