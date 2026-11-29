@@ -464,6 +464,8 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 		if entry.has("camera_zoom") and (not _is_number(entry["camera_zoom"]) \
 				or float(entry["camera_zoom"]) <= 0.0 or float(entry["camera_zoom"]) > 3.0):
 			errors.append("%s: 'camera_zoom' must be a number above 0 and at most 3" % where)
+		if entry.has("fatal_fall_cells") and (not _is_number(entry["fatal_fall_cells"]) or float(entry["fatal_fall_cells"]) <= 0.0):
+			errors.append("%s: 'fatal_fall_cells' must be a number above 0" % where)
 		if entry.has("objects"):
 			errors.append_array(_object_settings_problems(entry["objects"], where))
 		if entry.has("prelude_events") and _is_number(entry["prelude_seconds"]):
