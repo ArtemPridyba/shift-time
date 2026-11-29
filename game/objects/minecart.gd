@@ -49,6 +49,14 @@ const STOPPER_COLOR := Color("#b8352a")
 ## The barrier at the end of the walkway, in the parent's coordinates; no area
 ## means no barrier.
 @export var gate_rect := Rect2()
+## The folding step on the shaft wall over the park, in the parent's
+## coordinates (Artem 29.11): folded up against the wall while she is on foot
+## (so a jump into the shaft never lands on it), it swings out when the hoist
+## brings her back to the park in the tub. A jump up from the tub lands on it,
+## a jump left from it reaches the walkway; a step back into the tub starts a
+## new ride. It folds again once she is out of the shaft or rides. No area:
+## no step.
+@export var step_rect := Rect2()
 ## Recorded objects of the room the launch unlocks by the same pull (the press
 ## of level 04, D219): `{"locked": false}` through the room.
 @export var starts_on_launch := PackedStringArray()
@@ -74,6 +82,12 @@ var _in_intro := false
 var _gate: StaticBody2D
 var _gate_shape: CollisionShape2D
 var _gate_bar: ColorRect
+var _step: StaticBody2D
+var _step_shape: CollisionShape2D
+var _step_look: Node2D
+## Whether the step is wanted out, and how far out it is (0 folded, 1 out).
+var _step_wanted := false
+var _step_out := 0.0
 ## The near wall of the tub, drawn over her.
 var _wall: Node2D
 ## Where she landed in the tub, in the cart's own pixels, and how far she has
@@ -99,6 +113,7 @@ func _ready() -> void:
 	_make_deck()
 	_make_wall()
 	_make_gate()
+	_make_step()
 	var asked: Variant = _level_intro()
 	intro_ride = (asked is bool and bool(asked)) or asked is Dictionary
 	_intro_hoist = asked if asked is Dictionary else {}
@@ -116,6 +131,8 @@ func reset_ride() -> void:
 	_intro_wait = -1.0
 	_in_intro = false
 	_slide = 1.0
+	_step_wanted = false
+	_step_out = 0.0
 	ride.park()
 	_was_mode = ride.mode
 	_apply()
@@ -140,8 +157,34 @@ func _physics_process(delta: float) -> void:
 	_was_mode = ride.mode
 	_apply()
 	_check_boarding()
+	_update_step(delta)
 	queue_redraw()
 	_wall.queue_redraw()
+
+
+## Back at the park with her aboard the step swings out; it folds once she
+## rides off or has left the shaft for the walkway.
+func _update_step(delta: float) -> void:
+	if _step == null:
+		return
+	if _rider != null:
+		_step_wanted = ride.mode == CartRide.Mode.PARKED and not _intro_pending
+	elif _step_wanted:
+		var player := _find_player()
+		var parent := get_parent() as Node2D
+		var feet := parent.to_local(player.global_position) if player != null and parent != null else Vector2.ZERO
+		if player == null or feet.x < step_rect.position.x - step_rect.size.x - 64.0:
+			_step_wanted = false
+	var seconds := _number("step_seconds")
+	var rate := delta / seconds if seconds > 0.0 else 1.0
+	_step_out = move_toward(_step_out, 1.0 if _step_wanted else 0.0, rate)
+	_step_shape.set_deferred("disabled", _step_out < 1.0)
+	_step_look.queue_redraw()
+
+
+## True while the step stands out from the wall and holds her.
+func step_out() -> bool:
+	return _step_out >= 1.0
 
 
 ## The intro from the hoist: the hoist comes for the cart after
@@ -323,6 +366,48 @@ func _make_wall() -> void:
 	_wall.z_index = 3
 	_wall.draw.connect(_draw_wall)
 	add_child(_wall)
+
+
+## The folding step: a body of its own outside the cart's moving transform,
+## hinged at the wall (the step's right edge).
+func _make_step() -> void:
+	if not step_rect.has_area():
+		return
+	_step = StaticBody2D.new()
+	_step.name = "Step"
+	_step.top_level = true
+	_step.collision_layer = 1
+	_step.collision_mask = 0
+	_step_shape = CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = step_rect.size
+	_step_shape.shape = rect
+	_step_shape.one_way_collision = true
+	_step_shape.disabled = true
+	_step.add_child(_step_shape)
+	_step_look = Node2D.new()
+	_step_look.name = "Look"
+	_step_look.draw.connect(_draw_step)
+	_step.add_child(_step_look)
+	add_child(_step)
+	var parent := get_parent() as Node2D
+	_step.global_position = parent.to_global(step_rect.get_center()) if parent != null else step_rect.get_center()
+
+
+## The step's plate turns about its hinge at the wall: straight up folded,
+## level out; a dark strut under it when out.
+func _draw_step() -> void:
+	var half := step_rect.size / 2.0
+	var hinge := Vector2(half.x, 0.0)
+	var angle := lerpf(-PI / 2.0, 0.0, _step_out)
+	var plate := PackedVector2Array()
+	for corner: Vector2 in [Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)]:
+		plate.append(hinge + (corner - hinge).rotated(-angle))
+	if _step_out > 0.0:
+		var tip := hinge + Vector2(-step_rect.size.x * 0.6, half.y).rotated(-angle)
+		_step_look.draw_line(hinge + Vector2(0.0, 22.0), tip, BODY_EDGE, 3.0)
+	_step_look.draw_colored_polygon(plate, RIM_COLOR)
+	_step_look.draw_polyline(plate + PackedVector2Array([plate[0]]), BODY_EDGE, 2.0)
 
 
 ## The barrier: a body of its own outside the cart's moving transform.
