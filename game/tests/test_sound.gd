@@ -53,6 +53,7 @@ func test_audio_data_check_catches_broken_data() -> void:
 		"a while without a condition": func(d: Dictionary) -> void: d["objects"]["Sprinkler"][0].erase("above"),
 		"a volume out of range": func(d: Dictionary) -> void: d["sounds"]["door_stop"]["db"] = 40,
 		"a negative climax": func(d: Dictionary) -> void: d["sounds"]["lever"]["climax"] = -1,
+		"a rule's db that is not a number": func(d: Dictionary) -> void: d["objects"]["Press"][0]["db"] = "loud",
 		"no steps": func(d: Dictionary) -> void: d["heroine"]["steps"] = [],
 		"a rewind loop that does not loop": func(d: Dictionary) -> void: d["time"]["loop"] = "door_stop",
 		"no gap between menu moves": func(d: Dictionary) -> void: d["ui"].erase("move_gap_seconds"),

@@ -42,6 +42,13 @@
 		"line_scale": 0.5
 	},
 	"stencils": {
+		"level_04": [
+			{
+				"text": ["STEP ON A PLATE", "IT GOES DOWN.", "STEP WHILE HOLDING {rewind+}:", "IT GOES UP WHEN TIME RUNS ON."],
+				"position": [272, 352],
+				"zone": [64, 300, 384, 160]
+			}
+		],
 		"level_01": [
 			{
 				"text": ["{move_left} {move_right}  WALK", "{jump}  JUMP"],

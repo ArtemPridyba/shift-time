@@ -284,7 +284,16 @@ func test_level_has_the_plates_the_switches_the_press_and_the_cart() -> void:
 			check(objects.has(id), "%s drives %s, which is in the level" % [(plate as TimePlate).object_id, id])
 	check(objects.has("plate_b") and (objects["plate_b"] as TimePlate).position.y == 15.0 * 64.0,
 		"plate B lies on the rail of dead end 3, out of her reach")
-	check(objects.has("press") and objects["press"] is Door, "the press pounds under the roof")
+	check(objects.has("press") and objects["press"] is Press, "the press pounds under the roof, dressed as a press")
+	if objects.has("press"):
+		# Her head at the top of a jump from the walkway: the press stays above it.
+		var press := objects["press"] as Press
+		var jump_top := 7.0 * 64.0 - 92.0 - 100.0
+		check(press.position.y + press.height / 2.0 < jump_top,
+			"the press's ram strikes above her jump (bottom %.0f, head %.0f)" % [press.position.y + press.height / 2.0, jump_top])
+	check(not ControlsData.stencils_for(ControlsData.load_data(), "level_04").is_empty(), "a stencil in the corridor tells how a plate works")
+	check(room.get_node_or_null("WorldGround") != null and not (room.get_node("Blocks") as TileMapLayer).visible,
+		"level 04 is drawn in the Night shop, the blockout tiles are hidden")
 	var rails := room.get_node_or_null("Rails") as Rails
 	check(rails != null and rails.track().problems().is_empty(), "the rails of level 04 are whole: %s" % ("" if rails == null else ", ".join(rails.track().problems())))
 	var cart := room.get_node_or_null("Minecart") as Minecart
