@@ -101,6 +101,9 @@
   "winch_ramp": {
     "thickness_px": 14
   },
+  "rope_slab": {
+    "fall_seconds": 0.6
+  },
   "cage": {
     "rise_seconds": 2,
     "floor_px": 20,

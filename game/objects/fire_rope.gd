@@ -13,8 +13,16 @@ extends Node2D
 ## `points` is the rope in the parent's pixels (the node stays at the room's
 ## origin), from the end the torch lights to the far end.
 ##
-## State recorded: { "burn": int } — -1 whole, 0..burn ticks burning, at
-## `burn_ticks` broken.
+## A level can light it from an explosion instead of a torch (level 05, D234):
+## `ignite_seconds` (world seconds, level settings) lights a whole rope on that
+## world frame at the head, in every branch the same, and `ember_from` (an
+## export, parent px) is where a burning scrap flies from to its lit end in
+## the last `ember_seconds` before (decoration from world time, so under
+## Shift it flies back). Rain puts the fire out and the rope stays whole, but
+## the charred part stays black (`char`), so a rope put out halfway reads.
+##
+## State recorded: { "burn": int, "char": int } — burn: -1 whole, 0..burn
+## ticks burning, at `burn_ticks` broken; char: how far it is black, ticks.
 ##
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
@@ -27,9 +35,15 @@ const CLEAT_COLOR := Color("#3a3c40")
 @export var object_id := "rope"
 ## The rope from the end the torch lights to the far end, in the parent's pixels.
 @export var points := PackedVector2Array()
+## Where the scrap that lights it flies from (with `ignite_seconds`); parent px.
+@export var ember_from := Vector2.ZERO
 
 var burn := -1
+var char_ticks := 0
 var burn_ticks := 180
+## The world frame an explosion lights it on; -1 never.
+var ignite_tick := -1
+var ember_ticks := 30
 var _reach := 24.0
 var _per_second := 60.0
 var _clock := 0
@@ -52,24 +66,33 @@ func _ready() -> void:
 func apply_settings(settings: Dictionary) -> void:
 	if settings.has("burn_seconds"):
 		burn_ticks = maxi(int(round(float(settings["burn_seconds"]) * _per_second)), 1)
+	var world := Content.world_ticks_per_second(Content.time())
+	if settings.has("ignite_seconds"):
+		ignite_tick = maxi(int(round(float(settings["ignite_seconds"]) * world)), 0)
+	if settings.has("ember_seconds"):
+		ember_ticks = maxi(int(round(float(settings["ember_seconds"]) * world)), 1)
 
 
 func capture_state() -> Dictionary:
-	return {"burn": burn}
+	return {"burn": burn, "char": char_ticks}
 
 
 func restore_state(state: Dictionary) -> void:
 	burn = int(state["burn"])
+	char_ticks = int(state.get("char", maxi(burn, 0)))
 	queue_redraw()
 
 
-func simulate_tick(_tick: int) -> void:
+func simulate_tick(tick: int) -> void:
+	if tick == ignite_tick and is_whole():
+		burn = 0
 	if not is_burning():
 		return
 	if is_wet():
 		burn = -1
 	else:
 		burn = mini(burn + 1, burn_ticks)
+		char_ticks = maxi(char_ticks, burn)
 	queue_redraw()
 
 
@@ -84,7 +107,7 @@ func blocks_player_at(_state: Dictionary, _player_rect: Rect2) -> bool:
 func on_world_tick(tick: int, _recorded: bool) -> void:
 	if tick != _clock:
 		_clock = tick
-		if is_burning():
+		if is_burning() or is_ember_flying():
 			queue_redraw()
 
 
@@ -98,6 +121,16 @@ func is_burning() -> bool:
 
 func is_broken() -> bool:
 	return burn >= burn_ticks
+
+
+## True while the scrap that lights it is in the air (decoration).
+func is_ember_flying() -> bool:
+	return ignite_tick >= 0 and _clock >= ignite_tick - ember_ticks and _clock < ignite_tick
+
+
+## 0 at the lit end, 1 at the far end: how far the rope is black.
+func charred_fraction() -> float:
+	return clampf(float(maxi(char_ticks, maxi(burn, 0))) / float(burn_ticks), 0.0, 1.0)
 
 
 ## 0 at the lit end, 1 at the far end: how far the fire has run.
@@ -170,7 +203,7 @@ func _draw() -> void:
 		var last := points[points.size() - 1]
 		draw_line(last, last + Vector2(0.0, 22.0), CHAR_COLOR, 3.0)
 		return
-	var burnt := burnt_fraction() * length()
+	var burnt := charred_fraction() * length()
 	var walked := 0.0
 	for i in points.size() - 1:
 		var a := points[i]
@@ -193,3 +226,11 @@ func _draw() -> void:
 		var h := 14.0 + sin(t * 23.0) * 4.0
 		draw_circle(at, 6.0, EMBER_COLOR)
 		draw_colored_polygon(PackedVector2Array([at + Vector2(-6.0, 0.0), at + Vector2(sin(t * 17.0) * 3.0, -h), at + Vector2(6.0, 0.0)]), FLAME_COLOR)
+	if is_ember_flying():
+		# A burning scrap of the explosion on an arc to the lit end.
+		var f := float(_clock - (ignite_tick - ember_ticks)) / float(ember_ticks)
+		var from := ember_from
+		var to := points[0]
+		var arc := from.lerp(to, f) + Vector2(0.0, -4.0 * 90.0 * f * (1.0 - f))
+		draw_circle(arc, 7.0, EMBER_COLOR)
+		draw_circle(arc, 3.5, FLAME_COLOR)

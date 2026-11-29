@@ -2,25 +2,13 @@
 	"level": "level_05",
 	"expect": "exit",
 	"segments": [
-		{ "actions": [], "ticks": 60 },
-		{ "actions": ["move_left"], "ticks": 60 },
-		{ "actions": ["move_left", "jump"], "ticks": 16 },
-		{ "actions": ["move_left"], "ticks": 4 },
-		{ "actions": [], "ticks": 30 },
-		{ "actions": ["rewind"], "ticks": 150 },
-		{ "actions": ["rewind", "move_left", "jump"], "ticks": 16 },
-		{ "actions": ["rewind", "move_left"], "ticks": 14 },
-		{ "actions": ["rewind", "move_left", "jump"], "ticks": 18 },
-		{ "actions": ["rewind", "move_left"], "ticks": 28 },
-		{ "actions": ["rewind", "move_left", "jump"], "ticks": 18 },
-		{ "actions": ["rewind", "move_left"], "ticks": 6 },
-		{ "actions": ["rewind"], "ticks": 20 },
-		{ "actions": [], "ticks": 150 },
-		{ "actions": ["move_right"], "ticks": 10 },
-		{ "actions": [], "ticks": 14 },
-		{ "actions": ["move_left"], "ticks": 12 },
-		{ "actions": ["rewind"], "ticks": 200 },
-		{ "actions": ["rewind", "move_left"], "ticks": 80 },
-		{ "actions": [], "ticks": 400 }
+		{ "actions": [], "ticks": 50 },
+		{ "actions": ["move_left"], "ticks": 215 },
+		{ "actions": ["rewind"], "ticks": 700 },
+		{ "actions": ["rewind", "interact"], "ticks": 2 },
+		{ "actions": ["rewind"], "ticks": 10 },
+		{ "actions": [], "ticks": 20 },
+		{ "actions": ["move_left"], "ticks": 190 },
+		{ "actions": [], "ticks": 300 }
 	]
 }

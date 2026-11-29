@@ -245,26 +245,20 @@
 	{
 		"id": "level_05",
 		"scene": "res://levels/level_05.tscn",
-		"prelude_seconds": 9.0,
+		"prelude_seconds": 8.0,
 		"intro_seconds": 0.6,
 		"collapse": {
-			"_about": "The collapse of level 05, one screen (card docs/levels/05.md, D176, D215; CollapsePlan). The hall shakes at quake_seconds after the room's start. crane.start_seconds after the start the empty crane sets off by itself from the ledge with the exit door (it all happens in the prelude, before she comes in): the second quake; crane.pedal false: she only rides it, it never goes onto a brake; after crane.delay_seconds it rides down its rail at crane.speed px per second and each of crane.lamps falls when it comes within lamp_lead_px of it. At crane.blast_way of its ride (0 … 1) the third quake and the explosion (blast: at [x, row] in cells, burning 'seconds', look only); the crane rides on to the end of the rail, sags sag_px over sag_seconds (tilting tilt_degrees) and stays there by the floor for good (falls: false). Each piece is a chunk of the ceiling over the rail: it breaks off 'second' after the third quake, once the crane has passed under it, and 'sink's to the floor in fall_seconds; under Shift it rises again. gate: 'second' after the third quake the left chain of the slab over the exit door tears and the slab swings aside in swing_seconds: from then the exit is open. The lamps of act 3 fall among the chunks for their own fall_seconds, lit all the way down. slow: the world keeps its tempo (1, no slow part in this version). Seconds of the world clock (D96).",
+			"_about": "Level 05, one screen (card docs/levels/05.md, D234; CollapsePlan): only the crane and its explosion. crane.start_seconds after the room's start the empty crane at the upper right sets off by itself (in the prelude, before she comes in); after crane.delay_seconds it rides down its rail at crane.speed px per second; at crane.blast_way of the ride (0 … 1) the explosion (blast: at [x, row] in cells, burning 'seconds', look only); the crane rides on to the end of the rail, sags and stays there. The scraps it throws light the ropes: ignite_seconds of rope_a and rope_b under objects. Seconds of the world clock (D96).",
 			"quake_seconds": 1.0,
-			"pieces": [
-				{ "act": 3, "second": 0.9, "fall_seconds": 2.5, "kind": "sink" },
-				{ "act": 3, "second": 1.9, "fall_seconds": 2.5, "kind": "sink" },
-				{ "act": 3, "second": 0.0, "fall_seconds": 0.8, "kind": "sink" }
-			],
-			"lamps": [
-				{ "lamp": 3, "act": 3, "second": 1.6, "to_row": 15.0, "fall_seconds": 2.5, "lit": true }
-			],
+			"pieces": [],
+			"lamps": [],
 			"crane": {
 				"start_seconds": 0.5,
 				"pedal": false,
 				"delay_seconds": 0.5,
 				"speed": 220,
 				"blast_way": 0.45,
-				"lamps": [2],
+				"lamps": [],
 				"lamp_lead_px": 64,
 				"lamp_to_row": 15.0,
 				"sag_seconds": 1.0,
@@ -275,37 +269,42 @@
 				"fall_seconds": 1.0
 			},
 			"slow": { "from_seconds": 0.0, "ease_seconds": 0.5, "tempo": 1.0, "hold_seconds": 0.0, "heroine_tempo": 1.0 },
-			"blast": { "at": [17.0, 4.5], "seconds": 3.2, "radius_px": 600, "energy": 2.5, "color": "#ff8a3a" },
-			"gate": { "second": 0.2, "swing_seconds": 0.8 }
+			"blast": { "at": [22.5, 5.0], "seconds": 3.2, "radius_px": 600, "energy": 2.5, "color": "#ff8a3a" }
+		},
+		"objects": {
+			"_about": "Level 05 (D234). rope_a runs along the roof to the slab over the exit door, rope_b holds the bridge over the pit: ignite_seconds (world seconds) is when the explosion's scrap lands on its end (it flies ember_seconds), burn_seconds (real seconds) from that end to the far one. The fire sensor powers both sprinklers once a rope burns; the water goes where the valve points (off: sprinkler_a over the slab's rope, on: sprinkler_b over the bridge's rope); rain_seconds (real) it runs, spin_up_seconds to full rain. bridge: rise_seconds (world) it takes to drop into the pit; slab: fall_seconds (world) down its slot.",
+			"rope_a": { "ignite_seconds": 2.7, "ember_seconds": 0.45, "burn_seconds": 4.0 },
+			"rope_b": { "ignite_seconds": 2.6, "ember_seconds": 0.35, "burn_seconds": 3.0 },
+			"sprinkler_a": { "rain_seconds": 5, "spin_up_seconds": 0.42 },
+			"sprinkler_b": { "rain_seconds": 5, "spin_up_seconds": 0.42 },
+			"bridge": { "rise_seconds": 1.0 },
+			"slab": { "fall_seconds": 0.6 }
 		},
 		"world": {
-			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), one screen of 30x17 cells, the roof down to row 2: the crane's ledge at the upper left on row 6, its rail sloping down to the right, the exit door in the back wall of that ledge, the pit open to the bottom under the rail, the floor with the entrance at the lower right on row 15. Lamps: 0 over the crane's ledge and the exit door, 1 over the rail near it, 2 over the rail (it falls as the crane passes), 3 among the chunks (it falls among them, shining), 4 over the entrance. darkness: this room is darker than the kit.",
+			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), one screen of 30x17 cells, the roof down to row 2: the ledge with the exit door at the left (columns 0-5, floor on row 9), the pit open to the bottom (columns 6-14) with the bridge over it, the gallery with the valve (columns 15-17, row 9), the stairs down to the entrance floor at the lower right (row 15), the crane's rail at the upper right. Lamps: 0 over the exit door, 1 over the bridge, 2 over the valve, 3 over the crane, 4 over the entrance. darkness: this room is darker than the kit.",
 			"ceiling": 2,
 			"darkness": "#17171e",
 			"back": [
-				{ "kind": "window", "rect": [3.0, 9.5, 1.15, 3] },
-				{ "kind": "window", "rect": [14.0, 10.5, 1.15, 2.6] },
-				{ "kind": "window", "rect": [24.0, 4.0, 1.15, 2.6] },
+				{ "kind": "window", "rect": [7.0, 10.5, 1.15, 3] },
+				{ "kind": "window", "rect": [24.0, 9.0, 1.15, 2.6] },
 				{ "kind": "column", "rect": [8.0, 2, 0.3, 13] },
 				{ "kind": "column", "rect": [20.6, 2, 0.3, 13] },
-				{ "kind": "soot", "rect": [11.0, 2.5, 1.8, 0.9] },
+				{ "kind": "soot", "rect": [21.5, 3.0, 1.8, 0.9] },
 				{ "kind": "rust", "rect": [23.0, 12.6, 1.3, 0.8] },
-				{ "kind": "cracks", "rect": [3.5, 7.2, 1.1, 0.8] },
-				{ "kind": "cracks", "rect": [16.0, 2.2, 1.1, 0.8] },
+				{ "kind": "cracks", "rect": [3.5, 5.2, 1.1, 0.8] },
 				{ "kind": "stain", "rect": [26.6, 10.6, 1.3, 0.9] },
-				{ "kind": "pipe", "rect": [2.4, 2, 0.18, 4] },
 				{ "kind": "pipe", "rect": [27.6, 2, 0.18, 6] }
 			],
-			"front": [{ "kind": "bricks", "rect": [24.2, 14.78, 1.2, 0.22] }],
+			"front": [],
 			"lamps": [
-				{ "x": 3.0, "drop": 1.6, "radius_px": 340 },
-				{ "x": 11.6, "drop": 1.0, "radius_px": 300 },
-				{ "x": 16.0, "drop": 0.8, "radius_px": 300 },
-				{ "x": 21.2, "drop": 1.0, "radius_px": 340 },
+				{ "x": 3.0, "drop": 3.2, "radius_px": 340 },
+				{ "x": 9.5, "drop": 3.4, "radius_px": 320 },
+				{ "x": 16.0, "drop": 3.6, "radius_px": 300 },
+				{ "x": 23.5, "drop": 1.0, "radius_px": 340 },
 				{ "x": 27.3, "drop": 6.0, "radius_px": 480 }
 			],
 			"ground": {
-				"concrete": [[1, 6, 5, 2], [20, 15, 9, 2]],
+				"concrete": [[0, 9, 6, 8], [15, 9, 3, 8], [18, 15, 11, 2]],
 				"roof": [[0, 0, 30, 2]]
 			}
 		},

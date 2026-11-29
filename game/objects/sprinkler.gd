@@ -36,6 +36,14 @@ extends Node2D
 ## it again after that long, and the detector is armed once more.
 ## `spin_up_seconds` in the settings overrides the one in objects.json.
 ##
+## A level can give it a rope sensor and a valve (level 05, D234):
+## `rope_sensor_ids` names ropes (`FireRope`), and the first tick at the head
+## one of them burns, the sprinkler is powered, as with `sensor_id`. Water
+## comes to it through a two-way valve: `valve_id` names a `Lever`, and the
+## rain runs only while that lever's `on` equals `valve_on`. So one valve
+## sends the one water to one of two sprinklers; turned under Shift it is
+## interference, and the rain falls where it now points from that frame on.
+##
 ## State recorded: { "powered": bool, "flow": int, "run": int }
 ##
 ## The look is decoration from world time: drops fall from the nozzles, and
@@ -59,6 +67,12 @@ const DETECTOR_WATCH := Color(1.0, 0.3, 0.2, 0.14)
 @export var draw_pipe := true
 ## The object_id of the wood zone the fire sensor watches; empty: no sensor.
 @export var sensor_id := ""
+## Ropes the fire sensor watches (level 05); empty: none.
+@export var rope_sensor_ids := PackedStringArray()
+## The object_id of the two-way valve (a Lever) the water comes through;
+## empty: no valve. The rain runs only while its `on` equals `valve_on`.
+@export var valve_id := ""
+@export var valve_on := true
 ## Raining at full flow on the first frame (powered and no start).
 @export var start_full := false
 ## A fire detector over the rain (see above).
@@ -141,18 +155,36 @@ func simulate_tick(tick: int) -> void:
 		if run > _rain_ticks:
 			powered = false
 			run = 0
-	if powered and tick >= _start_tick and (_stop_tick < 0 or tick < _stop_tick):
+	if powered and tick >= _start_tick and (_stop_tick < 0 or tick < _stop_tick) and has_water():
 		flow = mini(flow + _step, FLOW_MAX)
 	else:
 		flow = maxi(flow - _step, 0)
 	queue_redraw()
 
 
-## True while the wood zone under the fire sensor burns.
+## True while the valve sends the water here (always without a valve).
+func has_water() -> bool:
+	if valve_id == "" or not is_inside_tree():
+		return true
+	var room := get_parent()
+	for node in get_tree().get_nodes_in_group("temporal"):
+		if node is Lever and room.is_ancestor_of(node) and (node as Lever).object_id == valve_id:
+			return (node as Lever).on == valve_on
+	return true
+
+
+## True while the wood zone under the fire sensor burns, or one of its ropes.
 func sensor_fires() -> bool:
-	if sensor_id == "" or not is_inside_tree():
+	if not is_inside_tree():
 		return false
 	var room := get_parent()
+	if not rope_sensor_ids.is_empty():
+		for node in get_tree().get_nodes_in_group("torch_lightable"):
+			if node is FireRope and room.is_ancestor_of(node) and rope_sensor_ids.has((node as FireRope).object_id) \
+					and (node as FireRope).is_burning():
+				return true
+	if sensor_id == "":
+		return false
 	for node in get_tree().get_nodes_in_group("flammable"):
 		if room.is_ancestor_of(node) and str(node.get("object_id")) == sensor_id:
 			var burn: Variant = node.get("burn")
