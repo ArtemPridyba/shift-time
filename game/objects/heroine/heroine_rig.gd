@@ -105,6 +105,9 @@ var _swirls := {}
 ## `parts_dir/full`, sharp when the doll is drawn large. `sheet_parts` of
 ## heroine.json does the same for the game (D84).
 var full_size := false
+## True while she sits in the minecart (D237): standing still she takes the
+## pose "sit" instead of "idle".
+var seated := false
 ## True while the parts come from `parts_dir/full`, drawn with mipmaps and
 ## smoothing, so she stays sharp at any zoom of the camera (D84).
 var _full := false
@@ -255,9 +258,10 @@ func step(velocity: Vector2, on_floor: bool, delta: float, footing := {}) -> voi
 		_pose = "run"
 		_walking = true
 	elif on_floor:
-		target_angles = HeroineData.pose_angles(_data, "idle")
-		target_lift = HeroineData.pose_lift(_data, "idle")
-		_pose = "idle"
+		var still := "sit" if seated else "idle"
+		target_angles = HeroineData.pose_angles(_data, still)
+		target_lift = HeroineData.pose_lift(_data, still)
+		_pose = still
 		_walking = false
 		_swing_leg = -1
 	else:
