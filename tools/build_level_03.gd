@@ -14,8 +14,8 @@ extends SceneTree
 ## mezzanine; it lights a torch that went out again. The lit rope burns
 ## through fast and the weight pulls the lift up to the mezzanine. Over the
 ## mezzanine the fire detector and its sprinklers with their tank guard a
-## store of gas cylinders: a burning torch under it starts the rain while the
-## tank is full. Among the cylinders the cleat of the shaft cage's stop rope
+## stock of wooden crates: a burning torch under it starts the rain while the
+## tank is full. Among the crates the cleat of the shaft cage's stop rope
 ## (D235): lit under an armed
 ## detector, the rain puts it out; one rain empties the tank and the detector
 ## lets fire pass until it has filled again. The cage waits at the bottom of
@@ -94,9 +94,9 @@ const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.9 * 64),
 	Vector2(24.97 * 64, 9.9 * 64), Vector2(25.13 * 64, 10.15 * 64), Vector2(25.2 * 64, 12.9 * 64)]
 ## A torch's foot stands this high over the floor at a burner.
 const STAND_PX := 28.0
-## The gas cylinders the detector guards (decoration, D235): racks on the
+## The stock the detector guards (decoration, D235): crates on pallets on the
 ## mezzanine either side of the cage rope's cleat, in cells.
-const GAS_RACKS := [Vector2(19.2, 20.9), Vector2(22.2, 23.8)]
+const STOCK_PILES := [Vector2(19.2, 20.9), Vector2(22.2, 23.8)]
 ## The sprinklers' feed: a riser from the pipe's right end up into the roof.
 const RISER_X := 23.85 * 64
 ## The fire detector and its sprinklers over the mezzanine: the pipe's height
@@ -217,10 +217,10 @@ func _initialize() -> void:
 	_own(root, torch)
 
 	var deck_y := MEZZANINE.position.y
-	for i in GAS_RACKS.size():
-		var span: Vector2 = GAS_RACKS[i]
-		var store := GasStore.new()
-		store.name = "GasStore%d" % (i + 1)
+	for i in STOCK_PILES.size():
+		var span: Vector2 = STOCK_PILES[i]
+		var store := StockPile.new()
+		store.name = "StockPile%d" % (i + 1)
 		store.position = Vector2(span.x * CELL, deck_y)
 		store.width_px = (span.y - span.x) * CELL
 		store.warning_sign = i == 0
