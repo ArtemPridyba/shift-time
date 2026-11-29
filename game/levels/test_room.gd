@@ -25,6 +25,7 @@ func _ready() -> void:
 		_player.respawn(_spawn.global_position)
 	_player.drowned.connect(restart)
 	_player.burned.connect(restart)
+	_player.crashed.connect(restart)
 
 
 func _physics_process(_delta: float) -> void:

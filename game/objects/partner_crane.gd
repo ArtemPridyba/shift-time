@@ -1,22 +1,24 @@
 class_name PartnerCrane
 extends Node2D
-## The crane of level 10 «Partner» (card docs/levels/05_new.md, D230), one
-## recorded object for everything that moves together: the trolley on the
-## rail, the hook with its yellow beam, the gate Z on the rail, stone K on
-## its console with the exit door that follows it, stone S on the ledge. The
-## rules are `PartnerPlan` (core/); this node keeps the bodies she stands on
-## where the recorded state says and draws the parts (blockout look).
+## The crane of level 10 «Partner» (card docs/levels/05_new.md, scheme v2,
+## D233), one recorded object for everything that moves together: the
+## trolley on the rail, the hook with its yellow beam, the gate Z on the rail
+## and stone K on its console. The rules are `PartnerPlan` (core/); this node
+## keeps the bodies she stands on where the recorded state says, drives the
+## tank by the slot (its level follows the hook), opens the exit door as K
+## falls (`door_fraction`, the `ExitDoor` follows it) and throws her off the
+## beam at the strike. It draws the parts (blockout look) and the crane's own
+## water tank on the back wall with the pipe from the tank below.
 ##
 ## Lever H sets `hook`, lever T sets `powered` (`Lever.power_key`); plate P
 ## sets `target` like a shutter's. Under Shift the room only restores frames,
 ## so her work at the levers and on the plate replays by itself.
 ##
-## The node stands at the room's origin: every rect is in room pixels.
+## The node stands at the room's origin: every rect is in room pixels. It must
+## come after the tank in the room, so its pour stays the tank's last word on
+## a tick (see `Water.pour`).
 ##
 ## Temporal object contract: docs/architecture.md, section 4.1.
-
-## The exit door is open (the zone of `exit_path` waits for it).
-signal opened
 
 const BEAM_COLOR := Color("#d9b400")
 const BEAM_EDGE := Color("#5a4a10")
@@ -25,42 +27,39 @@ const IRON_LIGHT := Color("#6b717a")
 const STONE_COLOR := Color("#6e6258")
 const STONE_EDGE := Color("#3a332e")
 const CHAIN_COLOR := Color("#8a9096")
-const GAUGE_FACE := Color("#c9c2ad")
-const LAMP_ON := Color("#ffcf6a")
-const LAMP_OFF := Color("#4a4238")
+const GATE_COLOR := Color("#a8322a")
+const GLASS_COLOR := Color(0.55, 0.62, 0.66, 0.35)
+const TANK_WATER := Color(0.32, 0.42, 0.5, 0.75)
 
 @export var object_id := "crane"
 ## The numbers of `PartnerPlan` that come from the scene (pixels).
 @export var geometry := {}
 ## The rail: its top y and its two ends in x.
 @export var rail_y := 160.0
-@export var rail_x := Vector2(576.0, 1856.0)
+@export var rail_x := Vector2(320.0, 1760.0)
 @export var trolley_size := Vector2(128.0, 40.0)
 ## The gate Z where it is shut, on the rail.
 @export var gate_rect := Rect2()
-## The exit door's slab where it is shut, in the doorway; it rises its own
-## height into the wall as K falls.
-@export var door_rect := Rect2()
-## The console under K and the ledge under S (look only).
+## The console under K (look only).
 @export var console_rect := Rect2()
-@export var ledge_rect := Rect2()
-## The height gauge of K: a round dial in this rect.
-@export var gauge_rect := Rect2()
-## The lamp on the levers' desk: lit while lever H can move the hook.
-@export var desk_lamp := Vector2.ZERO
-@export var exit_path := NodePath()
+## The `object_id` of the tank whose level follows the hook.
+@export var tank_id := "tank"
+## The crane's water tank on the back wall (look only): it fills as the tank
+## below runs empty. The pipe runs through these points (room px).
+@export var cistern_rect := Rect2()
+@export var pipe := PackedVector2Array()
+## Where the rod from K's console meets the exit door (look only).
+@export var door_point := Vector2.ZERO
 
 var state := {}
 var plan: PartnerPlan
+var time_direction := 1
 
 var _beam: AnimatableBody2D
 var _k: AnimatableBody2D
-var _s: AnimatableBody2D
-var _door: AnimatableBody2D
 var _work_light: PointLight2D
 var _margin := 20.0
 var _carry := 8.0
-var _was_open := false
 
 
 func _ready() -> void:
@@ -68,17 +67,14 @@ func _ready() -> void:
 	_carry = float(Content.objects().get("carry_margin_px", 8))
 	_plan()
 	state = plan.initial()
-	# A stone moves at most this far a frame. The room checks every frame of
-	# a fast rewind on its own and stops before one that would crush her, so
-	# a stone rising into her feet carries her a frame at a time and never
-	# sinks into her deeper than the physics can push her out.
-	var fastest := maxf(float(plan.k_fall_y(plan.struck_end()) - plan.k_fall_y(plan.struck_end() - 1)),
-		float(plan.s_fall_y(plan.s_level_ticks * 3) - plan.s_fall_y(plan.s_level_ticks * 3 - 1)))
-	_margin = _carry + ceilf(fastest)
+	# K moves at most this far a frame. The room checks every frame of a fast
+	# rewind on its own and stops before one that would crush her, so K
+	# rising into her feet carries her a frame at a time and never sinks into
+	# her deeper than the physics can push her out.
+	var fastest := float(plan.k_fall_y(plan.struck_end()) - plan.k_fall_y(plan.struck_end() - 1))
+	_margin = _carry + ceilf(maxf(fastest, float(plan.hook_step)))
 	_beam = _body(plan.beam_size)
 	_k = _body(plan.k_size)
-	_s = _body(plan.s_size)
-	_door = _body(door_rect.size)
 	_work_light = PointLight2D.new()
 	_work_light.name = "WorkLight"
 	_work_light.texture = KitTextures.soft_disc()
@@ -86,10 +82,6 @@ func _ready() -> void:
 	_work_light.color = Color("#ffd59a")
 	_work_light.energy = 0.9
 	add_child(_work_light)
-	var zone := get_node_or_null(exit_path) as ExitZone if not exit_path.is_empty() else null
-	if zone != null:
-		zone.lock_until(self)
-	_was_open = is_open()
 	_show()
 
 
@@ -121,26 +113,65 @@ func capture_state() -> Dictionary:
 	return state.duplicate()
 
 
+## Under Shift and in the replay the room only restores frames; the replay
+## of the strike throws her off the beam all the same.
 func restore_state(saved: Dictionary) -> void:
+	var before := state
 	state = saved.duplicate()
+	if time_direction > 0 and PartnerPlan.struck_now(before, state):
+		_throw_off()
 	_show()
 
 
 func simulate_tick(_tick: int) -> void:
+	var before := state
 	state = plan.step(state)
+	if PartnerPlan.struck_now(before, state):
+		_throw_off()
+	_fill_tank()
 	_show()
 
 
-func on_time_direction_changed(_direction: int) -> void:
-	pass
+func on_time_direction_changed(direction: int) -> void:
+	time_direction = direction
 
 
-## The world waits rather than crush her (CLAUDE.md): true when a stone, the
-## beam or the door in `next` would come into her body above her feet; any
-## body may come at most `_margin` into her feet, which the physics pushes her
-## out of. A body she stands on now carries her, but lifts her at most as far
-## a frame as a stone ever falls (the physics moves her a tick behind it: a
-## faster lift under the rewind would sink her into it).
+## The tank's level follows the hook (at the head; under Shift the tank
+## restores its own frames, recorded from this).
+func _fill_tank() -> void:
+	var tank := _tank()
+	if tank != null:
+		tank.pour(int(round(plan.tank_share(state) * Water.LEVEL_MAX)) - tank.level)
+
+
+func _tank() -> Water:
+	var room := get_parent()
+	if room == null:
+		return null
+	for child in room.get_children():
+		var tank := child as Water
+		if tank != null and tank.object_id == tank_id:
+			return tank
+	return null
+
+
+## The strike throws her off the beam if she stands on it (the card: no ride
+## through the strike).
+func _throw_off() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player if is_inside_tree() else null
+	if player == null or not player.has_method("knock"):
+		return
+	var feet := Rect2(to_local(player.global_position) - Vector2(22.0, 92.0), Vector2(44.0, 92.0))
+	if _stands_on(feet, beam_now()):
+		player.knock(plan.shove, plan.shove_seconds)
+
+
+## The world waits rather than crush her (CLAUDE.md): true when K or the beam
+## in `next` would come into her body above her feet; any body may come at
+## most `_margin` into her feet, which the physics pushes her out of. A body
+## she stands on now carries her, but lifts her at most as far a frame as K
+## ever falls (the physics moves her a tick behind it: a faster lift under the
+## rewind would sink her into it).
 func blocks_player_at(next: Dictionary, player_rect: Rect2) -> bool:
 	if not player_rect.has_area() or next.is_empty() or state.is_empty():
 		return false
@@ -148,7 +179,7 @@ func blocks_player_at(next: Dictionary, player_rect: Rect2) -> bool:
 	var now := _solid_rects(state)
 	var then := _solid_rects(next)
 	for i in then.size():
-		if i < now.size() and _stands_on(player_rect, now[i]):
+		if _stands_on(player_rect, now[i]):
 			if then[i].position.y < now[i].position.y - (_margin - _carry):
 				return true
 			continue
@@ -163,16 +194,14 @@ func _stands_on(player_rect: Rect2, rect: Rect2) -> bool:
 		and player_rect.end.x > rect.position.x and player_rect.position.x < rect.end.x
 
 
-## The rects she collides with in `s`: beam, K, S, door.
+## The rects she collides with in `s`: the beam and K, always in this order.
 func _solid_rects(s: Dictionary) -> Array[Rect2]:
-	# Always four, in the same order, so the rects of two states pair up; a
-	# lost S is far below the room.
-	return [plan.beam_rect(int(s["tx"]), int(s["hy"])), plan.k_rect(s), plan.s_rect(s), door_now(s)]
+	return [plan.beam_rect(int(s["tx"]), int(s["hy"])), plan.k_rect(s)]
 
 
-## The door's slab in `s`: it rises as K falls.
-func door_now(s: Dictionary) -> Rect2:
-	return Rect2(door_rect.position - Vector2(0.0, door_rect.size.y * plan.k_share(s)), door_rect.size)
+## How far the exit door has opened, 0 … 1 (the `ExitDoor` follows it).
+func door_fraction() -> float:
+	return plan.door_fraction(state) if plan != null and not state.is_empty() else 0.0
 
 
 func is_open() -> bool:
@@ -188,46 +217,33 @@ func k_now() -> Rect2:
 	return plan.k_rect(state)
 
 
-func s_now() -> Rect2:
-	return plan.s_rect(state)
-
-
-## True while lever H can move the hook: the trolley over the slot and
-## nothing lying on the beam.
-func hook_free() -> bool:
-	return plan.at_start(state) and not bool(state["kon"]) and not bool(state["son"])
-
-
 func _show() -> void:
 	if plan == null or state.is_empty():
 		return
-	_place(_beam, beam_now(), false)
-	_place(_k, k_now(), false)
-	_place(_s, s_now(), bool(state["lost"]))
-	_place(_door, door_now(state), false)
+	_place(_beam, beam_now())
+	_place(_k, k_now())
 	if _work_light != null:
 		_work_light.position = Vector2(float(state["tx"]), rail_y + trolley_size.y + 24.0)
-	var open := is_open()
-	if open and not _was_open:
-		opened.emit()
-	_was_open = open
 	queue_redraw()
 
 
-func _place(body: AnimatableBody2D, rect: Rect2, off: bool) -> void:
-	if body == null:
-		return
-	body.position = rect.get_center()
-	(body.get_child(0) as CollisionShape2D).set_deferred("disabled", off)
+func _place(body: AnimatableBody2D, rect: Rect2) -> void:
+	if body != null:
+		body.position = rect.get_center()
 
 
 func _draw() -> void:
 	if plan == null or state.is_empty():
 		return
+	_draw_cistern()
 	_draw_rail()
 	_draw_gate()
-	_draw_door()
-	_draw_ledge_and_console()
+	_draw_rod()
+	draw_rect(console_rect, IRON_COLOR)
+	if int(state["struck"]) >= 0:
+		# The cracked console hangs down at one end once struck.
+		var tip := console_rect.position + Vector2(0.0, console_rect.size.y)
+		draw_line(tip, tip + Vector2(-10.0, 14.0), IRON_LIGHT, 3.0)
 	var tx := float(state["tx"])
 	var beam := beam_now()
 	# The chains from the trolley down to the beam.
@@ -242,10 +258,6 @@ func _draw() -> void:
 		var x := beam.position.x + beam.size.x * float(i) / 8.0
 		draw_line(Vector2(x, beam.position.y + 4.0), Vector2(x - 8.0, beam.end.y - 4.0), BEAM_EDGE, 2.0)
 	_draw_stone(k_now(), _shake())
-	if not bool(state["lost"]):
-		_draw_s()
-	_draw_gauge()
-	draw_circle(desk_lamp, 6.0, LAMP_ON if hook_free() else LAMP_OFF)
 
 
 ## K creaks on its console after the strike: a small shake, look only.
@@ -255,6 +267,25 @@ func _shake() -> Vector2:
 		return Vector2.ZERO
 	var t := float(struck)
 	return Vector2(sin(t * 1.7) * 2.0, sin(t * 2.3 + 0.7) * 1.0)
+
+
+## The pipe from the tank below and the crane's glass tank: its water is what
+## lever H took from the tank by the slot.
+func _draw_cistern() -> void:
+	if pipe.size() >= 2:
+		draw_polyline(pipe, IRON_COLOR, 12.0)
+		draw_polyline(pipe, IRON_LIGHT, 4.0)
+	if not cistern_rect.has_area():
+		return
+	draw_rect(cistern_rect, GLASS_COLOR)
+	var full := 1.0 - plan.tank_share(state)
+	var h := cistern_rect.size.y * full
+	if h > 0.5:
+		draw_rect(Rect2(Vector2(cistern_rect.position.x, cistern_rect.end.y - h), Vector2(cistern_rect.size.x, h)), TANK_WATER)
+	draw_rect(cistern_rect, IRON_LIGHT, false, 4.0)
+	for i in range(1, 4):
+		var y := cistern_rect.position.y + cistern_rect.size.y * float(i) / 4.0
+		draw_line(Vector2(cistern_rect.position.x, y), Vector2(cistern_rect.position.x + 12.0, y), IRON_LIGHT, 2.0)
 
 
 func _draw_rail() -> void:
@@ -277,44 +308,33 @@ func _draw_trolley(tx: float) -> void:
 	draw_rect(body, IRON_LIGHT, false, 2.0)
 	for side: float in [-0.3, 0.3]:
 		draw_circle(Vector2(tx + side * trolley_size.x, rail_y - 2.0), 8.0, IRON_LIGHT)
-	draw_circle(Vector2(tx, body.end.y + 6.0), 5.0, LAMP_ON)
+	draw_circle(Vector2(tx, body.end.y + 6.0), 5.0, Color("#ffcf6a"))
 
 
+## The red gate Z: it slides up into the roof as it opens.
 func _draw_gate() -> void:
 	var open := 1.0 - float(state["gate"]) / float(PartnerPlan.GATE_MAX)
 	var rect := Rect2(gate_rect.position - Vector2(0.0, gate_rect.size.y * open), gate_rect.size)
-	# Only the part below the roof shows: it slides up into it.
 	var top := maxf(rect.position.y, rail_y - 48.0)
 	if rect.end.y <= top:
 		return
 	var shown := Rect2(Vector2(rect.position.x, top), Vector2(rect.size.x, rect.end.y - top))
-	draw_rect(shown, IRON_LIGHT)
+	draw_rect(shown, GATE_COLOR)
 	draw_rect(shown, IRON_COLOR, false, 2.0)
-	draw_line(Vector2(shown.position.x, shown.end.y - 6.0), Vector2(shown.end.x, shown.end.y - 6.0), BEAM_COLOR, 4.0)
-	draw_string(ThemeDB.fallback_font, Vector2(shown.position.x + 2.0, shown.end.y - 10.0), "Z", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, BEAM_COLOR)
+	draw_string(ThemeDB.fallback_font, Vector2(shown.position.x + 2.0, shown.end.y - 6.0), "Z", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, BEAM_COLOR)
 
 
-func _draw_door() -> void:
-	var rect := door_now(state)
-	draw_rect(rect, IRON_COLOR)
-	draw_rect(rect, IRON_LIGHT, false, 2.0)
-	# The rod from K's console under the roof to the door, over the rail.
+## The rod under the roof from K's console to the exit door: it hangs from K
+## and pulls the door's wheel as K falls.
+func _draw_rod() -> void:
+	if door_point == Vector2.ZERO:
+		return
 	var rod_y := rail_y - 30.0
 	var from := Vector2(console_rect.get_center().x, rod_y)
-	var to := Vector2(door_rect.get_center().x, rod_y)
+	var to := Vector2(door_point.x, rod_y)
 	draw_line(from, to, CHAIN_COLOR, 2.0)
-	draw_line(to, Vector2(to.x, rect.position.y), CHAIN_COLOR, 2.0)
+	draw_line(to, door_point, CHAIN_COLOR, 2.0)
 	draw_line(from, Vector2(from.x, k_now().position.y), CHAIN_COLOR, 2.0)
-
-
-func _draw_ledge_and_console() -> void:
-	draw_rect(ledge_rect, IRON_COLOR)
-	draw_rect(console_rect, IRON_COLOR)
-	var struck := int(state["struck"])
-	if struck >= 0:
-		# The cracked console hangs down at one end once struck.
-		var tip := console_rect.position + Vector2(0.0, console_rect.size.y)
-		draw_line(tip, tip + Vector2(-10.0, 14.0), IRON_LIGHT, 3.0)
 
 
 func _draw_stone(rect: Rect2, offset: Vector2) -> void:
@@ -323,38 +343,4 @@ func _draw_stone(rect: Rect2, offset: Vector2) -> void:
 	draw_rect(r, STONE_EDGE, false, 3.0)
 	draw_line(r.position + Vector2(r.size.x * 0.3, 0.0), r.position + Vector2(r.size.x * 0.45, r.size.y * 0.6), STONE_EDGE, 2.0)
 	draw_line(r.position + Vector2(r.size.x * 0.45, r.size.y * 0.6), r.position + Vector2(r.size.x * 0.7, r.size.y), STONE_EDGE, 2.0)
-
-
-## S tumbles on its way down: half a turn by the time it reaches the beam by
-## the door, so it lies on it the right way up (a turn of its fall, look only).
-func _draw_s() -> void:
-	var rect := s_now()
-	var drop := float(plan.hy_up) - (plan.s_at_ledge.y + plan.s_size.y)
-	var fallen := maxf(rect.position.y - plan.s_at_ledge.y, 0.0)
-	var angle := PI * fallen / maxf(drop, 1.0) if not bool(state["son"]) else 0.0
-	draw_set_transform(rect.get_center(), angle)
-	_draw_stone(Rect2(-rect.size / 2.0, rect.size), Vector2.ZERO)
-	draw_set_transform(Vector2.ZERO, 0.0)
-
-
-## The round gauge: the needle follows K's recorded height, the mark is the
-## beam's level by the gate.
-func _draw_gauge() -> void:
-	if not gauge_rect.has_area():
-		return
-	var centre := gauge_rect.get_center()
-	var radius := minf(gauge_rect.size.x, gauge_rect.size.y) / 2.0
-	draw_circle(centre, radius, GAUGE_FACE)
-	draw_arc(centre, radius, 0.0, TAU, 32, IRON_COLOR, 4.0)
-	var mark := _gauge_angle(plan.mark_share())
-	draw_line(centre + Vector2.from_angle(mark) * radius * 0.7, centre + Vector2.from_angle(mark) * radius, Color("#b3261e"), 4.0)
-	var needle := _gauge_angle(plan.k_share(state))
-	draw_line(centre, centre + Vector2.from_angle(needle) * radius * 0.85, IRON_COLOR, 3.0)
-	draw_circle(centre, 4.0, IRON_COLOR)
-	draw_string(ThemeDB.fallback_font, centre + Vector2(-5.0, radius * 0.55), "K", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, IRON_COLOR)
-
-
-## The needle turns clockwise from the top left (K on its console) to the
-## bottom left (K on the pool's bottom), a sweep of 270°.
-static func _gauge_angle(share: float) -> float:
-	return deg_to_rad(-225.0 + 270.0 * clampf(share, 0.0, 1.0))
+	draw_string(ThemeDB.fallback_font, r.position + Vector2(6.0, 20.0), "K", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, STONE_EDGE)

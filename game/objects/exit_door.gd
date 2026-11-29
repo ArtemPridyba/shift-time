@@ -12,12 +12,20 @@ extends Node2D
 ## right along the rail. It is not a temporal object: like the entrance it
 ## belongs to the way out, keeps no history and Shift does not touch it.
 ## Numbers: `kit_objects.exit_door` of `data/look.json`.
+##
+## A door may instead follow a recorded object (`follow_path`, level 10: the
+## crane opens it as stone K falls, D233): that object's `door_fraction()`,
+## 0 shut … 1 open, sets how far the opening has gone, so the door shuts
+## again under Shift and opens again in the replay, and her coming near does
+## nothing.
 
 ## Emitted once, when the leaf has slid fully open.
 signal opened
 
 ## Seconds since the door began to open; below 0 while it is shut.
 var elapsed := -1.0
+## The recorded object the door follows; empty: it opens when she comes.
+@export var follow_path := NodePath()
 
 var _look := {}
 ## The painted opening in this node's coordinates when the level's picture
@@ -53,6 +61,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not follow_path.is_empty():
+		_follow()
+		return
 	if elapsed < 0.0:
 		if _player_near():
 			elapsed = 0.0
@@ -63,6 +74,23 @@ func _physics_process(delta: float) -> void:
 	_light.energy = ObjectLook.number(_look, "light_energy", 0.9) * clampf(slide_fraction() + out_fraction() * 0.3, 0.0, 1.0)
 	queue_redraw()
 	if is_open():
+		opened.emit()
+
+
+## The opening as far as the followed object says; `opened` once it is whole.
+func _follow() -> void:
+	var source := get_node_or_null(follow_path)
+	if source == null:
+		return
+	var was_open := is_open()
+	var share := clampf(float(source.call("door_fraction")), 0.0, 1.0)
+	var next := share * open_seconds() if share > 0.0 else -1.0
+	if next == elapsed:
+		return
+	elapsed = next
+	_light.energy = ObjectLook.number(_look, "light_energy", 0.9) * clampf(slide_fraction() + out_fraction() * 0.3, 0.0, 1.0)
+	queue_redraw()
+	if is_open() and not was_open:
 		opened.emit()
 
 
