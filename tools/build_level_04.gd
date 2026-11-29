@@ -71,7 +71,8 @@ const SHUTTER_A := {"id": "shutter_a", "label": "A", "cells": Rect2(11, 5, 0.5, 
 ## ends dip to row 15, the park is in the shaft just below the walkway.
 const MAIN_Y := 13.0
 const SPUR_Y := 15.0
-const PARK := Vector2(26.5, 9.75)
+## The park: the back of the cart against the shaft wall (D240: the small cart).
+const PARK := Vector2(27.2, 9.75)
 const SWITCH_1_X := 21.5
 const SWITCH_2_X := 17.5
 const SWITCH_3_X := 14.0
