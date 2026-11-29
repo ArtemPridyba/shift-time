@@ -25,6 +25,9 @@ const WHEEL_RADIUS := 22.0
 ## The lever's state when the room loads.
 @export var on := false
 @export_enum("Lever", "Valve") var look := 0
+## The key of the targets' state this lever sets: `powered` for a door or a
+## water source; the crane of level 10 has two levers, `hook` and `powered`.
+@export var power_key := "powered"
 
 ## Interaction radius in pixels, read from objects.json.
 var _radius := 80.0
@@ -95,7 +98,7 @@ func interaction_candidate() -> Dictionary:
 func get_interaction_change(room_objects: Array) -> Array:
 	var new_on := not on
 	var targets := InteractionSystem.target_list(target_id, target_ids)
-	return [{"id": object_id, "state": {"on": new_on}}] + InteractionSystem.power_changes(targets, room_objects, new_on)
+	return [{"id": object_id, "state": {"on": new_on}}] + InteractionSystem.power_changes(targets, room_objects, new_on, power_key)
 
 
 func _draw() -> void:

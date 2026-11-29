@@ -49,15 +49,16 @@ static func target_list(target_id: String, target_ids: PackedStringArray) -> Pac
 	return result
 
 
-## The changes that set `powered` on every target found among `objects`, each
-## merged into the target's current state. Unknown targets are skipped.
-static func power_changes(targets: PackedStringArray, objects: Array, powered: bool) -> Array:
+## The changes that set `powered` (or another key, `key`) on every target
+## found among `objects`, each merged into the target's current state. Unknown
+## targets are skipped.
+static func power_changes(targets: PackedStringArray, objects: Array, powered: bool, key := "powered") -> Array:
 	var changes: Array = []
 	for id in targets:
 		for obj: Variant in objects:
 			if obj is Object and (obj as Object).has_method("capture_state") and str((obj as Object).get("object_id")) == id:
 				var state := ((obj as Object).call("capture_state") as Dictionary).duplicate(true)
-				state["powered"] = powered
+				state[key] = powered
 				changes.append({"id": id, "state": state})
 				break
 	return changes
