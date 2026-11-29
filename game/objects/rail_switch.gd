@@ -21,7 +21,11 @@ const START_DOWN := "down"
 const START_UP := "up"
 const RAIL_COLOR := Color("#8a8f96")
 const BLADE_COLOR := Color("#d9b400")
-const ROD_COLOR := Color("#5a5f66")
+## The tie rod in a dull signal yellow (D65), outlined, so the link from a
+## plate to its switch reads against the brick even when it is long (plate B).
+const ROD_COLOR := Color("#a8861a")
+const ROD_OUTLINE := Color("#1c1c20")
+const ROD_PX := 5.0
 const BASE_COLOR := Color("#3c4148")
 
 @export var object_id := "switch"
@@ -105,13 +109,16 @@ func _draw() -> void:
 	# the blade, so the link between plate and switch reads by motion.
 	var down := mech_fraction()
 	var rod_bottom := Vector2(rod_top.x, -40.0)
-	draw_line(rod_top, rod_bottom, ROD_COLOR, 4.0)
 	var slider := rod_bottom.lerp(rod_top, 0.12) + Vector2(0.0, 24.0 * down)
+	_rod(rod_top, rod_bottom)
+	_rod(Vector2(20, -26), slider + Vector2(0, 6))
+	draw_circle(rod_top, ROD_PX + 1.0, ROD_OUTLINE)
+	draw_circle(rod_top, ROD_PX - 1.0, BLADE_COLOR)
+	draw_rect(Rect2(slider - Vector2(12, 8), Vector2(24, 16)), ROD_OUTLINE)
 	draw_rect(Rect2(slider - Vector2(10, 6), Vector2(20, 12)), BLADE_COLOR)
 	# The lever box beside the rails and the blade: it points along the main
 	# or the side segment.
 	draw_rect(Rect2(Vector2(6, -40), Vector2(28, 28)), BASE_COLOR)
-	draw_line(Vector2(20, -26), slider + Vector2(0, 6), ROD_COLOR, 3.0)
 	var main_dir := main_direction.normalized()
 	var side_dir := side_direction.normalized()
 	var to_main := down if main_when == START_DOWN else 1.0 - down
@@ -120,3 +127,8 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 7.0, BASE_COLOR)
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(10, -48), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, BLADE_COLOR)
+
+
+func _rod(from: Vector2, to: Vector2) -> void:
+	draw_line(from, to, ROD_OUTLINE, ROD_PX + 3.0)
+	draw_line(from, to, ROD_COLOR, ROD_PX)
