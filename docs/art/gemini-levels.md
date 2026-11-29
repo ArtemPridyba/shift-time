@@ -278,6 +278,43 @@ Keep the layout of the first picture exactly: every floor edge, tank, step, door
 Keep the arched windows, trusses, cables and colours. Paint no lamps, no water, no floats, no valves, no pumps, no pipes, no door leaf, no people, no text.
 ```
 
+Запрос «объём» с картинкой уровня 01 не помог (Борис, 29.11): картинка 01 сбивает Gemini. Причина плоскости — в нашем же общем начале запроса: «strict side view, no perspective» и «grey is dark red brick walls» — он и нарисовал кирпичный фасад без глубины. Отсюда запрос Ф-09 v2: новый чат, приложить только `level09_scheme.png`, объём — с первой строки, без картинки 01. Файл — `g09_room_v2.jpg`.
+
+**Запрос Ф-09 v2:**
+
+```text
+Paint a finished background for a 2D side-view puzzle-platformer, 16:9, 3840x2160, over the attached layout scheme.
+
+THE MOST IMPORTANT THING: DEPTH. The picture must read as a real deep space, like a lit theatre stage or a dollhouse cut open, never as a flat wall or a facade. The camera looks from the side and very slightly from above. There are three planes:
+1. NEAR PLANE, the walkable cross-section: the floors, the tanks, the walkway, the ledge and the tower. Every floor, rim and top shows its top face as a lit strip going back into depth, about a quarter of a cell deep, with a dark front edge. Under the floors the near plane is cut open: the cut face of the foundation, massive dark concrete and rubble, plain and in deep shadow, almost black at the bottom of the picture. No brick facade below the floors.
+2. MIDDLE: the dark floor of the hall going back into the gloom behind the tanks, with dim silhouettes of old machinery, pipes and cast-iron columns at different distances, fading into haze. Nothing here is sharp or bright.
+3. FAR PLANE: the back wall of the hall, several metres away: sooty red brick, tall arched windows with broken panes and night outside, iron trusses and hanging cables under the roof. It is darker, hazier and smaller in detail than the near plane.
+Dust hangs in the air between the planes.
+
+THE LAYOUT IS EXACT. The scheme shows where everything is; keep every edge in the same place and the same size, only add depth to it. The cyan lines are where the heroine walks: the middle of each floor's top face lies exactly on its cyan line. The green line is a flight of steps: exactly along it. Grey is solid: floors, the walls of the tanks, the tower and the foundation. The dark brown area is the open air of the hall; the darker band at the top is the roof. Magenta rectangles are empty dark doorways in a flat steel frame, no door leaf. Orange outlines and orange lines are where the game draws moving things and pipes on top of your picture: paint there only what is behind them, nothing standing in front. Blue outlines are the insides of water tanks: paint them dry and empty; the game draws the water. The small yellow dots on thin lines are lamp bulbs: paint no lamp. The white circles with numbers are notes for you, listed below. Leave no circles, numbers, text, lines or coloured marks in the picture.
+
+WHAT THIS ROOM IS. The old pump hall of a night factory. Three open water tanks are sunk into the floor in a row, and one and the same water is pumped from tank to tank by two pumps hidden in the foundation. The heroine, 1.4 cells tall, enters at the top left, crosses over the tanks and leaves through a door high on a brick tower at the right. In the game the water rises and falls, and it runs backwards when the player rewinds time: at the start the water of the first tank drains away into a sewer; the heroine rewinds, dives to a valve on the bottom of that tank while it is still full and turns it; then the water is pumped into the second tank and lifts a wide float that becomes a bridge, and then into the deep third tank, where it lifts a float lift up to the exit. This is only so you understand the room. Your picture is the building itself, still and empty: no water, floats, valves, lever, pumps, pipes or door leaf. The game draws them.
+
+THE TANKS are open concrete pits with a worn riveted steel lip on the rim. We look down into them: we see their far inner wall and their bottom as a surface going back into depth; the near wall is cut away. Dry, with dark wet stains, rust drips and a clear tide line of old water just under each rim, so the player sees that water stood here.
+
+NUMBERS:
+1: the entrance, an empty dark doorway in the left wall; the floor to its right is where the heroine starts.
+2: tank R, 7 cells wide and 3 deep.
+3: the game draws a valve handwheel on the bottom of R. Paint only the tank's inner wall and bottom there; a dark round pipe opening low in the inner wall behind it is welcome.
+4: worn concrete steps inside R exactly along the green line, from the bottom of the tank up to its right rim, built solid against its right wall; each step shows its top face.
+5: in the foundation under R the game draws pump P1 and its pipes. Paint plain dark foundation there.
+6: a short pier between R and M with a riveted steel walkway on top. The game draws a lever here.
+7: in the foundation under the walkway the game draws pump P2. Plain dark foundation there.
+8: tank M, the same size as R. Two thin vertical iron guide rails on its far inner wall, at both ends of the orange outline 9, from the bottom to the rim.
+9: the game draws a wide flat float here that rises with the water and becomes the bridge. Paint nothing there.
+10: a narrow ledge between M and T, at the same height as the floors.
+11: tank T, a deep narrow shaft, 3 cells wide and 7 deep. Two iron guide rails run down its far inner wall for the float lift.
+12: the game draws the float lift here. Paint nothing there.
+13: the exit: an empty dark doorway in a flat steel frame above a tall solid brick tower at the right; the tower is a solid block with a lit top face and a front face with rust streaks. Its threshold is on the cyan line.
+
+LIGHT. Paint no lamps, only their light. From each yellow dot a soft warm beam falls through dusty air and lands as a bright pool on the top face of the floor or on the tank bottom below it; the light falls off fast. The back wall gets only a faint warm glow. Deep shadows between the beams; the corners and everything below the floors sink into near black. Nothing else glows; no cyan, purple or magenta anywhere. No people, no text.
+```
+
 ## 3. Что делает Claude Code, когда картинка готова
 
 - Проверка: `python3 tools/gemini_scheme.py level_NN --check raw/…jpg [--part K]`.
