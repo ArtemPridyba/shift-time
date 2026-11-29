@@ -396,6 +396,8 @@ static func _rule_problems(rule: Variant, where: String, sounds: Dictionary, wor
 		errors.append(where + ".live must be true or false")
 	if rule.has("pitch") and (not _is_number(rule["pitch"]) or float(rule["pitch"]) <= 0.0):
 		errors.append(where + ".pitch must be a number above 0")
+	if rule.has("db") and not _is_number(rule["db"]):
+		errors.append(where + ".db must be a number")
 	return errors
 
 

@@ -3,9 +3,10 @@
 	"expect": "no_exit",
 	"segments": [
 		{ "actions": [], "ticks": 40 },
+		{ "actions": ["move_right"], "ticks": 30 },
 		{ "actions": ["move_right", "rewind"], "ticks": 70 },
 		{ "actions": [], "ticks": 320 },
-		{ "actions": ["move_right"], "ticks": 100 },
+		{ "actions": ["move_right"], "ticks": 70 },
 		{ "actions": ["move_right", "rewind"], "ticks": 25 },
 		{ "actions": ["move_right"], "ticks": 265 },
 		{ "actions": ["rewind"], "ticks": 520 },

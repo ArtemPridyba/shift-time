@@ -284,7 +284,12 @@ func test_level_has_the_plates_the_switches_the_press_and_the_cart() -> void:
 			check(objects.has(id), "%s drives %s, which is in the level" % [(plate as TimePlate).object_id, id])
 	check(objects.has("plate_b") and (objects["plate_b"] as TimePlate).position.y == 15.0 * 64.0,
 		"plate B lies on the rail of dead end 3, out of her reach")
-	check(objects.has("press") and objects["press"] is Door, "the press pounds under the roof")
+	check(objects.has("metronome") and objects["metronome"] is Metronome and not (objects["metronome"] as Node2D).visible,
+		"the metronome keeps the history moving, unseen")
+	check(room.get_node_or_null("Clock") is WallClock, "the factory clock on the wall shows the world time")
+	check(not ControlsData.stencils_for(ControlsData.load_data(), "level_04").is_empty(), "a stencil in the corridor tells how a plate works")
+	check(room.get_node_or_null("WorldGround") != null and not (room.get_node("Blocks") as TileMapLayer).visible,
+		"level 04 is drawn in the Night shop, the blockout tiles are hidden")
 	var rails := room.get_node_or_null("Rails") as Rails
 	check(rails != null and rails.track().problems().is_empty(), "the rails of level 04 are whole: %s" % ("" if rails == null else ", ".join(rails.track().problems())))
 	var cart := room.get_node_or_null("Minecart") as Minecart
@@ -456,32 +461,32 @@ func test_shift_held_too_long_turns_the_walkway_back() -> void:
 	# A little later, past the walkway: the rewind reaches the still time before
 	# the launch, skips it at once, and the wheels on plate B under Shift cut
 	# the branch before her steps (rule A).
-	var erased: Dictionary = await _ride_level(230, 520, 240)
+	var erased: Dictionary = await _ride_level(215, 520, 240)
 	check(str(erased["segment"]) == "spur_3" and bool(erased["switch_3"]), "the cart reaches plate B and throws switch 3 (%s)" % erased)
 	check(not bool(erased["switch_1"]) and not bool(erased["switch_2"]),
 		"but the branch cut her steps: the walkway's switches lead to dead ends again")
 
 
-func test_press_waits_for_the_launch_then_keeps_the_history_moving() -> void:
+func test_metronome_waits_for_the_launch_then_keeps_the_history_moving() -> void:
 	var room: Node = (load(LEVEL_PATH) as PackedScene).instantiate()
 	_tree.root.add_child(room)
 	await _tree.physics_frame
 	var room_time := room.get_node("RoomTime") as RoomTime
-	var press := room.get_node("Press") as Door
+	var press := room.get_node("Metronome") as Door
 	var cart := room.get_node("Minecart") as Minecart
-	check(press.locked, "the press stands still until the launch")
+	check(press.locked, "the metronome stands still until the launch")
 	await _intro_done(cart)
 	var player := room.get_node("Player") as Player
 	var deck := cart.platform_rect()
 	player.respawn(Vector2(deck.get_center().x, deck.position.y - 2.0))
 	for i in 30:
 		await _tree.physics_frame
-	check(cart.has_rider() and not press.locked, "the launch starts the press by the same pull")
+	check(cart.has_rider() and not press.locked, "the launch starts the metronome by the same pull")
 	var before := room_time.world.timeline.size()
 	for i in 120:
 		await _tree.physics_frame
 	var grown := room_time.world.timeline.size() - before
-	check(grown >= 100, "the pounding press writes a frame nearly every tick (%d of 120)" % grown)
+	check(grown >= 100, "the running metronome writes a frame nearly every tick (%d of 120)" % grown)
 	var manager := _tree.root.get_node_or_null("TimeManager")
 	if manager != null:
 		manager.call("reset")
@@ -493,7 +498,7 @@ func test_data_check_knows_the_intro_from_the_hoist() -> void:
 	var good := {"minecart": {"intro_ride": {"segment": "main_2", "distance_px": 32, "hoist_after_seconds": 0.5}}}
 	check(Content._object_settings_problems(good, "x").is_empty(), "the intro from the hoist is valid level data")
 	check(Content._object_settings_problems({"minecart": {"intro_ride": true}}, "x").is_empty(), "the intro from the park still is")
-	check(not Content._object_settings_problems({"press": {"locked": 1}}, "x").is_empty(), "'locked' must be true or false")
+	check(not Content._object_settings_problems({"metronome": {"locked": 1}}, "x").is_empty(), "'locked' must be true or false")
 	for broken: Dictionary in [{"segment": "", "distance_px": 0, "hoist_after_seconds": 1},
 			{"segment": "a", "distance_px": -1, "hoist_after_seconds": 1}, {"segment": "a", "distance_px": 0}]:
 		check(not Content._object_settings_problems({"minecart": {"intro_ride": broken}}, "x").is_empty(),
