@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 05 «Crane» (card docs/levels/05.md, D237), one screen: the
+## Tests of level 05 «Crane» (card docs/levels/05.md, D238), one screen: the
 ## explosion of the crane throws burning scraps onto two ropes, rope A of the
 ## slab over the exit door and rope B of the bridge over the pit; the fire
 ## sensor's rain goes where the two-way valve points. Also the rules of the
@@ -216,7 +216,7 @@ func test_collapse_data_is_checked() -> void:
 	var level: Dictionary = entry["collapse"]
 	check(CollapsePlan.problems(level, "x", lamps.size()).is_empty(), "the level's collapse data has no problems: %s"
 		% CollapsePlan.problems(level, "x", lamps.size()))
-	# Level 05 has no pieces and no gate any more (D237): the rules get some.
+	# Level 05 has no pieces and no gate any more (D238): the rules get some.
 	var good := level.duplicate(true)
 	good["pieces"] = [{"act": 3, "second": 0.5, "fall_seconds": 1.0, "kind": "sink"}]
 	good["gate"] = {"second": 0.2, "swing_seconds": 0.8}
@@ -297,7 +297,7 @@ func test_level_05_is_one_screen() -> void:
 
 
 func test_level_05_the_effect_plays_before_her_eyes() -> void:
-	# D237: the prelude is short and the crane sets off a moment after she
+	# D238: the prelude is short and the crane sets off a moment after she
 	# comes in. Before she can reach the valve, the rain has put rope A out
 	# short of the gate and rope B has burnt through: the bridge is gone.
 	var room := await _load()

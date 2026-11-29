@@ -54,13 +54,14 @@ const ENTRANCE_CELLS := Rect2i(1, 5, 1, 2)
 ## Plates: the first cell and the width in cells, on the row whose top they
 ## lie on. A in the corridor, wider than a jump under its low ceiling; 2 and 1
 ## on the walkway, each right above its switch; B on the rail of dead end 3 at
-## its buffer, under the wheels.
+## its buffer, under the wheels: wholly on the flat after the dip, so the
+## cart runs down first and only then rolls onto it (D237).
 const PLATE_CELLS := 3
 const PLATES := [
 	{"id": "plate_a", "label": "A", "cell": Vector2(7, 7), "targets": ["shutter_a"]},
 	{"id": "plate_2", "label": "2", "cell": Vector2(16, 7), "targets": ["switch_2"]},
 	{"id": "plate_1", "label": "1", "cell": Vector2(20, 7), "targets": ["switch_1"]},
-	{"id": "plate_b", "label": "B", "cell": Vector2(9, 15), "targets": ["switch_3"]},
+	{"id": "plate_b", "label": "B", "cell": Vector2(8, 15), "targets": ["switch_3"]},
 ]
 ## Shutter A: the cells it closes and where it goes to open, in cells; it rises
 ## into the corridor's ceiling.
@@ -70,20 +71,21 @@ const SHUTTER_A := {"id": "shutter_a", "label": "A", "cells": Rect2(11, 5, 0.5, 
 ## ends dip to row 15, the park is in the shaft just below the walkway.
 const MAIN_Y := 13.0
 const SPUR_Y := 15.0
-const PARK := Vector2(25.875, 9.0)
+## The park: the back of the cart against the shaft wall (D240: the small cart).
+const PARK := Vector2(27.2, 9.75)
 const SWITCH_1_X := 21.5
 const SWITCH_2_X := 17.5
-const SWITCH_3_X := 13.0
+const SWITCH_3_X := 14.0
 const BUFFER_3_X := 8.6
 const STATION_X := 4.5
 const SEGMENTS := [
-	{"id": "ramp", "points": [PARK, Vector2(24.625, 9.0), Vector2(SWITCH_1_X, MAIN_Y)],
+	{"id": "ramp", "points": [PARK, Vector2(24.625, 9.75), Vector2(SWITCH_1_X, MAIN_Y)],
 		"end": {"kind": "switch", "switch": "switch_1", "main": "main_1", "side": "spur_1"}},
 	{"id": "spur_1", "points": [Vector2(SWITCH_1_X, MAIN_Y), Vector2(SWITCH_1_X - 2.0, SPUR_Y), Vector2(SWITCH_1_X - 3.0, SPUR_Y)],
 		"end": {"kind": "stop", "stop": "dead_end"}},
 	{"id": "main_1", "points": [Vector2(SWITCH_1_X, MAIN_Y), Vector2(SWITCH_2_X, MAIN_Y)],
 		"end": {"kind": "switch", "switch": "switch_2", "main": "main_2", "side": "spur_2"}},
-	{"id": "spur_2", "points": [Vector2(SWITCH_2_X, MAIN_Y), Vector2(SWITCH_2_X - 2.0, SPUR_Y), Vector2(SWITCH_2_X - 3.0, SPUR_Y)],
+	{"id": "spur_2", "points": [Vector2(SWITCH_2_X, MAIN_Y), Vector2(SWITCH_2_X - 2.0, SPUR_Y), Vector2(SWITCH_2_X - 2.5, SPUR_Y)],
 		"end": {"kind": "stop", "stop": "dead_end"}},
 	{"id": "main_2", "points": [Vector2(SWITCH_2_X, MAIN_Y), Vector2(SWITCH_3_X, MAIN_Y)],
 		"end": {"kind": "switch", "switch": "switch_3", "main": "main_3", "side": "spur_3"}},
@@ -98,7 +100,7 @@ const SWITCHES := [
 	{"id": "switch_1", "label": "1", "at": Vector2(SWITCH_1_X, MAIN_Y), "main_when": "down", "side": Vector2(-1, 1)},
 	{"id": "switch_2", "label": "2", "at": Vector2(SWITCH_2_X, MAIN_Y), "main_when": "up", "side": Vector2(-1, 1)},
 	{"id": "switch_3", "label": "3", "at": Vector2(SWITCH_3_X, MAIN_Y), "main_when": "up", "side": Vector2(-1, 1),
-		"rod": Vector2(10.5, 15.0)},
+		"rod": Vector2(9.5, 15.0)},
 ]
 ## The walkway's top, where the tie rods meet the plates, in cells.
 const WALKWAY_Y := 7.0

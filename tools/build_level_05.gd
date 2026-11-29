@@ -1,6 +1,6 @@
 extends SceneTree
 ## Builds level 05 `levels/level_05.tscn` «Crane» (card docs/levels/05.md,
-## D237): one screen of 30x17 cells in the Night shop, a puzzle that starts
+## D238): one screen of 30x17 cells in the Night shop, a puzzle that starts
 ## from its effect.
 ##
 ## Before she comes in, the empty crane at the upper right rides down its

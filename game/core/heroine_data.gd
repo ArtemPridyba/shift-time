@@ -5,7 +5,7 @@ extends RefCounted
 ## broken joint or a pose for a missing part shows up in the tests.
 
 const PATH := "res://data/heroine.json"
-const POSES: Array[String] = ["idle", "jump", "fall", "press", "land", "exit"]
+const POSES: Array[String] = ["idle", "jump", "fall", "press", "land", "exit", "sit"]
 const OVERLAYS: Array[String] = ["press", "land"]
 const LIGHT_KEYS: Array[String] = ["forward", "rewind", "radius_px", "tint"]
 ## Numbers of `light.motes` (D80.1), each above 0.

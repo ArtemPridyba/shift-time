@@ -189,10 +189,10 @@
 			"ramp": { "keys": [[0, "flat"], [11, "flat"], [12, "up"]] },
 			"lift_rope": { "burn_seconds": 0.6 },
 			"lift": { "rise_seconds": 1.0 },
-			"sprinkler": { "rain_seconds": 4, "spin_up_seconds": 0.42 }
+			"sprinkler": { "rain_seconds": 3, "spin_up_seconds": 0.42 }
 		},
 		"world": {
-			"_about": "Level 03 «Нить» in the Night shop (same kit and scale as level 01, D112), one screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-8) with the winch over it; the pit (columns 9-13); the lower floor right of it with the lift (columns 15-16), the torch's burner and the lift rope's cleat by the wall, and the steel mezzanine over it (row 10, columns 17-24, drawn by the level) with the second burner, closed by a wall at column 24; the cage's shaft (columns 25-26); the gallery with the exit (columns 27-29 from row 7). Lamps: 0 over the winch, 1 over the pit, 2 over the lift and the second burner, 3 over the fire detector and the lower floor, 4 over the shaft, 5 by the exit. Objects (D178, D193): ramp.keys: the winch's schedule, [world seconds, pose] (flat: a bridge over the pit; up: closed), the board turns smoothly between keys. lift_rope: the rope that ties the lift down; burn_seconds (real seconds) from its cleat to the lift once a torch has lit it. lift: a counterweight cage; rise_seconds (world seconds) from the floor to the mezzanine once its rope has burnt through. sprinkler: the fire detector's rain; rain_seconds (real seconds) it runs once a burning torch has come under the detector, spin_up_seconds to full rain.",
+			"_about": "Level 03 «Нить» in the Night shop (same kit and scale as level 01, D112), one screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-8) with the winch over it; the pit (columns 9-13); the lower floor right of it with the lift (columns 15-16) and the torch's burner, the lift rope's cleat on a post in the middle of the pit (D236), and the steel mezzanine over it (row 10, columns 17-24, drawn by the level) with the gas cylinders the detector guards, closed by a wall at column 24; the cage's shaft (columns 25-26); the gallery with the exit (columns 27-29 from row 7). Lamps: 0 over the winch, 1 over the pit, 2 over the lift, 3 over the fire detector and the lower floor, 4 over the shaft, 5 by the exit. Objects (D178, D193): ramp.keys: the winch's schedule, [world seconds, pose] (flat: a bridge over the pit; up: closed), the board turns smoothly between keys. lift_rope: the rope that ties the lift down, its cleat over the pit, reached only from the bridge; burn_seconds (real seconds) from its cleat to the lift once a torch has lit it. lift: a counterweight cage; rise_seconds (world seconds) from the floor to the mezzanine once its rope has burnt through. sprinkler: the fire detector's rain over the cage rope's cleat; rain_seconds (real seconds) it runs once fire has come under the detector while time runs forward, spin_up_seconds to full rain; the switch past the rain (alarm_switch, E) turns the detector off (D236).",
 			"ceiling": 2,
 			"back": [
 				{ "kind": "truss", "rect": [1, 2, 28, 0.5] },
@@ -200,7 +200,7 @@
 				{ "kind": "window", "rect": [19.4, 2.6, 1.15, 1.6] },
 				{ "kind": "column", "rect": [8.85, 2, 0.3, 11] },
 				{ "kind": "column", "rect": [26.85, 2, 0.3, 5] },
-				{ "kind": "soot", "rect": [17.2, 8.6, 1.0, 0.8] },
+				{ "kind": "soot", "rect": [19.05, 10.4, 1.0, 0.6] },
 				{ "kind": "rust", "rect": [2.6, 4.2, 1.3, 0.8] },
 				{ "kind": "cracks", "rect": [12.0, 8.2, 1.1, 0.8] },
 				{ "kind": "stain", "rect": [20.6, 11.0, 1.3, 0.9] },
@@ -274,7 +274,7 @@
 		"camera_zoom": 1.0,
 		"intro_seconds": 0.6,
 		"collapse": {
-			"_about": "Level 05, one screen (card docs/levels/05.md, D237; CollapsePlan): only the crane and its explosion. crane.start_seconds after the room's start the empty crane at the upper right sets off by itself (a moment after she comes in, on screen: the whole effect plays before her eyes, D237); after crane.delay_seconds it rides down its rail at crane.speed px per second; at crane.blast_way of the ride (0 … 1) the explosion (blast: at [x, row] in cells, burning 'seconds', look only); the crane rides on to the end of the rail, sags and stays there. The scraps it throws light the ropes: ignite_seconds of rope_a and rope_b under objects. Seconds of the world clock (D96).",
+			"_about": "Level 05, one screen (card docs/levels/05.md, D238; CollapsePlan): only the crane and its explosion. crane.start_seconds after the room's start the empty crane at the upper right sets off by itself (a moment after she comes in, on screen: the whole effect plays before her eyes, D238); after crane.delay_seconds it rides down its rail at crane.speed px per second; at crane.blast_way of the ride (0 … 1) the explosion (blast: at [x, row] in cells, burning 'seconds', look only); the crane rides on to the end of the rail, sags and stays there. The scraps it throws light the ropes: ignite_seconds of rope_a and rope_b under objects. Seconds of the world clock (D96).",
 			"quake_seconds": 1.0,
 			"pieces": [],
 			"lamps": [],
@@ -463,47 +463,54 @@
 		"scene": "res://levels/level_10.tscn",
 		"prelude_seconds": 0.5,
 		"intro_seconds": 0.6,
+		"fatal_fall_cells": 5,
 		"partner": {
-			"_about": "Level 10 «Partner» (card docs/levels/05_new.md, D230): the crane, one recorded object (objects/partner_crane.gd, rules in core/partner_plan.gd). Real seconds (ticks of recording), the world tempo of D96 does not apply. The trolley and the hook in cells per second; the gate Z opens or shuts in gate_seconds; after the strike K creaks creak_seconds, then falls into the pool in k_fall_seconds, faster and faster; S then falls off its ledge and reaches the beam by the door in s_to_beam_seconds; a K that lies on the beam slides down onto it at slide_cells_per_second; the exit door counts as open from door_open_share of K's fall.",
+			"_about": "Level 10 «Partner» (card docs/levels/05_new.md, scheme v2, D233): the crane, one recorded object (objects/partner_crane.gd, rules in core/partner_plan.gd). Real seconds (ticks of recording), the world tempo of D96 does not apply. The trolley and the hook in cells per second; the gate Z opens or shuts in gate_seconds; after the strike K creaks creak_seconds, then falls onto the hall's floor in k_fall_seconds, faster and faster; the exit door's wheel turns with K's fall up to door_wheel_share of the opening, then the leaf slides open in door_seconds once K lies (recorded, so the window for plate P under Shift lasts past K's landing); a K that lies on the beam slides down onto it at slide_cells_per_second; the strike throws her off the beam at shove_px_per_second sideways and shove_up_px_per_second up, keys ignored for shove_seconds.",
 			"trolley_cells_per_second": 8.4,
 			"hook_cells_per_second": 8.4,
 			"gate_seconds": 0.45,
-			"creak_seconds": 2.5,
-			"k_fall_seconds": 4.5,
-			"s_to_beam_seconds": 2.2,
+			"creak_seconds": 3.0,
+			"k_fall_seconds": 2.5,
+			"door_seconds": 2.5,
+			"door_wheel_share": 0.5,
 			"slide_cells_per_second": 7.5,
-			"door_open_share": 0.9
+			"shove_px_per_second": 700,
+			"shove_up_px_per_second": 260,
+			"shove_seconds": 0.45
+		},
+		"objects": {
+			"hatch": { "open_level": 2000, "open_seconds": 0.6, "close_seconds": 0.6 }
 		},
 		"world": {
-			"_about": "Level 10 «Partner» in the Night shop, two screens of 30x34 cells: the shaft (rows 0-16, the roof on rows 0-1, the rail under it, K on its console, the exit door high in the right wall with S on the ledge over it, the drain on the right) over the shop (rows 17-33: the entrance, plate P and the gauge, the levers' desk, the pool). Lamps 0-2 hang from the shop's ceiling (row 17): over P and the gauge, over the desk, over the pool; lamps 3-4 from the roof: by K, by the door.",
+			"_about": "Level 10 «Partner» in the Night shop, two screens of 30x34 cells: the crane's hall (rows 0-14: the roof on rows 0-1 with the rail under it, the gallery with lever T and the stairs down on the left, plate P on the floor, K on its console, the platform with the exit door on the right, the crane's glass tank on the back wall over the gallery) over the pump room (rows 17-28: the entrance, lever H, the slot overhead, the tank with its float and hatch). Lamps 0-1 hang from the pump room's ceiling (row 17): over H, over the tank; lamps 2-3 on brackets under the beam's way (their own ceiling): over the gallery and T, over P; lamps 4-5 from the roof: by K, by the door.",
 			"ceiling": 2,
 			"back": [
-				{ "kind": "truss", "rect": [1, 2, 28, 0.5] },
-				{ "kind": "window", "rect": [4.4, 4.0, 1.15, 2.6] },
-				{ "kind": "window", "rect": [23.0, 9.0, 1.15, 2.6] },
-				{ "kind": "column", "rect": [8.35, 2, 0.3, 13] },
-				{ "kind": "column", "rect": [12.35, 17, 0.3, 12] },
-				{ "kind": "pipe", "rect": [22.6, 17, 0.18, 12] },
-				{ "kind": "rust", "rect": [14.2, 10.6, 1.3, 0.8] },
+				{ "kind": "truss", "rect": [5, 2, 24, 0.5] },
+				{ "kind": "window", "rect": [15.4, 4.0, 1.15, 2.6] },
+				{ "kind": "window", "rect": [24.4, 3.6, 1.15, 2.6] },
+				{ "kind": "column", "rect": [16.35, 2, 0.3, 13] },
+				{ "kind": "column", "rect": [6.35, 17, 0.3, 12] },
+				{ "kind": "rust", "rect": [21.2, 10.6, 1.3, 0.8] },
 				{ "kind": "soot", "rect": [2.6, 19.6, 1.4, 0.8] },
 				{ "kind": "cracks", "rect": [18.2, 3.2, 1.1, 0.8] },
-				{ "kind": "stain", "rect": [9.2, 26.4, 1.3, 0.9] },
-				{ "kind": "stain", "rect": [21.5, 25.6, 1.3, 0.9] },
-				{ "kind": "plaster", "rect": [3.2, 11.2, 1.0, 0.7] }
+				{ "kind": "stain", "rect": [7.2, 26.4, 1.3, 0.9] },
+				{ "kind": "stain", "rect": [24.5, 12.6, 1.3, 0.9] },
+				{ "kind": "plaster", "rect": [6.2, 6.2, 1.0, 0.7] }
 			],
 			"front": [
 				{ "kind": "bricks", "rect": [2.4, 28.78, 1.2, 0.22] },
-				{ "kind": "bricks", "rect": [22.2, 28.78, 1.0, 0.22] }
+				{ "kind": "bricks", "rect": [22.2, 14.78, 1.0, 0.22] }
 			],
 			"lamps": [
-				{ "x": 2.6, "ceiling": 17, "drop": 3.2, "radius_px": 380 },
-				{ "x": 7.4, "ceiling": 17, "drop": 3.6, "radius_px": 360 },
-				{ "x": 18.5, "ceiling": 17, "drop": 3.0, "radius_px": 420 },
-				{ "x": 21.6, "drop": 2.8, "radius_px": 480 },
-				{ "x": 24.0, "drop": 3.6, "radius_px": 440 }
+				{ "x": 3.5, "ceiling": 17, "drop": 3.2, "radius_px": 380 },
+				{ "x": 11.4, "ceiling": 17, "drop": 2.4, "radius_px": 360 },
+				{ "x": 12.6, "ceiling": 9.6, "drop": 0.4, "radius_px": 360 },
+				{ "x": 18.0, "ceiling": 10.2, "drop": 0.5, "radius_px": 420 },
+				{ "x": 21.5, "drop": 2.4, "radius_px": 420 },
+				{ "x": 28.0, "drop": 3.2, "radius_px": 380 }
 			],
 			"ground": {
-				"concrete": [[0, 2, 1, 32], [29, 2, 1, 3], [29, 7, 1, 27], [1, 15, 8, 2], [13, 15, 4, 2], [21, 15, 5, 2], [25, 17, 1, 17], [1, 29, 15, 5], [21, 29, 4, 5], [16, 33, 5, 1]],
+				"concrete": [[0, 2, 5, 15], [0, 17, 1, 12], [13, 17, 17, 12], [0, 29, 30, 5], [29, 2, 1, 7], [27, 9, 3, 6], [9, 15, 21, 2]],
 				"roof": [[0, 0, 30, 2]]
 			}
 		},

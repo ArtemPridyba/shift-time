@@ -13,7 +13,13 @@ extends Node2D
 ## `points` is the rope in the parent's pixels (the node stays at the room's
 ## origin), from the end the torch lights to the far end.
 ##
-## A level can light it from an explosion instead of a torch (level 05, D237):
+## With `post_bottom_y` the lit end is a cleat on a post (level 03 v4, D236):
+## a steel post down to that height, a signal-yellow cleat (D65: what the
+## player uses is yellow) with the rope wound on it and a frayed fuse end
+## sticking up, ringed by a faint pulse while it can be lit. Decoration only.
+##
+##
+## A level can light it from an explosion instead of a torch (level 05, D238):
 ## `ignite_seconds` (world seconds, level settings) lights a whole rope on that
 ## world frame at the head, in every branch the same, and `ember_from` (an
 ## export, parent px) is where a burning scrap flies from to its lit end in
@@ -34,12 +40,18 @@ const CLEAT_COLOR := Color("#3a3c40")
 ## The rope's thickness and the height of its flame, pixels.
 const ROPE_PX := 5.0
 const FLAME_PX := 24.0
+## The step of its twist marks, pixels.
+const TWIST_PX := 7.0
+## Signal yellow, as the lift's floor: the player lights this end.
+const CLEAT_YELLOW := Color("#d9b400")
 
 @export var object_id := "rope"
 ## The rope from the end the torch lights to the far end, in the parent's pixels.
 @export var points := PackedVector2Array()
 ## Where the scrap that lights it flies from (with `ignite_seconds`); parent px.
 @export var ember_from := Vector2.ZERO
+## The post's foot under the lit end, parent's pixels; 0: a plain small cleat.
+@export var post_bottom_y := 0.0
 
 var burn := -1
 var char_ticks := 0
@@ -50,6 +62,7 @@ var ember_ticks := 30
 var _reach := 24.0
 var _per_second := 60.0
 var _clock := 0
+var _post: Node2D
 
 
 func _init() -> void:
@@ -60,6 +73,16 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Over the ground's top faces and the decks it lies on, so it is never
+	# hidden where it crosses a floor or an edge (D236).
+	z_index = 1
+	if post_bottom_y > 0.0:
+		# The post stands behind the bridge and her: a child back at z 0.
+		_post = Node2D.new()
+		_post.name = "Post"
+		_post.z_index = -1
+		_post.draw.connect(_draw_post)
+		add_child(_post)
 	add_to_group("temporal")
 	add_to_group("world_clock")
 	add_to_group("torch_lightable")
@@ -110,7 +133,7 @@ func blocks_player_at(_state: Dictionary, _player_rect: Rect2) -> bool:
 func on_world_tick(tick: int, _recorded: bool) -> void:
 	if tick != _clock:
 		_clock = tick
-		if is_burning() or is_ember_flying():
+		if is_burning() or is_ember_flying() or (post_bottom_y > 0.0 and is_whole()):
 			queue_redraw()
 
 
@@ -198,7 +221,10 @@ func is_wet() -> bool:
 func _draw() -> void:
 	if points.size() < 2:
 		return
-	draw_rect(Rect2(points[0] - Vector2(6.0, 4.0), Vector2(12.0, 8.0)), CLEAT_COLOR)
+	if post_bottom_y > points[0].y:
+		_draw_cleat()
+	else:
+		draw_rect(Rect2(points[0] - Vector2(6.0, 4.0), Vector2(12.0, 8.0)), CLEAT_COLOR)
 	if is_broken():
 		# Two loose ends: a charred stub at the cleat, one hanging at the far end.
 		var stub := points[0].lerp(points[1], minf(20.0 / maxf(points[0].distance_to(points[1]), 1.0), 1.0))
@@ -217,9 +243,9 @@ func _draw() -> void:
 		elif burnt > walked:
 			var mid := a.lerp(b, (burnt - walked) / part)
 			draw_line(a, mid, CHAR_COLOR, ROPE_PX)
-			draw_line(mid, b, ROPE_COLOR, ROPE_PX)
+			_draw_strand(mid, b)
 		else:
-			draw_line(a, b, ROPE_COLOR, ROPE_PX)
+			_draw_strand(a, b)
 		walked += part
 	if is_burning():
 		# The flame flickers by world time: under Shift it runs back along the
@@ -257,3 +283,50 @@ func _draw() -> void:
 		draw_circle(arc, 12.0, Color(EMBER_COLOR, 0.3))
 		draw_circle(arc, 8.0, EMBER_COLOR)
 		draw_circle(arc, 4.0, FLAME_COLOR)
+
+
+## The post under the cleat, drawn by the child behind the bridge and her.
+func _draw_post() -> void:
+	var knot := points[0]
+	_post.draw_rect(Rect2(Vector2(knot.x - 4.0, knot.y + 10.0), Vector2(8.0, post_bottom_y - knot.y - 10.0)), CLEAT_COLOR)
+
+
+## The cleat on its post at the lit end (see above).
+func _draw_cleat() -> void:
+	var knot := points[0]
+	var t := float(_clock) / _per_second
+	if is_whole():
+		var pulse := 0.5 + 0.5 * sin(t * 4.0)
+		draw_circle(knot, 22.0 + 4.0 * pulse, Color(CLEAT_YELLOW, 0.06 + 0.08 * pulse))
+	# The cleat: a yellow block on the post with two horns.
+	draw_rect(Rect2(knot + Vector2(-7.0, 2.0), Vector2(14.0, 12.0)), CLEAT_YELLOW.darkened(0.2))
+	draw_rect(Rect2(knot + Vector2(-15.0, 2.0), Vector2(30.0, 5.0)), CLEAT_YELLOW)
+	var wound := CHAR_COLOR if is_broken() else ROPE_COLOR
+	for i in 3:
+		var y := knot.y + 6.0 + float(i) * 3.0
+		draw_line(Vector2(knot.x - 8.0, y + 2.0), Vector2(knot.x + 8.0, y - 1.0), wound, 2.0)
+	# The fuse: the rope's frayed end up from the knot.
+	var fuse := CHAR_COLOR if not is_whole() else ROPE_COLOR
+	var tip := knot + Vector2(-5.0, -14.0)
+	draw_line(knot + Vector2(0.0, 2.0), tip, fuse, 3.0)
+	draw_line(tip, tip + Vector2(-4.0, -4.0), fuse, 1.5)
+	draw_line(tip, tip + Vector2(1.0, -6.0), fuse, 1.5)
+	draw_line(tip, tip + Vector2(4.0, -3.0), fuse, 1.5)
+
+
+## A whole piece of rope from `a` to `b`: a dark edge, the hemp, and slanted
+## twist marks, so it reads as rope against brick and concrete.
+func _draw_strand(a: Vector2, b: Vector2) -> void:
+	draw_line(a, b, CHAR_COLOR, ROPE_PX + 2.0)
+	draw_line(a, b, ROPE_COLOR, ROPE_PX)
+	var part := a.distance_to(b)
+	if part < TWIST_PX:
+		return
+	var along := (b - a) / part
+	var across := Vector2(-along.y, along.x) * (ROPE_PX / 2.0)
+	var mark := ROPE_COLOR.darkened(0.35)
+	var d := TWIST_PX / 2.0
+	while d < part:
+		var at := a + along * d
+		draw_line(at - across - along * 1.5, at + across + along * 1.5, mark, 1.0)
+		d += TWIST_PX

@@ -39,6 +39,8 @@ var _route := PackedVector2Array()
 var _route_marks := PackedFloat32Array()
 var _route_d := 0.0
 var _last_move := Vector2.LEFT
+## The segment the cart came from, for its back wheel; "" if none.
+var _prev_segment := ""
 ## Where the hoist lets the cart down onto the rails; "" to the park.
 var _drop_segment := ""
 var _drop_distance := 0.0
@@ -60,6 +62,7 @@ func park() -> void:
 	mode = Mode.PARKED
 	_timer = 0.0
 	_drop_segment = ""
+	_prev_segment = ""
 	_route = PackedVector2Array()
 	_last_move = track.direction_at(segment, 0.0) if track != null else Vector2.LEFT
 
@@ -139,6 +142,7 @@ func step(delta: float, leads_main: Callable) -> void:
 				if _drop_segment != "":
 					segment = _drop_segment
 					distance = _drop_distance
+					_prev_segment = ""
 					_drop_segment = ""
 					speed = 0.0
 					mode = Mode.ROLLING
@@ -162,6 +166,54 @@ func facing() -> Vector2:
 	if mode == Mode.HOISTED:
 		return Vector2.LEFT
 	return track.direction_at(segment, distance)
+
+
+## Where its two wheels touch the rails, in room pixels: [front, back],
+## `wheelbase_px` apart along the way, so at a bend of the rails each wheel
+## follows its own piece and the body lies on the chord between them (it turns
+## smoothly instead of running on straight past the bend). The front wheel
+## reads the switch ahead by `leads_main` (as `step`); past a buffer a wheel
+## goes on straight. On the hoist the cart hangs level.
+func wheel_points(leads_main: Callable) -> PackedVector2Array:
+	var half := _number("wheelbase_px") / 2.0
+	var at := position()
+	if mode == Mode.HOISTED or not track.has(segment):
+		return PackedVector2Array([at + Vector2.LEFT * half, at - Vector2.LEFT * half])
+	return PackedVector2Array([_ahead(segment, distance + half, leads_main), _behind(distance - half)])
+
+
+## The point `d` pixels along the way from the start of `id`, onto the next
+## segments where it runs past the end.
+func _ahead(id: String, d: float, leads_main: Callable) -> Vector2:
+	var guard := 0
+	while d > track.length(id) and guard < 8:
+		guard += 1
+		var end := track.end_of(id)
+		var kind := str(end.get("kind", ""))
+		var next := ""
+		if kind == RailTrack.END_NEXT:
+			next = str(end["to"])
+		elif kind == RailTrack.END_SWITCH:
+			var main := bool(leads_main.call(str(end["switch"]))) if leads_main.is_valid() else true
+			next = str(end["main"] if main else end["side"])
+		if next == "" or not track.has(next):
+			var length := track.length(id)
+			return track.point_at(id, length) + track.direction_at(id, length) * (d - length)
+		d -= track.length(id)
+		id = next
+	return track.point_at(id, d)
+
+
+## The point `d` pixels along the current segment, back onto the one before
+## it where `d` is below 0.
+func _behind(d: float) -> Vector2:
+	if d >= 0.0:
+		return track.point_at(segment, d)
+	if _prev_segment != "" and track.has(_prev_segment):
+		var length := track.length(_prev_segment)
+		if length + d >= 0.0:
+			return track.point_at(_prev_segment, length + d)
+	return track.point_at(segment, 0.0) + track.direction_at(segment, 0.0) * d
 
 
 ## Which way the cart last moved (the camera looks ahead along it).
@@ -199,9 +251,11 @@ func _roll(delta: float, leads_main: Callable) -> void:
 		var kind := str(end.get("kind", ""))
 		if kind == RailTrack.END_NEXT:
 			distance -= track.length(segment)
+			_prev_segment = segment
 			segment = str(end["to"])
 		elif kind == RailTrack.END_SWITCH:
 			distance -= track.length(segment)
+			_prev_segment = segment
 			var main := bool(leads_main.call(str(end["switch"]))) if leads_main.is_valid() else true
 			segment = str(end["main"] if main else end["side"])
 		else:

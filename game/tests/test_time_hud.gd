@@ -64,6 +64,49 @@ func test_data_check_reports_broken_time_hud_data() -> void:
 	check(not Content.validate_time_hud(missing_sound).is_empty(), "a sound path to a missing file must be reported")
 
 
+# --- one time colour (D239) ---------------------------------------------------
+
+## The heroine, her gauntlet, the HUD and the objects of time read one field.
+func test_time_colour_comes_from_the_data() -> void:
+	var colors: Dictionary = Content.time_hud()["colors"]
+	for key: String in Content.TIME_COLOUR_KEYS:
+		check(Content.time_colour(key).is_equal_approx(Color.html(colors[key])),
+			"Content.time_colour('%s') must be colors.%s of time_hud.json" % [key, key])
+	check(Content.time_colour().is_equal_approx(Content.time_colour("accent")), "the time colour is the accent")
+	var hud := TimeHud.new()
+	hud._read_config(Content.time_hud())
+	check(hud._accent.is_equal_approx(Content.time_colour()), "the HUD draws in the time colour of the data")
+	hud.free()
+
+
+## No script writes a time colour by hand: neither today's from the data nor the
+## old cyan and purple, so changing the one field recolours everything (D239).
+func test_time_colour_is_written_only_in_the_data() -> void:
+	var colors: Dictionary = Content.time_hud()["colors"]
+	var banned: Array[String] = ["7FE8FF", "BE32DC", "F8DDFB", "5A0F6E"]
+	for key: String in Content.TIME_COLOUR_KEYS:
+		var hex := String(colors[key]).trim_prefix("#").to_upper()
+		if not hex in banned:
+			banned.append(hex)
+	var offenders: Array[String] = []
+	for dir: String in ["res://autoload", "res://core", "res://objects", "res://ui", "res://levels", "res://art", "res://audio"]:
+		_collect_hex_offenders(dir, banned, offenders)
+	check(offenders.is_empty(), "the time colour must come from Content.time_colour(), not be written in: %s" % [offenders])
+
+
+func _collect_hex_offenders(dir: String, banned: Array[String], offenders: Array[String]) -> void:
+	for sub_dir in DirAccess.get_directories_at(dir):
+		_collect_hex_offenders(dir.path_join(sub_dir), banned, offenders)
+	for file_name in DirAccess.get_files_at(dir):
+		if not (file_name.ends_with(".gd") or file_name.ends_with(".gdshader")):
+			continue
+		var path := dir.path_join(file_name)
+		var text := FileAccess.get_file_as_string(path).to_upper()
+		for hex in banned:
+			if text.contains("#" + hex):
+				offenders.append("%s (#%s)" % [path, hex])
+
+
 # --- the state of the indicator ---------------------------------------------
 
 func test_arrows_differ_by_direction() -> void:

@@ -1,0 +1,20 @@
+{
+	"level": "level_03",
+	"expect": "no_exit",
+	"segments": [
+		{ "actions": [], "ticks": 40 },
+		{ "actions": ["rewind", "move_right"], "ticks": 250 },
+		{ "actions": ["rewind", "move_left"], "ticks": 192 },
+		{ "actions": ["rewind", "move_right"], "ticks": 112 },
+		{ "actions": [], "ticks": 100 },
+		{ "actions": ["move_right"], "ticks": 120 },
+		{ "actions": ["interact"], "ticks": 6 },
+		{ "actions": [], "ticks": 30 },
+		{ "actions": ["move_left"], "ticks": 145 },
+		{ "actions": ["move_right"], "ticks": 80 },
+		{ "actions": ["rewind"], "ticks": 300 },
+		{ "actions": ["rewind", "move_left"], "ticks": 52 },
+		{ "actions": [], "ticks": 150 },
+		{ "actions": ["move_right"], "ticks": 500 }
+	]
+}

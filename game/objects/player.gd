@@ -5,16 +5,25 @@ extends CharacterBody2D
 ## listen to the direction of world time. In water the player sinks and holds
 ## the breath (`Breath`); out of air, `drowned` tells the room to reset. In
 ## the flames of a burning wood zone the heat grows (`Scorch`); after
-## `fire_seconds`, `burned` tells the room to reset.
+## `fire_seconds`, `burned` tells the room to reset. In a level with
+## `fatal_fall_cells` a fall from higher than that kills her (`FallGuard`):
+## `crashed` tells the room to reset.
 
 ## The air ran out under water: the room resets.
 signal drowned
 ## The player stood in fire too long: the room resets.
 signal burned
+## She landed from a fall higher than the level allows: the room resets.
+signal crashed
 
 var _motion: PlayerMotion
 var _breath: Breath
 var _scorch: Scorch
+var _fall := FallGuard.new()
+## Seconds left of a knock (`knock`): the keys are ignored and she keeps the
+## knock's sideways speed.
+var _knock_left := 0.0
+var _knock := Vector2.ZERO
 var _in_fire := false
 var _facing := 1.0
 var _size := Vector2(44, 92)
@@ -68,18 +77,35 @@ func _physics_process(delta: float) -> void:
 		elif jump and bool(_carrier.call("can_get_off")):
 			_carrier.call("get_off")
 			_carrier = null
-			# She jumps from the platform she stood on.
+			_rig.seated = false
+			# She jumps from the tub she sat in.
 			on_floor = true
 		else:
 			global_position = _carrier.call("seat_position")
 			velocity = Vector2.ZERO
+			_fall.step(global_position.y, true)
+			# She sits in the tub and looks the way the cart goes (D237).
+			var face := float(_carrier.call("rider_facing"))
+			if face != _facing:
+				_facing = face
+				_rig.set_facing(_facing)
+			_rig.seated = true
 			_rig.step(Vector2.ZERO, true, delta, {})
 			return
 	var water := water_contact()
 	if is_in_oil():
 		water["slow"] = true
+	var knocked := _knock_left > 0.0
+	if knocked:
+		_knock_left -= delta
+		axis = 0.0
+		jump = false
 	velocity = _motion.step(velocity, axis, jump, on_floor, delta, water)
+	if knocked:
+		velocity.x = _knock.x
 	move_and_slide()
+	if _fall.step(global_position.y, is_on_floor() or float(water.get("depth", 0.0)) > 0.0):
+		crashed.emit()
 	_rig.set_exit(float(_intro_left) / float(_intro_total) if _intro_left > 0 else 0.0)
 	# Her gait reads her own speed: a platform carrying her is not her walk (D120).
 	var own := get_real_velocity()
@@ -131,6 +157,26 @@ func _footing() -> Dictionary:
 	return {}
 
 
+## The world throws her (level 10: the trolley strikes the gate while she
+## stands on its beam): she flies with `push` px/s for `seconds`, the keys
+## ignored, and gravity does the rest.
+func knock(push: Vector2, seconds: float) -> void:
+	velocity = push
+	_knock = push
+	_knock_left = seconds
+
+
+## Falls from higher than `px` kill her (`fatal_fall_cells` of the level's
+## entry); 0: falls never kill.
+func set_fatal_fall(px: float) -> void:
+	_fall.limit_px = px
+
+
+## How far she has fallen in the flight she is in now, px (tests, the monkey).
+func fall_drop() -> float:
+	return _fall.drop(global_position.y)
+
+
 ## The cart takes her: she rides it until she jumps off (`Minecart`).
 func board(carrier: Node2D) -> void:
 	_carrier = carrier
@@ -141,6 +187,7 @@ func board(carrier: Node2D) -> void:
 ## The room was reset under her: she no longer rides.
 func leave_carrier() -> void:
 	_carrier = null
+	_rig.seated = false
 
 
 ## True while she rides a cart.
@@ -257,6 +304,7 @@ func respawn(at: Vector2) -> void:
 	if _carrier != null and is_instance_valid(_carrier):
 		_carrier.call("get_off")
 	_carrier = null
+	_rig.seated = false
 	modulate.a = 1.0
 	_rig.set_exit(0.0)
 	_motion.reset()
@@ -264,6 +312,8 @@ func respawn(at: Vector2) -> void:
 		_breath.reset()
 	if _scorch != null:
 		_scorch.reset()
+	_fall.reset()
+	_knock_left = 0.0
 	_camera.reset_smoothing()
 
 

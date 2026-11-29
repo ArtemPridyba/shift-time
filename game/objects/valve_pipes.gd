@@ -1,6 +1,6 @@
 class_name ValvePipes
 extends Node2D
-## The water mains of level 05 (D237), decoration only: the riser from the
+## The water mains of level 05 (D238), decoration only: the riser from the
 ## two-way valve, the junction with its flap, a branch to each sprinkler, and
 ## the fire sensor under the roof. Water runs along the branch the valve
 ## opens while its sprinkler gets water, as bright dashes moving by world

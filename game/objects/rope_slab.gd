@@ -1,7 +1,7 @@
 class_name RopeSlab
 extends Node2D
 ## A heavy steel gate across the way to the exit door, tied down by a rope
-## (level 05, D237). A counterweight under the roof pulls it up; its rope
+## (level 05, D238). A counterweight under the roof pulls it up; its rope
 ## (`rope_id`, a `FireRope`) holds it down on the floor. Once the rope has
 ## burnt through, the gate flies up into the roof by `rise_px` in
 ## `fall_seconds` (world seconds, objects.json `rope_slab` or the level's
