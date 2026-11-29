@@ -153,7 +153,7 @@ func test_a_passed_level_fades_into_the_next_and_the_last_into_the_end() -> void
 	check(loader.progress.is_passed(str(ids[0])), "a passed level is remembered")
 	await _passage(loader)
 	check(loader.current_id == str(ids[1]), "after level 1 comes level 2, got '%s'" % loader.current_id)
-	check(_scene_path() == str((Content.levels()[1] as Dictionary)["scene"]), "the next level's scene must open")
+	check(_scene_path() == str((Content.listed_levels()[1] as Dictionary)["scene"]), "the next level's scene must open")
 	check(not _tree.paused, "the next level runs")
 	check(loader.start_id() == str(ids[1]), "Continue goes to the first level not passed")
 	var last := str(ids[ids.size() - 1])

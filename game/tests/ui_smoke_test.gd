@@ -134,8 +134,8 @@ func _check_level_list(main: Node) -> void:
 	_check(list != null, "no level list in the main scene")
 	if list == null:
 		return
-	var levels := Content.levels()
-	_check(list.get_child_count() == levels.size(), "the list has %d buttons, levels.json has %d levels" % [list.get_child_count(), levels.size()])
+	var levels := Content.listed_levels()
+	_check(list.get_child_count() == levels.size(), "the list has %d buttons, levels.json has %d listed levels" % [list.get_child_count(), levels.size()])
 	for i in mini(list.get_child_count(), levels.size()):
 		var button := list.get_child(i) as Button
 		_check(button != null, "list item %d must be a Button" % i)
