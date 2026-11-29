@@ -53,7 +53,7 @@ extends Node2D
 
 const FLOW_MAX := 1000
 const PIPE_COLOR := Color("#5a6068")
-## The same water as the tanks; not cyan, cyan belongs to the time device.
+## The same water as the tanks; not the time colour, it belongs to the time device.
 const DROP_COLOR := Color(0.78, 0.85, 0.9, 0.9)
 const DETECTOR_BOX := Color("#7a221c")
 const DETECTOR_LAMP := Color("#ff4a32")

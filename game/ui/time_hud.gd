@@ -29,8 +29,8 @@ const LANE_GAP_PX := 2.0
 var state: TimeIndicatorState
 var sound: TimeSound
 
-var _accent := Color("#7FE8FF")
-var _glyph_color := Color("#FFFFFF")
+var _accent := Content.time_colour()
+var _glyph_color := Content.time_colour("glyph")
 var _offset := Vector2(22.0, -58.0)
 var _glyph_height := 5.0
 var _stroke := 1.0
@@ -138,8 +138,8 @@ func _draw_streaks() -> void:
 
 func _read_config(config: Dictionary) -> void:
 	var colors := config.get("colors", {}) as Dictionary
-	_accent = Color.html(str(colors.get("accent", "#7FE8FF")))
-	_glyph_color = Color.html(str(colors.get("glyph", "#FFFFFF")))
+	_accent = Color.from_string(str(colors.get("accent", "")), Content.time_colour())
+	_glyph_color = Color.from_string(str(colors.get("glyph", "")), Content.time_colour("glyph"))
 	var device := config.get("device", {}) as Dictionary
 	_offset = Vector2(float(device.get("offset_x_px", 22.0)), float(device.get("offset_y_px", -58.0)))
 	_glyph_height = float(device.get("glyph_height_px", 5.0))

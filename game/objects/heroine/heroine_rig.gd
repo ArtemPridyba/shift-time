@@ -79,7 +79,7 @@ var _material: ShaderMaterial
 var _look: ShaderMaterial
 ## [picture, part, scale]: every picture in the group and the joint it follows.
 var _flat: Array = []
-var _accent := Color("#7FE8FF")
+var _accent := Content.time_colour()
 ## The time colour's light core and dark edge (D86).
 var _core := Color("#FFFFFF")
 var _edge := Color("#202020")
@@ -139,10 +139,8 @@ func build(data: Dictionary) -> void:
 	var dir := _parts_dir(data)
 	var far_tint := Color.from_string(String(data.get("far_tint", "#ffffff")), Color.WHITE)
 	var bakes := {} if _full else HeroineData.bake_factors(data)
-	var colors: Dictionary = Content.time_hud().get("colors", {})
-	set_time_colours(Color.from_string(String(colors.get("accent", "#7FE8FF")), Color.CYAN),
-		Color.from_string(String(colors.get("core", "")), Color(0, 0, 0, 0)),
-		Color.from_string(String(colors.get("edge", "")), Color(0, 0, 0, 0)))
+	var colors := Content.time_colours()
+	set_time_colours(colors["accent"], colors["core"], colors["edge"])
 	_material = ShaderMaterial.new()
 	_material.shader = LIGHT_SHADER
 	for name in HeroineData.build_order(parts):
