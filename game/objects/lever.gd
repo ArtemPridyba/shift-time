@@ -25,10 +25,6 @@ const WHEEL_RADIUS := 22.0
 ## The lever's state when the room loads.
 @export var on := false
 @export_enum("Lever", "Valve") var look := 0
-## A bare valve stem (level 11, D237): it turns only by the removable
-## handwheel (`ValveWheel`), which turns it on when put on; the stem itself is
-## no interaction point.
-@export var needs_wheel := false
 ## The key of the targets' state this lever sets: `powered` for a door or a
 ## water source; the crane of level 10 has two levers, `hook` and `powered`.
 @export var power_key := "powered"
@@ -94,8 +90,6 @@ func blocks_player_at(_state: Dictionary, _player_rect: Rect2) -> bool:
 
 ## Returns the interaction candidate dict for InteractionSystem.
 func interaction_candidate() -> Dictionary:
-	if needs_wheel:
-		return {"id": object_id, "position": global_position, "radius": -1.0}
 	return {"id": object_id, "position": global_position, "radius": _radius}
 
 
@@ -108,9 +102,6 @@ func get_interaction_change(room_objects: Array) -> Array:
 
 
 func _draw() -> void:
-	if needs_wheel:
-		_draw_stem()
-		return
 	if look == 1:
 		_draw_valve()
 		return
@@ -136,20 +127,6 @@ func _draw_valve() -> void:
 		draw_line(hub, hub + spoke, METAL_COLOR, 3.0, true)
 	draw_circle(hub + Vector2.from_angle(_wheel_angle) * WHEEL_RADIUS, 5.0, METAL_COLOR.lightened(0.2))
 	draw_circle(hub, 5.0, ON_COLOR if on else BODY_COLOR)
-
-
-## A pipe stub with a square spindle and no wheel; a lamp on the pipe shows
-## `on`. The wheel, when it is on, draws itself over the spindle.
-func _draw_stem() -> void:
-	draw_rect(Rect2(Vector2(-6.0, -SIZE.y * 0.5), Vector2(12.0, SIZE.y * 0.5)), BODY_COLOR)
-	draw_rect(Rect2(Vector2(-14.0, -SIZE.y * 0.5 + 6.0), Vector2(28.0, 6.0)), METAL_COLOR.darkened(0.3))
-	draw_rect(Rect2(Vector2(-4.0, -SIZE.y * 0.5 - 8.0), Vector2(8.0, 10.0)), METAL_COLOR)
-	draw_circle(Vector2(0.0, -10.0), 5.0, ON_COLOR if on else BODY_COLOR)
-
-
-## The hub, where a removable wheel sits, in room px.
-func hub_global() -> Vector2:
-	return global_position + Vector2(0.0, -SIZE.y * 0.5)
 
 
 ## The signal-yellow lever of the kit (D65, task Д4): the base stands on the
