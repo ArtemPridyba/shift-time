@@ -382,3 +382,59 @@ Keep everything else exactly. Fix the two doorways: both must face us, flat in a
 ```text
 Keep everything else exactly. Remove the black lamp cables completely: the game draws each lamp and its cable on top of the picture. Leave only the light: at each bulb point a small soft warm glow, and from it the warm amber cone of light down through the dusty air to a pool of light on the floor or the tank bottom, exactly where they are now.
 ```
+
+### «Нырок», заход 4 (29.11, опрос Бориса: 10 вопросов)
+
+Решено: на картинке **нет своего света** — комната освещена ровно, без конусов и точек; свет даёт игра (конусы под нашими лампами, тёмная версия — Gemini «свет выключен»). Палитра — **цвета уровня 01 словами и кодами** (сняты с `f1_room_v1.jpg`: стена #322121…#945331, верх пола #512D29…#6B3D33, ржавый блок #281E1A…#553A29, тени #130E0D, крыша #0A0A0B, окна #1A1924), картинку 01 не прикладывать. Выход — **по разметке на картинке** `gemini/level09_exit_mark.png` (жёлтое — плоская стена лицом к нам над башней, пурпурное — проём); вход не трогаем. Пробуем **оба пути**: правка v2 (чат А) и новая генерация (чат Б); берём лучшую. Трубы, насосы, V1, V2, поплавки — **детали Gemini на зелёном** (запрос П-09). Всё сразу, один PR.
+
+**Чат А — правка v2.** Новый чат, сообщение 1 — приложить `raw/g09_room_v2.jpg`:
+
+```text
+This is the background of my 2D side-view game. Keep the picture exactly: the layout, the depth, every edge, every object and the composition. Change only the light: remove all painted light. No light beams from the roof, no light cones, no glowing points, no pools of light, no bright spots. Light the whole room evenly and softly, like a neutral reference photo: everything visible in its true colours, soft shadows only in corners, under the floors and deep inside the tanks. The game adds its own lamps and light cones on top later, so the picture must have no light source of its own.
+```
+
+Сообщение 2 (палитра):
+
+```text
+Keep everything exactly, change only the colours, to the palette of the first room of the same game: an old abandoned factory, decades without care. Back wall: dark red-brown brick, from #322121 in shadow to #945331, sooty and damp, with patches of fallen plaster. Floors and the walkway top: worn reddish brown, #512D29 to #6B3D33. Steel (trusses, columns, tank rims, guide rails, door frames, the tower's iron): black cast iron under heavy rust, #281E1A to #553A29, with orange-brown rust streaks #8A4A26. Tank concrete: old dirty warm grey-brown, #4A3A32 to #7A6250, with dark wet stains, moss and rust drips, never clean light grey. Foundation and deep shadows: warm near-black #130E0D. Roof: #0A0A0B. Window glass: dark night blue-violet #1A1924. The haze is warm brown, not grey. Warm, dark and rusty: no clean grey, no yellow cast.
+```
+
+Сообщение 3 (выход) — приложить `level09_exit_mark.png`:
+
+```text
+Keep everything exactly. In this copy I marked one place. Inside the yellow area there must be a flat brick wall that faces us straight on, like the back wall: not a side wall, not seen at an angle. It stands on the top of the tower and goes up to the roof. The magenta rectangle is the exit: paint there an empty dark doorway in a flat rusty steel frame set straight into that wall, facing us, its threshold on the tower top, the same place and size as the magenta rectangle. Remove the old doorway in the side wall. Leave no yellow or magenta in the picture.
+```
+
+Сообщение 4 (тёмная версия, к последней удачной):
+
+```text
+The same image, exactly the same, at night with every light out: the whole hall in deep darkness, only faint cold moonlight from the windows, details still faintly visible. Change nothing else.
+```
+
+**Чат Б — новая генерация.** Новый чат, приложить только `level09_scheme.png`, текст — запрос Ф-09 v2 выше, но абзац LIGHT заменить на этот (и дописать два абзаца ниже); потом «More depth…» при нужде; потом сообщения 3 (выход, но разметку делает Claude по новой картинке) и 4 чата А.
+
+```text
+LIGHT. The picture has no light source of its own: paint no lamps, no light beams, no light cones, no glowing points and no pools of light; the yellow dots are only notes. Light the whole room evenly and softly, like a neutral reference photo: everything visible in its true colours, soft shadows only in corners, under the floors and deep inside the tanks. The game adds its own lamps and light on top.
+PALETTE. An old abandoned factory, decades without care, warm, dark and rusty: back wall dark red-brown brick #322121 to #945331, sooty and damp, patches of fallen plaster; floor tops worn reddish brown #512D29 to #6B3D33; steel black cast iron under heavy rust #281E1A to #553A29 with orange-brown rust streaks #8A4A26; tank concrete old dirty warm grey-brown #4A3A32 to #7A6250 with wet stains, moss and rust drips, never clean light grey; foundation and deep shadows warm near-black #130E0D; roof #0A0A0B; window glass night blue-violet #1A1924; warm brown haze. No clean grey, no yellow cast.
+EXIT. The exit doorway (13) faces us straight on: a flat brick wall facing the camera stands on the top of the tower and goes up to the roof, and the doorway is set straight into it, not in a side wall and not turned at an angle.
+```
+
+**Детали П-09** — в чате, где получился утверждённый фон (стиль), отдельным сообщением: начало «Начало запроса П» из раздела 1, сразу под ним:
+
+```text
+Request P-09: the pieces of the pump hall. One cell is 64 game pixels.
+(1) pump casing: a squat cast-iron centrifugal pump seen from the side, a round casing 1.0 cell across with a flanged inlet on the left and a flanged outlet on top, bolted to a small base; in the middle of the casing a round dark opening 0.7 cells across, empty;
+(2) separately, its impeller: a perfect circle 0.7 cells across with three curved blades, seen straight on (the game turns it);
+(3) a straight steel water pipe 0.25 cells thick and 4 cells long, rusty, with a bolted flange joint in the middle, drawn so it can be cut and repeated at any length;
+(4) a 90-degree elbow of the same pipe, with flanges at both ends;
+(5) a pipe end with a wall flange, where the pipe enters a concrete wall;
+(6) a valve body: a heavy cast-iron gate valve 1 cell wide on a short pipe, with a spindle on top and no wheel;
+(7) separately, its handwheel: a worn signal-yellow steel handwheel with four spokes, a perfect circle 0.8 cells across, seen straight on (the game turns it);
+(8) a lever stand: a small cast-iron box 0.6 cells wide with a slot on top;
+(9) separately, its handle: a worn signal-yellow steel lever 0.9 cells long with a black rubber grip;
+(10) a direction plate: a small rusty steel plate 0.5 cells wide with a painted pale arrow pointing right (the game turns it);
+(11) the bridge float: a riveted steel pontoon 4 cells long and 0.45 cells tall in worn signal-yellow paint with rust at the edges, a flat walkable top with anti-slip plates, guide shoes at both ends;
+(12) the lift float: the same pontoon 3 cells long and 0.45 cells tall.
+```
+
+Код (Claude): картинка со своим светом больше не нужна; конусы — `world.backdrop.cone` под лампами; в уровнях с толчками (01, 05) конус пока не качается вместе с лампой — доделать в коде фона (`world_backdrop.gd`, `lamp_at` из `WorldLight` каждый кадр).
