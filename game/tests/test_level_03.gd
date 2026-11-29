@@ -465,34 +465,33 @@ func test_level_03_the_only_burner_gives_the_torch_and_lights_it_again() -> void
 	await _free(room)
 
 
-func test_level_03_cleat_over_the_pit_is_lit_only_from_the_bridge() -> void:
+func test_level_03_lift_cleat_is_on_the_entrance_floor_and_the_rope_hangs_across_the_pit() -> void:
 	var room := await _load()
 	var ramp: WinchRamp = room.get_node("Ramp")
 	var rope: FireRope = room.get_node("LiftRope")
-	var reach := float(Content.objects()["torch"].get("reach_px", 24))
-	var cleat := rope.light_rect()
-	var floor_y := ramp.position.y
-	check(cleat.get_center().x > ramp.position.x + 64.0 and cleat.get_center().x < 14.0 * 64.0 - 64.0, "the cleat hangs over the middle of the pit")
-	check(absf(rope.points[0].y - (floor_y - 76.0)) < 30.0, "at the height of a torch in her hands over the bridge")
-	# Her torch's flame at the very edge of either bank, facing the pit.
-	var right_bank := Rect2(Vector2(14.0 * 64.0, floor_y) + Vector2(-Torch.HAND.x, Torch.HAND.y) + Vector2(-8.0, -Torch.LENGTH - 14.0), Vector2(16.0, 22.0))
-	right_bank.position.x += 22.0
-	var left_bank := Rect2(Vector2(ramp.position.x, floor_y) + Torch.HAND + Vector2(-8.0, -Torch.LENGTH - 14.0), Vector2(16.0, 22.0))
-	left_bank.position.x -= 22.0
-	check(not right_bank.grow(reach).intersects(cleat), "from the right bank the torch does not reach the cleat")
-	check(not left_bank.grow(reach).intersects(cleat), "from the left bank the torch does not reach the cleat")
+	var torch: Torch = room.get_node("Torch")
 	var lift: CounterweightCage = room.get_node("Lift")
-	check(absf(rope.points[rope.points.size() - 1].x - (lift.position.x - lift.width / 2.0)) < 40.0 and absf(rope.points[rope.points.size() - 1].y - floor_y) < 4.0, "the rope runs up the far wall to the lift's floor")
+	var floor_y := ramp.position.y
+	var knot := rope.points[0]
+	check(knot.x < ramp.position.x - 32.0, "the lift rope's cleat stands on the entrance floor, left of the pit")
+	check(absf(knot.y - (floor_y - 76.0)) < 30.0, "at the height of a torch in her hands")
+	check(torch.home.x > 14.0 * 64.0, "the torch is right of the pit: it comes to the cleat only over the bridge")
+	var lowest := 0.0
+	for point in rope.points:
+		lowest = maxf(lowest, point.y)
+	check(lowest > floor_y + 40.0, "the rope hangs across the pit under the bridge")
+	var last := rope.points[rope.points.size() - 1]
+	check(absf(last.x - (lift.position.x - lift.width / 2.0)) < 40.0 and absf(last.y - floor_y) < 6.0, "the rope ends on the lift's floor")
 	await _free(room)
 
 
-func test_level_03_lit_from_the_bridge_the_lift_goes_up_without_her() -> void:
+func test_level_03_lit_over_the_bridge_the_lift_goes_up_without_her() -> void:
 	var room := await _on_the_bridge_with_the_torch()
 	var player: Player = room.get_node("Player")
 	var rope: FireRope = room.get_node("LiftRope")
 	var lift: CounterweightCage = room.get_node("Lift")
 	var floor_y := (room.get_node("Ramp") as Node2D).position.y
-	check(rope.is_burning(), "under Shift on the bridge the burning torch lights the lift's rope")
+	check(rope.is_burning(), "under Shift, back over the bridge, the burning torch lights the lift's rope")
 	await _walk_until("move_right", func() -> bool: return player.position.x > 14.0 * 64.0 + 24.0)
 	check(player.position.x < lift.position.x - lift.width / 2.0, "she stops on the bank, short of the lift")
 	Input.action_release("rewind")
@@ -771,8 +770,9 @@ func _take_torch() -> Node:
 
 
 ## The level after its prelude, she holding the burning torch, under Shift at
-## frame 0 (the bridge lies), walked from the right bank onto the bridge
-## until the lift's rope burns. Shift stays held.
+## frame 0 (the bridge lies), walked from the right bank over the bridge to
+## the cleat on the entrance floor until the lift's rope burns. Shift stays
+## held.
 func _on_the_bridge_with_the_torch() -> Node:
 	var room := await _load()
 	await _ticks(150)
@@ -791,7 +791,7 @@ func _on_the_bridge_with_the_torch() -> Node:
 	torch.position = player.position + Torch.HAND
 	await _ticks(4)
 	check(rope.is_whole(), "from the bank the torch does not light the rope")
-	await _walk_until("move_left", func() -> bool: return rope.is_burning() or player.position.x < 9.0 * 64.0)
+	await _walk_until("move_left", func() -> bool: return rope.is_burning() or player.position.x < 2.0 * 64.0)
 	return room
 
 

@@ -6,10 +6,11 @@ extends SceneTree
 ## wide to jump; a board on a hinge at its edge, raised and lowered by a winch
 ## under the roof: lying, it is a bridge to the lower floor on the right;
 ## upright, it closes the way. Right of the pit the lift: a second cage with a
-## counterweight, tied down at the floor by a rope that runs down the pit's
-## far wall and under the bridge to a cleat on a post in the middle of the
-## pit, at the height of a torch in her hands over the bridge (D236): only
-## from the bridge, so only in the past, can a torch reach it. The torch
+## counterweight, tied down at the floor by a rope that hangs across the pit
+## under the bridge to a cleat on a bollard on the entrance floor, at the
+## height of a torch in her hands (D236): the torch is taken right of the
+## pit, so it reaches the cleat only over the bridge, that is in the past,
+## and she must come back over it to the lift before she lets go. The torch
 ## burns at the only gas burner, on the lower floor under the steel
 ## mezzanine; it lights a torch that went out again. The lit rope burns
 ## through fast and the weight pulls the lift up to the mezzanine. Over the
@@ -74,16 +75,14 @@ const MEZZANINE := Rect2(17 * 64, 10 * 64, 8 * 64, 24)
 const LIFT_AT := Vector2(16 * 64, 13 * 64)
 const LIFT_TRAVEL := 3 * 64
 const LIFT_PULLEY_Y := 2.6 * 64
-## The lift's rope (D236): from its cleat on a post in the middle of the pit
-## (its lit end at the height of a torch in her hands over the bridge) down
-## the post to just under the bridge, along under it to the far bank, up and
-## over the bank to the lift's floor: in sight all the way, the bridge lying
-## or upright. Lit there, the fire runs to the lift and the lift goes. From
-## either bank the cleat is out of a torch's reach.
-const LIFT_ROPE := [Vector2(11.5 * 64, 11.8 * 64), Vector2(11.5 * 64, 13.38 * 64),
-	Vector2(13.94 * 64, 13.38 * 64), Vector2(13.94 * 64, 12.95 * 64), Vector2(15.25 * 64, 12.95 * 64)]
-## The pit's bottom under the screen's edge, where the post stands.
-const PIT_BOTTOM_Y := 17.0 * 64
+## The lift's rope (D236): from its cleat on a bollard on the entrance floor
+## near the pit (its lit end at the height of a torch in her hands), down to
+## the pit's edge, hanging across the pit under the bridge, and over the far
+## bank to the lift's floor: in sight all the way, the bridge lying or
+## upright. Lit there, the fire runs to the lift and the lift goes.
+const LIFT_CLEAT := Vector2(8.0 * 64, 11.8 * 64)
+## How deep the rope hangs under the floor in the middle of the pit, pixels.
+const LIFT_ROPE_SAG := 70.0
 ## The torch's gas burner on the lower floor under the mezzanine, the only
 ## one (D236): it gives the torch and lights a torch that went out again.
 const LOW_BURNER_X := 19.5 * 64
@@ -180,8 +179,8 @@ func _initialize() -> void:
 	var lift_rope := FireRope.new()
 	lift_rope.name = "LiftRope"
 	lift_rope.object_id = "lift_rope"
-	lift_rope.points = PackedVector2Array(LIFT_ROPE)
-	lift_rope.post_bottom_y = PIT_BOTTOM_Y
+	lift_rope.points = _lift_rope_points(floor_y)
+	lift_rope.post_bottom_y = floor_y
 	_own(root, lift_rope)
 	var stop := FireRope.new()
 	stop.name = "StopRope"
@@ -295,6 +294,21 @@ func _initialize() -> void:
 	root.free()
 	print("wrote ", SCENE_PATH)
 	quit()
+
+
+## The lift's rope: from the cleat down to the pit's near edge, a sagging
+## curve across the pit to its far edge, and along the floor to the lift.
+func _lift_rope_points(floor_y: float) -> PackedVector2Array:
+	var rope := PackedVector2Array([LIFT_CLEAT])
+	var from := HINGE.x
+	var to := 14.0 * CELL
+	var lip := floor_y - 3.0
+	for i in 9:
+		var x := lerpf(from, to, float(i) / 8.0)
+		var u := (x - (from + to) / 2.0) / ((to - from) / 2.0)
+		rope.append(Vector2(x, lip + LIFT_ROPE_SAG * (1.0 - u * u)))
+	rope.append(Vector2(15.25 * CELL, lip))
+	return rope
 
 
 ## Decoration: a plain rectangle, never recorded.

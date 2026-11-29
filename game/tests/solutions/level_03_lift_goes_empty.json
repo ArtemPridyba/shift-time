@@ -4,8 +4,8 @@
 	"segments": [
 		{ "actions": [], "ticks": 40 },
 		{ "actions": ["rewind", "move_right"], "ticks": 250 },
-		{ "actions": ["rewind", "move_left"], "ticks": 140 },
-		{ "actions": ["rewind", "move_right"], "ticks": 40 },
+		{ "actions": ["rewind", "move_left"], "ticks": 192 },
+		{ "actions": ["rewind", "move_right"], "ticks": 85 },
 		{ "actions": [], "ticks": 150 },
 		{ "actions": ["move_right"], "ticks": 600 }
 	]
