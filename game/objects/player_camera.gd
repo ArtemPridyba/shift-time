@@ -49,6 +49,16 @@ func set_room(rect: Rect2) -> void:
 	_apply()
 
 
+## The close view of this level starts at `value` (`camera_zoom` of the
+## level's entry, D231: a one-screen room shown whole), not at the zoom kept
+## from earlier levels; the wheel still moves it, and a wheel step here is
+## remembered as usual.
+func set_level_zoom(value: float) -> void:
+	_chosen = _clamped(value)
+	_shown = _chosen
+	_apply()
+
+
 ## Shows the whole room for `seconds`, then slides to the close view; a move
 ## key after her walk-in ends it sooner.
 func show_overview(seconds: float) -> void:

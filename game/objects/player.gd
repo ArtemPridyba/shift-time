@@ -159,6 +159,12 @@ func set_camera_limits(rect: Rect2i) -> void:
 	_camera.set_room(Rect2(rect))
 
 
+## The zoom this level starts at, whatever was chosen on earlier levels
+## (`camera_zoom` of the level's entry, D231).
+func set_level_zoom(value: float) -> void:
+	_camera.set_level_zoom(value)
+
+
 ## The camera shows the whole room for `seconds` (D83), then comes close.
 func show_overview(seconds: float) -> void:
 	_camera.show_overview(seconds)

@@ -24,13 +24,13 @@ func _ready() -> void:
 	MenuStyle.focus_first(_list)
 
 
-## Fills the list from `levels.json`.
+## Fills the list from `levels.json`: the listed levels (D231).
 func build_list() -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
 	var loader := _loader()
-	for entry: Variant in Content.levels():
+	for entry: Variant in Content.listed_levels():
 		if not entry is Dictionary or not entry.has("id"):
 			continue
 		var id := str(entry["id"])

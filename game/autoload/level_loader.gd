@@ -63,10 +63,10 @@ func find_entry(id: String) -> Dictionary:
 	return {}
 
 
-## Level ids in the order of play.
+## Level ids in the order of play (the listed ones, D231).
 func order() -> Array:
 	var ids: Array = []
-	for entry: Variant in Content.levels():
+	for entry: Variant in Content.listed_levels():
 		if entry is Dictionary and entry.has("id"):
 			ids.append(str(entry["id"]))
 	return ids
