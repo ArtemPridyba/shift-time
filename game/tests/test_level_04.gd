@@ -465,7 +465,7 @@ func test_shift_held_too_long_turns_the_walkway_back() -> void:
 	# A little later, past the walkway: the rewind reaches the still time before
 	# the launch, skips it at once, and the wheels on plate B under Shift cut
 	# the branch before her steps (rule A).
-	var erased: Dictionary = await _ride_level(230, 520, 240)
+	var erased: Dictionary = await _ride_level(215, 520, 240)
 	check(str(erased["segment"]) == "spur_3" and bool(erased["switch_3"]), "the cart reaches plate B and throws switch 3 (%s)" % erased)
 	check(not bool(erased["switch_1"]) and not bool(erased["switch_2"]),
 		"but the branch cut her steps: the walkway's switches lead to dead ends again")

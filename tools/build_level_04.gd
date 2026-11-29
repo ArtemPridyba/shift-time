@@ -70,14 +70,14 @@ const SHUTTER_A := {"id": "shutter_a", "label": "A", "cells": Rect2(11, 5, 0.5, 
 ## ends dip to row 15, the park is in the shaft just below the walkway.
 const MAIN_Y := 13.0
 const SPUR_Y := 15.0
-const PARK := Vector2(25.875, 8.375)
+const PARK := Vector2(25.875, 9.0)
 const SWITCH_1_X := 21.5
 const SWITCH_2_X := 17.5
 const SWITCH_3_X := 13.0
 const BUFFER_3_X := 8.6
 const STATION_X := 4.5
 const SEGMENTS := [
-	{"id": "ramp", "points": [PARK, Vector2(24.625, 8.375), Vector2(SWITCH_1_X, MAIN_Y)],
+	{"id": "ramp", "points": [PARK, Vector2(24.625, 9.0), Vector2(SWITCH_1_X, MAIN_Y)],
 		"end": {"kind": "switch", "switch": "switch_1", "main": "main_1", "side": "spur_1"}},
 	{"id": "spur_1", "points": [Vector2(SWITCH_1_X, MAIN_Y), Vector2(SWITCH_1_X - 2.0, SPUR_Y), Vector2(SWITCH_1_X - 3.0, SPUR_Y)],
 		"end": {"kind": "stop", "stop": "dead_end"}},
