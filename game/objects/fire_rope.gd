@@ -13,7 +13,7 @@ extends Node2D
 ## `points` is the rope in the parent's pixels (the node stays at the room's
 ## origin), from the end the torch lights to the far end.
 ##
-## A level can light it from an explosion instead of a torch (level 05, D236):
+## A level can light it from an explosion instead of a torch (level 05, D237):
 ## `ignite_seconds` (world seconds, level settings) lights a whole rope on that
 ## world frame at the head, in every branch the same, and `ember_from` (an
 ## export, parent px) is where a burning scrap flies from to its lit end in
@@ -26,11 +26,14 @@ extends Node2D
 ##
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
-const ROPE_COLOR := Color("#c8b083")
+const ROPE_COLOR := Color("#d8c08f")
 const CHAR_COLOR := Color("#2a2420")
 const EMBER_COLOR := Color("#ff8a3d")
 const FLAME_COLOR := Color("#ffc46b")
 const CLEAT_COLOR := Color("#3a3c40")
+## The rope's thickness and the height of its flame, pixels.
+const ROPE_PX := 5.0
+const FLAME_PX := 24.0
 
 @export var object_id := "rope"
 ## The rope from the end the torch lights to the far end, in the parent's pixels.
@@ -199,9 +202,9 @@ func _draw() -> void:
 	if is_broken():
 		# Two loose ends: a charred stub at the cleat, one hanging at the far end.
 		var stub := points[0].lerp(points[1], minf(20.0 / maxf(points[0].distance_to(points[1]), 1.0), 1.0))
-		draw_line(points[0], stub, CHAR_COLOR, 3.0)
+		draw_line(points[0], stub, CHAR_COLOR, ROPE_PX)
 		var last := points[points.size() - 1]
-		draw_line(last, last + Vector2(0.0, 22.0), CHAR_COLOR, 3.0)
+		draw_line(last, last + Vector2(0.0, 22.0), CHAR_COLOR, ROPE_PX)
 		return
 	var burnt := charred_fraction() * length()
 	var walked := 0.0
@@ -210,27 +213,47 @@ func _draw() -> void:
 		var b := points[i + 1]
 		var part := a.distance_to(b)
 		if burnt >= walked + part:
-			draw_line(a, b, CHAR_COLOR, 3.0)
+			draw_line(a, b, CHAR_COLOR, ROPE_PX)
 		elif burnt > walked:
 			var mid := a.lerp(b, (burnt - walked) / part)
-			draw_line(a, mid, CHAR_COLOR, 3.0)
-			draw_line(mid, b, ROPE_COLOR, 3.0)
+			draw_line(a, mid, CHAR_COLOR, ROPE_PX)
+			draw_line(mid, b, ROPE_COLOR, ROPE_PX)
 		else:
-			draw_line(a, b, ROPE_COLOR, 3.0)
+			draw_line(a, b, ROPE_COLOR, ROPE_PX)
 		walked += part
 	if is_burning():
 		# The flame flickers by world time: under Shift it runs back along the
 		# rope with the recorded fire.
 		var t := float(_clock) / _per_second
 		var at := fire_point()
-		var h := 14.0 + sin(t * 23.0) * 4.0
-		draw_circle(at, 6.0, EMBER_COLOR)
-		draw_colored_polygon(PackedVector2Array([at + Vector2(-6.0, 0.0), at + Vector2(sin(t * 17.0) * 3.0, -h), at + Vector2(6.0, 0.0)]), FLAME_COLOR)
+		var h := FLAME_PX + sin(t * 23.0) * 5.0
+		# Smoke rises from the fire, sparks fly off it: under Shift both run
+		# back down into the rope with the world clock.
+		for k in 4:
+			var age := fposmod(t * 0.9 + float(k) * 0.25, 1.0)
+			draw_circle(at + Vector2(sin(t * 2.0 + k) * 6.0 + age * 10.0, -h - age * 46.0), 5.0 + age * 9.0,
+				Color(0.22, 0.2, 0.19, 0.45 * (1.0 - age)))
+		draw_circle(at, 14.0, Color(EMBER_COLOR, 0.25))
+		draw_circle(at, 7.0, EMBER_COLOR)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-9.0, 2.0), at + Vector2(-4.0, -h * 0.6),
+			at + Vector2(sin(t * 17.0) * 4.0, -h), at + Vector2(5.0, -h * 0.55), at + Vector2(9.0, 2.0)]), FLAME_COLOR)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-4.0, 1.0), at + Vector2(sin(t * 19.0) * 2.0, -h * 0.55),
+			at + Vector2(4.0, 1.0)]), Color("#fff2c0"))
+		for k in 5:
+			var age := fposmod(t * 1.7 + float(k) * 0.2, 1.0)
+			var side := -1.0 if k % 2 == 0 else 1.0
+			draw_circle(at + Vector2(side * (6.0 + age * 22.0), -age * 30.0 + age * age * 26.0), 2.0, EMBER_COLOR)
 	if is_ember_flying():
 		# A burning scrap of the explosion on an arc to the lit end.
 		var f := float(_clock - (ignite_tick - ember_ticks)) / float(ember_ticks)
 		var from := ember_from
 		var to := points[0]
 		var arc := from.lerp(to, f) + Vector2(0.0, -4.0 * 90.0 * f * (1.0 - f))
-		draw_circle(arc, 7.0, EMBER_COLOR)
-		draw_circle(arc, 3.5, FLAME_COLOR)
+		# A short trail behind it on the same arc.
+		for k in 5:
+			var g := maxf(f - float(k + 1) * 0.04, 0.0)
+			var trail := from.lerp(to, g) + Vector2(0.0, -4.0 * 90.0 * g * (1.0 - g))
+			draw_circle(trail, 6.0 - float(k), Color(EMBER_COLOR, 0.5 - float(k) * 0.08))
+		draw_circle(arc, 12.0, Color(EMBER_COLOR, 0.3))
+		draw_circle(arc, 8.0, EMBER_COLOR)
+		draw_circle(arc, 4.0, FLAME_COLOR)

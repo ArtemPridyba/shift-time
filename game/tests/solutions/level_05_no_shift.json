@@ -2,11 +2,10 @@
 	"level": "level_05",
 	"expect": "no_exit",
 	"segments": [
-		{ "actions": [], "ticks": 50 },
-		{ "actions": ["move_left"], "ticks": 215 },
+		{ "actions": ["move_left"], "ticks": 250 },
 		{ "actions": ["interact"], "ticks": 2 },
 		{ "actions": [], "ticks": 30 },
-		{ "actions": ["move_left"], "ticks": 220 },
+		{ "actions": ["move_left"], "ticks": 260 },
 		{ "actions": [], "ticks": 300 }
 	]
 }

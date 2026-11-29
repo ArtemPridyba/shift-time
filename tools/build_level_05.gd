@@ -1,6 +1,6 @@
 extends SceneTree
 ## Builds level 05 `levels/level_05.tscn` «Crane» (card docs/levels/05.md,
-## D236): one screen of 30x17 cells in the Night shop, a puzzle that starts
+## D237): one screen of 30x17 cells in the Night shop, a puzzle that starts
 ## from its effect.
 ##
 ## Before she comes in, the empty crane at the upper right rides down its
@@ -60,14 +60,18 @@ const VALVE := Vector2(16.0, 9.0)
 const BRIDGE := Vector2(10.5, 9.0)
 const BRIDGE_WIDTH := 9.0
 const BRIDGE_DROP := 8.5
-## The exit door in the back wall of the ledge (cells), its sill the ledge's
-## floor; the slab on rope A covers it. The exit zone is the lower part.
-const DOOR := Rect2(2.3, 7.1, 1.4, 1.9)
-const EXIT := Rect2(2.3, 7.6, 1.4, 1.4)
+## The exit zone on the ledge (cells) with the pressure door and its beacon
+## (as in levels 02 and 03), and the gate across the ledge in front of it:
+## standing on the floor, and how far it flies up once rope A has burnt.
+const EXIT := Rect2(1.0, 6.0, 2.0, 3.0)
+const BEACON_FROM_DOOR := Vector2(-40.0, -118.0)
+const GATE := Rect2(4.0, 6.2, 0.6, 2.8)
+const GATE_RISE := 2.9
 ## The ropes from the end the scrap lights to the end that holds (cells): A
-## along the roof over the sprinkler pipes, then down through rain A to the
-## slab; B from its cleat under the roof down to the bridge.
-const ROPE_A: Array[Vector2] = [Vector2(16.5, 2.4), Vector2(3.0, 2.4), Vector2(3.0, 7.1)]
+## along the roof over the sprinkler pipes, then down through rain A to a
+## cleat on the floor and to the gate's foot (it ties the gate down); B from
+## its cleat under the roof down to the bridge.
+const ROPE_A: Array[Vector2] = [Vector2(16.5, 2.4), Vector2(5.0, 2.4), Vector2(5.0, 8.7), Vector2(4.6, 8.7)]
 const ROPE_B: Array[Vector2] = [Vector2(12.0, 2.7), Vector2(12.0, 9.0)]
 ## The sprinklers: the pipe's middle (cells), its length; the rain falls to
 ## the ledge's floor and to the bridge.
@@ -75,6 +79,13 @@ const SPRINKLER_A := Vector2(3.5, 3.2)
 const SPRINKLER_B := Vector2(12.0, 3.2)
 const SPRINKLER_LENGTH := 5.0
 const RAIN_TO_ROW := 9.0
+## The mains from the valve (cells): the riser to the junction, the branch to
+## A (valve off) and to B (valve on); the fire sensor and what it watches.
+const RISER: Array[Vector2] = [Vector2(16.0, 8.4), Vector2(16.0, 4.4)]
+const BRANCH_A: Array[Vector2] = [Vector2(16.0, 4.4), Vector2(6.6, 4.4), Vector2(6.6, 3.2), Vector2(6.0, 3.2)]
+const BRANCH_B: Array[Vector2] = [Vector2(16.0, 4.4), Vector2(16.0, 3.2), Vector2(14.5, 3.2)]
+const SENSOR := Vector2(7.8, 3.3)
+const SENSOR_WATCH: Array[Vector2] = [Vector2(5.0, 6.0), Vector2(12.0, 6.0)]
 ## The crane's load where it waits at the upper right (cells: x, top row,
 ## width, height), how far it rides down its rail, and the rail above it.
 ## The explosion (`collapse.blast` in the data) throws the scraps from
@@ -164,9 +175,18 @@ func _initialize() -> void:
 	slab.name = "Slab"
 	slab.object_id = "slab"
 	slab.rope_id = rope_a.object_id
-	slab.door_rect = Rect2(DOOR.position * CELL, DOOR.size * CELL)
-	slab.exit_path = NodePath("../Exit")
+	slab.gate_rect = Rect2(GATE.position * CELL, GATE.size * CELL)
+	slab.rise_px = GATE_RISE * CELL
 	_own(root, slab)
+
+	var mains := ValvePipes.new()
+	mains.name = "Mains"
+	mains.riser = _px(RISER)
+	mains.branch_off = _px(BRANCH_A)
+	mains.branch_on = _px(BRANCH_B)
+	mains.sensor_at = SENSOR * CELL
+	mains.sensor_watch = _px(SENSOR_WATCH)
+	_own(root, mains)
 
 	var ground := WorldGround.new()
 	ground.name = "WorldGround"
@@ -181,6 +201,16 @@ func _initialize() -> void:
 	exit.size = EXIT.size * CELL
 	exit.position = EXIT.get_center() * CELL
 	_own(root, exit)
+	var exit_door := ExitDoor.new()
+	exit_door.name = "ExitDoor"
+	exit_door.position = Vector2(0.0, exit.size.y / 2.0)
+	exit.add_child(exit_door)
+	exit_door.owner = root
+	var beacon := Beacon.new()
+	beacon.name = "Beacon"
+	beacon.position = exit_door.position + BEACON_FROM_DOOR
+	exit.add_child(beacon)
+	beacon.owner = root
 
 	var player: Node2D = (load("res://objects/player.tscn") as PackedScene).instantiate()
 	_own(root, player)
@@ -195,6 +225,13 @@ func _initialize() -> void:
 	root.free()
 	print("wrote ", SCENE_PATH)
 	quit()
+
+
+func _px(cells: Array[Vector2]) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for c in cells:
+		points.append(c * CELL)
+	return points
 
 
 func _rope(root: Node, node_name: String, id: String, cells: Array[Vector2]) -> FireRope:

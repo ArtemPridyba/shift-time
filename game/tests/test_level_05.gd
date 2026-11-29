@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 05 «Crane» (card docs/levels/05.md, D236), one screen: the
+## Tests of level 05 «Crane» (card docs/levels/05.md, D237), one screen: the
 ## explosion of the crane throws burning scraps onto two ropes, rope A of the
 ## slab over the exit door and rope B of the bridge over the pit; the fire
 ## sensor's rain goes where the two-way valve points. Also the rules of the
@@ -216,7 +216,7 @@ func test_collapse_data_is_checked() -> void:
 	var level: Dictionary = entry["collapse"]
 	check(CollapsePlan.problems(level, "x", lamps.size()).is_empty(), "the level's collapse data has no problems: %s"
 		% CollapsePlan.problems(level, "x", lamps.size()))
-	# Level 05 has no pieces and no gate any more (D236): the rules get some.
+	# Level 05 has no pieces and no gate any more (D237): the rules get some.
 	var good := level.duplicate(true)
 	good["pieces"] = [{"act": 3, "second": 0.5, "fall_seconds": 1.0, "kind": "sink"}]
 	good["gate"] = {"second": 0.2, "swing_seconds": 0.8}
@@ -296,29 +296,37 @@ func test_level_05_is_one_screen() -> void:
 	await _free(room)
 
 
-func test_level_05_starts_from_the_effect() -> void:
-	# After the prelude (D236): the rain put rope A out just before the door,
-	# so the slab still shuts it; rope B burnt through and the bridge is gone.
+func test_level_05_the_effect_plays_before_her_eyes() -> void:
+	# D237: the prelude is short and the crane sets off a moment after she
+	# comes in. Before she can reach the valve, the rain has put rope A out
+	# short of the gate and rope B has burnt through: the bridge is gone.
 	var room := await _load()
 	var rope_a := room.get_node("RopeA") as FireRope
 	var rope_b := room.get_node("RopeB") as FireRope
+	var bridge := room.get_node("Bridge") as RopeBridge
+	check(rope_a.is_whole() and rope_a.char_ticks == 0 and not bridge.rope_broken(), "at the start nothing has burnt yet")
+	await _ticks(TICKS_PER_SECOND)
+	check(rope_a.char_ticks == 0, "a second in, the ropes are still whole: she sees the crane set off")
+	await _ticks(4 * TICKS_PER_SECOND)
 	check(rope_a.is_whole() and rope_a.charred_fraction() > 0.5 and rope_a.charred_fraction() < 1.0,
 		"rope A was put out more than halfway, %.2f" % rope_a.charred_fraction())
 	check(rope_b.is_broken(), "rope B burnt through")
-	check((room.get_node("Bridge") as RopeBridge).is_up(), "the bridge has dropped into the pit")
-	check(not (room.get_node("Slab") as RopeSlab).is_open(), "the slab shuts the exit door")
-	check(not (room.get_node("Valve") as Lever).on, "the valve sends the water to A")
+	check(bridge.is_up(), "the bridge has dropped into the pit")
+	check(not (room.get_node("Slab") as RopeSlab).is_open(), "the gate stays shut")
 	await _free(room)
 
 
-func test_level_05_the_pit_needs_the_bridge() -> void:
+func test_level_05_the_pit_needs_the_bridge_and_the_gate_bars_the_door() -> void:
 	var room := await _load()
 	var bridge := room.get_node("Bridge") as RopeBridge
 	var gap := 15.0 * CELL - 6.0 * CELL
 	check(gap > OUT_ACROSS, "the pit between the ledge and the gallery is far too wide to jump: %.0f px" % gap)
 	check(is_equal_approx(bridge.width, gap), "the bridge spans it")
-	var door := (room.get_node("Slab") as RopeSlab).door_rect
-	check(door.end.y == 9.0 * CELL and door.end.x < 6.0 * CELL, "the door stands on the ledge")
+	var gate := (room.get_node("Slab") as RopeSlab).gate_rect
+	var exit := room.get_node("Exit") as ExitZone
+	check(room.has_node("Exit/ExitDoor") and room.has_node("Exit/Beacon"), "the exit is a pressure door with its beacon")
+	check(gate.end.y == 9.0 * CELL and gate.size.y > OUT_UP and gate.position.x > exit.rect().end.x
+		and gate.end.x < 6.0 * CELL, "the gate stands on the ledge between the pit and the door, too high to jump")
 	await _free(room)
 
 
@@ -399,28 +407,34 @@ func test_two_way_valve_sends_the_rain_to_one_sprinkler() -> void:
 	room.free()
 
 
-func test_slab_drops_once_its_rope_has_burnt_through() -> void:
+func test_gate_flies_up_once_its_rope_has_burnt_through() -> void:
 	var room := Node2D.new()
 	_tree.root.add_child(room)
 	var rope := FireRope.new()
 	rope.object_id = "r"
 	rope.points = PackedVector2Array([Vector2(0, 0), Vector2(100, 0)])
 	room.add_child(rope)
-	var slab := RopeSlab.new()
-	slab.rope_id = "r"
-	slab.door_rect = Rect2(0, 0, 64, 128)
-	room.add_child(slab)
+	var gate := RopeSlab.new()
+	gate.rope_id = "r"
+	gate.gate_rect = Rect2(0, 0, 40, 180)
+	gate.rise_px = 190.0
+	room.add_child(gate)
 	var opened := [false]
-	slab.opened.connect(func() -> void: opened[0] = true)
-	slab.simulate_tick(0)
-	check(slab.fall == -1 and not slab.is_open(), "the slab hangs while its rope holds")
+	gate.opened.connect(func() -> void: opened[0] = true)
+	gate.simulate_tick(0)
+	var her := Rect2(-10, 90, 44, 90)
+	check(gate.fall == -1 and not gate.is_open(), "the gate stands while its rope holds")
 	rope.burn = rope.burn_ticks
 	for k in 200:
-		slab.simulate_tick(k)
-	check(slab.is_open() and opened[0], "then it drops and the door opens")
-	slab.restore_state({"fall": -1})
-	check(not slab.is_open(), "an earlier frame shuts it again")
+		gate.simulate_tick(k)
+	check(gate.is_open() and opened[0], "then it flies up and the way is free")
+	check(gate.rect_at(gate.fall).end.y < her.position.y, "up under the roof, she walks under it")
+	check(gate.blocks_player_at({"fall": -1}, her), "brought down onto her it would crush her: the world waits")
+	check(not gate.blocks_player_at({"fall": gate.fall}, her), "up, it does not")
+	gate.restore_state({"fall": -1})
+	check(not gate.is_open(), "an earlier frame shuts it again")
 	room.free()
+
 
 ## Where a sprinkler's rain falls at full flow, global px.
 func _rain(sprinkler: Sprinkler) -> Rect2:

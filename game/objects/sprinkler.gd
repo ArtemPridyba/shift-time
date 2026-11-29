@@ -36,7 +36,7 @@ extends Node2D
 ## it again after that long, and the detector is armed once more.
 ## `spin_up_seconds` in the settings overrides the one in objects.json.
 ##
-## A level can give it a rope sensor and a valve (level 05, D236):
+## A level can give it a rope sensor and a valve (level 05, D237):
 ## `rope_sensor_ids` names ropes (`FireRope`), and the first tick at the head
 ## one of them burns, the sprinkler is powered, as with `sensor_id`. Water
 ## comes to it through a two-way valve: `valve_id` names a `Lever`, and the
