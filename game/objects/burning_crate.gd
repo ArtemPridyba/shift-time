@@ -1,7 +1,7 @@
 class_name BurningCrate
 extends FireRope
 ## A crate of wood shavings that a torch sets burning (level 03 «Нить» v4,
-## D235): a `FireRope` with the look of a crate. A burning torch carried past
+## D236): a `FireRope` with the look of a crate. A burning torch carried past
 ## its top lights it, in normal time or under Shift (left of the head that is
 ## interference, so the replay sets it burning again by itself); it burns
 ## `burn_seconds` (the level's `crate` entry) and is then charred; rain over

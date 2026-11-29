@@ -1,6 +1,6 @@
 extends SceneTree
 ## Builds level 03 «Нить» `levels/level_03.tscn` (card docs/levels/03.md,
-## D177, D178, scheme v3 D193, scheme v4 D235): one screen, 30x17 cells.
+## D177, D178, scheme v3 D193, scheme v4 D236): one screen, 30x17 cells.
 ##
 ## The hero walks out of a doorway onto the left floor. Beyond it a pit too
 ## wide to jump; a board on a hinge at its edge, raised and lowered by a winch
@@ -8,7 +8,7 @@ extends SceneTree
 ## upright, it closes the way. Right of the pit the lift: a second cage with a
 ## counterweight, tied down at the floor by a rope that runs down the pit's
 ## far wall and under the bridge to a cleat on a post in the middle of the
-## pit, at the height of a torch in her hands over the bridge (D235): only
+## pit, at the height of a torch in her hands over the bridge (D236): only
 ## from the bridge, so only in the past, can a torch reach it. The torch
 ## burns at the only gas burner, on the lower floor under the steel
 ## mezzanine; it lights a torch that went out again. The lit rope burns
@@ -19,7 +19,7 @@ extends SceneTree
 ## nothing. One crate of shavings catches from a torch: lit under Shift, it
 ## burns again in the replay and the detector rains on it, emptying the tank
 ## while she waits outside with her torch dry. Among the crates the cleat of
-## the shaft cage's stop rope (D235): lit under an armed
+## the shaft cage's stop rope (D236): lit under an armed
 ## detector, the rain puts it out; one rain empties the tank and the detector
 ## lets fire pass until it has filled again. The cage waits at the bottom of
 ## the shaft and its weight pulls it up to the gallery and the exit once the
@@ -73,7 +73,7 @@ const MEZZANINE := Rect2(17 * 64, 10 * 64, 8 * 64, 24)
 const LIFT_AT := Vector2(16 * 64, 13 * 64)
 const LIFT_TRAVEL := 3 * 64
 const LIFT_PULLEY_Y := 2.6 * 64
-## The lift's rope (D235): from its cleat on a post in the middle of the pit
+## The lift's rope (D236): from its cleat on a post in the middle of the pit
 ## (its lit end at the height of a torch in her hands over the bridge) down
 ## the post to just under the bridge, along under it to the far bank, up and
 ## over the bank to the lift's floor: in sight all the way, the bridge lying
@@ -84,20 +84,20 @@ const LIFT_ROPE := [Vector2(11.5 * 64, 11.8 * 64), Vector2(11.5 * 64, 13.38 * 64
 ## The pit's bottom under the screen's edge, where the post stands.
 const PIT_BOTTOM_Y := 17.0 * 64
 ## The torch's gas burner on the lower floor under the mezzanine, the only
-## one (D235): it gives the torch and lights a torch that went out again.
+## one (D236): it gives the torch and lights a torch that went out again.
 const LOW_BURNER_X := 19.5 * 64
 ## The winch under the roof: the chain's pulley over the pit and the drum
 ## over the entrance floor.
 const PULLEY := Vector2(11.25 * 64, 2.6 * 64)
 const DRUM := Vector2(4.5 * 64, 6 * 64)
-## The cage's stop rope (D235): from its cleat on a post inside the rain, along
+## The cage's stop rope (D236): from its cleat on a post inside the rain, along
 ## the deck, over the edge down to the cage's floor; lit under an armed
 ## detector, the rain reaches the fire while it is still on the deck.
 const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.9 * 64),
 	Vector2(24.97 * 64, 9.9 * 64), Vector2(25.13 * 64, 10.15 * 64), Vector2(25.2 * 64, 12.9 * 64)]
 ## A torch's foot stands this high over the floor at a burner.
 const STAND_PX := 28.0
-## The stock the detector guards (decoration, D235): crates on pallets on the
+## The stock the detector guards (decoration, D236): crates on pallets on the
 ## mezzanine either side of the cage rope's cleat, in cells.
 const STOCK_PILES := [Vector2(20.2, 21.1), Vector2(22.2, 23.8)]
 ## The crate of shavings a torch sets burning: its bottom middle, in cells
@@ -217,7 +217,7 @@ func _initialize() -> void:
 	torch.mounted = true
 	torch.lit = true
 	torch.burner = true
-	# The only burner: it lights a torch that went out again (D235; D220 kept
+	# The only burner: it lights a torch that went out again (D236; D220 kept
 	# it from that while it stood between the lift and the cleat).
 	torch.relights = true
 	torch.position = Vector2(LOW_BURNER_X, floor_y - STAND_PX)

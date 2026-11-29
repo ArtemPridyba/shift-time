@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 03 «Нить» (card docs/levels/03.md, D177, D178, D235): the
+## Tests of level 03 «Нить» (card docs/levels/03.md, D177, D178, D236): the
 ## torch taken and lit again at its burner, out in the rain even in the hands; the
 ## fire detector that sets off the rain, and under Shift answers only once
 ## time runs forward; the ropes the torch lights, which burn through; the
@@ -459,7 +459,7 @@ func test_level_03_the_only_burner_gives_the_torch_and_lights_it_again() -> void
 	check(not (room.get_node("LiftRope") as FireRope).is_burning(), "taking it does not light the lift's rope")
 	torch.lit = false
 	await _press_for("move_left", 30)
-	check(torch.held and torch.lit, "the only burner lights a torch that went out again (D235)")
+	check(torch.held and torch.lit, "the only burner lights a torch that went out again (D236)")
 	check(not torch.mounted, "a burner never takes the torch back")
 	check(room.get_node_or_null("Burner") == null, "no second burner on the mezzanine: a torch out up there goes back down")
 	await _free(room)
@@ -598,7 +598,7 @@ func test_level_03_under_shift_the_detector_sees_nothing_but_the_replayed_fire()
 		rope_lit = rope_lit or stop.is_burning()
 	Input.action_release("move_right")
 	Input.action_release("rewind")
-	check(not seen and dry, "under Shift the detector replays with the room and sees nothing (D235)")
+	check(not seen and dry, "under Shift the detector replays with the room and sees nothing (D236)")
 	check(crate_lit and rope_lit and torch.lit, "under Shift the torch lights the crate, then the cage's rope (which cuts the crate's branch)")
 	var ticks := 0
 	while not rain.is_raining() and ticks < 120:
@@ -715,7 +715,7 @@ func test_level_03_geometry() -> void:
 	check(cleat.position.x - zone.position.x > 64.0 and zone.end.x - cleat.end.x > 64.0, "the cage rope's cleat stands inside the rain, a cell from either edge")
 	check(absf(stop.points[0].y - (deck_top.y - 84.0)) < 30.0, "the rope's end hangs at the torch's height over the mezzanine")
 	# Lit under an armed detector, the fire is still in the rain when the rain
-	# is full: the rope is put out (D235).
+	# is full: the rope is put out (D236).
 	var spin_up := float(Content.level_for_scene(LEVEL_PATH)["objects"]["sprinkler"]["spin_up_seconds"])
 	var burn := float(Content.objects()["rope"]["burn_seconds"])
 	var fire := stop.point_at(spin_up / burn + 0.05)
@@ -749,7 +749,7 @@ func test_level_03_windows() -> void:
 	check(float(rain["spin_up_seconds"]) < (21.5 - 18.5) * 64.0 / walk, "the rain comes before she can run from its edge to the cage rope's cleat")
 	# With the tank empty she walks from the rain's edge to the cleat and on
 	# to the deck's edge, and the rope burns 3 s: all before the tank is full
-	# again (D235).
+	# again (D236).
 	var need := (25.0 - 18.5) * 64.0 / walk + float(Content.objects()["rope"]["burn_seconds"])
 	check(float(rain["refill_seconds"]) >= need + 3.0, "the empty tank leaves at least 3 s to spare (needs %.1f s)" % need)
 
@@ -816,7 +816,7 @@ func _on_the_bridge_with_the_torch() -> Node:
 ## Up on the mezzanine with the burning torch: under Shift to the crate of
 ## shavings (it catches) and out of the detector's watch again; time runs
 ## forward, the crate burns again, the detector rains on it without her,
-## emptying the tank; the torch stays dry (D235).
+## emptying the tank; the torch stays dry (D236).
 func _empty_the_tank() -> Node:
 	var room := await _take_torch()
 	var rain: Sprinkler = room.get_node("Sprinkler")

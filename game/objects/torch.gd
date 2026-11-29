@@ -278,7 +278,7 @@ func _draw() -> void:
 
 
 ## A gas burner on `canvas` at `at` (the torch's foot on it, in the canvas's
-## pixels), `floor_px` above the floor (D235): a gas pipe up from a floor
+## pixels), `floor_px` above the floor (D236): a gas pipe up from a floor
 ## plate with a signal-yellow valve (the player uses it, D65), a hook that
 ## holds the torch, and at the pipe's top a nozzle with a big gas flame (blue
 ## at its root) right by the torch's head, so it reads as where a torch is lit;

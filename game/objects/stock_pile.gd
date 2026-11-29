@@ -1,6 +1,6 @@
 class_name StockPile
 extends Node2D
-## Decoration (level 03 «Нить» v4, D235): wooden crates on a pallet, the stock
+## Decoration (level 03 «Нить» v4, D236): wooden crates on a pallet, the stock
 ## the fire detector and its sprinklers guard, so the fire system stands
 ## where it makes sense; wood burns, it does not blow up. Never recorded, no
 ## effect on anything.

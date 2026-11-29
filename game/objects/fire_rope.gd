@@ -13,7 +13,7 @@ extends Node2D
 ## `points` is the rope in the parent's pixels (the node stays at the room's
 ## origin), from the end the torch lights to the far end.
 ##
-## With `post_bottom_y` the lit end is a cleat on a post (level 03 v4, D235):
+## With `post_bottom_y` the lit end is a cleat on a post (level 03 v4, D236):
 ## a steel post down to that height, a signal-yellow cleat (D65: what the
 ## player uses is yellow) with the rope wound on it and a frayed fuse end
 ## sticking up, ringed by a faint pulse while it can be lit. Decoration only.
@@ -57,7 +57,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	# Over the ground's top faces and the decks it lies on, so it is never
-	# hidden where it crosses a floor or an edge (D235).
+	# hidden where it crosses a floor or an edge (D236).
 	z_index = 1
 	if post_bottom_y > 0.0:
 		# The post stands behind the bridge and her: a child back at z 0.

@@ -30,7 +30,7 @@ extends Node2D
 ## `torch_sensor` (an export) watches the rain's own span, and a burning
 ## torch in the hands that comes into it powers the sprinkler through
 ## `apply_change` (group `torch_lightable`), like a rope — only while time
-## runs forward (D235): under Shift the detector replays like the rest of the
+## runs forward (D236): under Shift the detector replays like the rest of the
 ## room and sees nothing. At the head it also sees any fire in its watch: a
 ## burning `FireRope` (a rope, a crate) whose fire is inside the span powers
 ## it. So a crate lit under Shift burns again in the replay, the detector sees
@@ -38,7 +38,7 @@ extends Node2D
 ## it again after that long, and the detector is armed once more.
 ## `spin_up_seconds` in the settings overrides the one in objects.json.
 ##
-## A detector can have a tank (level 03 «Нить», D235): `refill_seconds` in
+## A detector can have a tank (level 03 «Нить», D236): `refill_seconds` in
 ## the level settings. One rain empties it (`tank` runs down from FLOW_MAX to 0
 ## over `rain_seconds`), then it fills again over `refill_seconds`, and the
 ## detector is armed only with a full tank: set off once, it lets fire pass
