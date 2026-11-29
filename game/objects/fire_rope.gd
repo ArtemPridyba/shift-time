@@ -28,6 +28,9 @@ const CHAR_COLOR := Color("#2a2420")
 const EMBER_COLOR := Color("#ff8a3d")
 const FLAME_COLOR := Color("#ffc46b")
 const CLEAT_COLOR := Color("#3a3c40")
+## The rope's thickness and the step of its twist marks, pixels.
+const ROPE_PX := 5.0
+const TWIST_PX := 7.0
 ## Signal yellow, as the lift's floor: the player lights this end.
 const CLEAT_YELLOW := Color("#d9b400")
 
@@ -42,6 +45,7 @@ var burn_ticks := 180
 var _reach := 24.0
 var _per_second := 60.0
 var _clock := 0
+var _post: Node2D
 
 
 func _init() -> void:
@@ -52,6 +56,16 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Over the ground's top faces and the decks it lies on, so it is never
+	# hidden where it crosses a floor or an edge (D235).
+	z_index = 1
+	if post_bottom_y > 0.0:
+		# The post stands behind the bridge and her: a child back at z 0.
+		_post = Node2D.new()
+		_post.name = "Post"
+		_post.z_index = -1
+		_post.draw.connect(_draw_post)
+		add_child(_post)
 	add_to_group("temporal")
 	add_to_group("world_clock")
 	add_to_group("torch_lightable")
@@ -189,13 +203,13 @@ func _draw() -> void:
 		var b := points[i + 1]
 		var part := a.distance_to(b)
 		if burnt >= walked + part:
-			draw_line(a, b, CHAR_COLOR, 3.0)
+			draw_line(a, b, CHAR_COLOR, ROPE_PX)
 		elif burnt > walked:
 			var mid := a.lerp(b, (burnt - walked) / part)
-			draw_line(a, mid, CHAR_COLOR, 3.0)
-			draw_line(mid, b, ROPE_COLOR, 3.0)
+			draw_line(a, mid, CHAR_COLOR, ROPE_PX)
+			_draw_strand(mid, b)
 		else:
-			draw_line(a, b, ROPE_COLOR, 3.0)
+			_draw_strand(a, b)
 		walked += part
 	if is_burning():
 		# The flame flickers by world time: under Shift it runs back along the
@@ -207,11 +221,16 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([at + Vector2(-6.0, 0.0), at + Vector2(sin(t * 17.0) * 3.0, -h), at + Vector2(6.0, 0.0)]), FLAME_COLOR)
 
 
+## The post under the cleat, drawn by the child behind the bridge and her.
+func _draw_post() -> void:
+	var knot := points[0]
+	_post.draw_rect(Rect2(Vector2(knot.x - 4.0, knot.y + 10.0), Vector2(8.0, post_bottom_y - knot.y - 10.0)), CLEAT_COLOR)
+
+
 ## The cleat on its post at the lit end (see above).
 func _draw_cleat() -> void:
 	var knot := points[0]
 	var t := float(_clock) / _per_second
-	draw_rect(Rect2(Vector2(knot.x - 4.0, knot.y + 10.0), Vector2(8.0, post_bottom_y - knot.y - 10.0)), CLEAT_COLOR)
 	if is_whole():
 		var pulse := 0.5 + 0.5 * sin(t * 4.0)
 		draw_circle(knot, 22.0 + 4.0 * pulse, Color(CLEAT_YELLOW, 0.06 + 0.08 * pulse))
@@ -229,3 +248,21 @@ func _draw_cleat() -> void:
 	draw_line(tip, tip + Vector2(-4.0, -4.0), fuse, 1.5)
 	draw_line(tip, tip + Vector2(1.0, -6.0), fuse, 1.5)
 	draw_line(tip, tip + Vector2(4.0, -3.0), fuse, 1.5)
+
+
+## A whole piece of rope from `a` to `b`: a dark edge, the hemp, and slanted
+## twist marks, so it reads as rope against brick and concrete.
+func _draw_strand(a: Vector2, b: Vector2) -> void:
+	draw_line(a, b, CHAR_COLOR, ROPE_PX + 2.0)
+	draw_line(a, b, ROPE_COLOR, ROPE_PX)
+	var part := a.distance_to(b)
+	if part < TWIST_PX:
+		return
+	var along := (b - a) / part
+	var across := Vector2(-along.y, along.x) * (ROPE_PX / 2.0)
+	var mark := ROPE_COLOR.darkened(0.35)
+	var d := TWIST_PX / 2.0
+	while d < part:
+		var at := a + along * d
+		draw_line(at - across - along * 1.5, at + across + along * 1.5, mark, 1.0)
+		d += TWIST_PX

@@ -287,7 +287,8 @@ func _draw() -> void:
 static func draw_burner(canvas: CanvasItem, at: Vector2, floor_px: float, t: float, flame := true) -> void:
 	var floor_at := at + Vector2(0.0, floor_px)
 	var pipe_x := at.x + 22.0
-	var top := at.y - 58.0
+	# The nozzle's cup at the torch's head: the flame licks it where it hangs.
+	var top := at.y - 34.0
 	canvas.draw_rect(Rect2(Vector2(at.x - 14.0, floor_at.y - 6.0), Vector2(50.0, 6.0)), HOLDER_COLOR.darkened(0.3))
 	canvas.draw_rect(Rect2(Vector2(pipe_x - 4.0, top), Vector2(8.0, floor_at.y - top)), HOLDER_COLOR)
 	# The hook the torch hangs on.

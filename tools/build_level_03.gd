@@ -93,7 +93,7 @@ const DRUM := Vector2(4.5 * 64, 6 * 64)
 const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.9 * 64),
 	Vector2(24.97 * 64, 9.9 * 64), Vector2(25.13 * 64, 10.15 * 64), Vector2(25.2 * 64, 12.9 * 64)]
 ## A torch's foot stands this high over the floor at a burner.
-const STAND_PX := 56.0
+const STAND_PX := 28.0
 ## The gas cylinders the detector guards (decoration, D235): racks on the
 ## mezzanine either side of the cage rope's cleat, in cells.
 const GAS_RACKS := [Vector2(19.2, 20.9), Vector2(22.2, 23.8)]
