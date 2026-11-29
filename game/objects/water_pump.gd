@@ -21,6 +21,11 @@ extends Node2D
 ## The pipes, the pump body and the arrow of its route are drawn by code over
 ## the ground: they are the only signs in the level (D225), no words.
 ##
+## A receiver may hold more than one source tank (level 11, D237):
+## `source_per_target` source units make one unit of the receiver, and the
+## remainder waits in `carry` (recorded), so «R + M + 2·T + drained + carry»
+## stays the same there.
+##
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
 const PIPE_COLOR := Color("#4d535b")
@@ -54,9 +59,14 @@ const ARROW_LENGTH := 30.0
 @export var arrow_at := Vector2(0.0, -48.0)
 ## The arrow towards the target (when routed there), as a direction.
 @export var target_arrow := Vector2.RIGHT
+## How many units of the source make one unit of the receiver: 2 when the
+## receiver holds two source tanks (level 11: T takes M and R).
+@export var source_per_target := 1
 
 var run := 0
 var drained := 0
+## Source units moved but not yet a whole unit of the receiver.
+var carry := 0
 var time_direction := 1
 var _step := 1
 
@@ -83,13 +93,14 @@ func _ready() -> void:
 
 
 func capture_state() -> Dictionary:
-	return {"powered": powered, "run": run, "drained": drained}
+	return {"powered": powered, "run": run, "drained": drained, "carry": carry}
 
 
 func restore_state(state: Dictionary) -> void:
 	powered = bool(state["powered"])
 	run = int(state.get("run", 0))
 	drained = int(state.get("drained", 0))
+	carry = int(state.get("carry", 0))
 	queue_redraw()
 
 
@@ -101,13 +112,16 @@ func simulate_tick(_tick: int) -> void:
 		return
 	var target: Water = null if to_drain() else _tank(target_id)
 	var units := mini(_step, source.level)
+	var per := maxi(source_per_target, 1)
 	if target != null:
-		units = mini(units, Water.LEVEL_MAX - target.level)
+		units = mini(units, (Water.LEVEL_MAX - target.level) * per - carry)
 	if units <= 0:
 		return
 	var moved := -source.pour(-units)
 	if target != null:
-		target.pour(moved)
+		var given := carry + moved
+		target.pour(given / per)
+		carry = given % per
 	else:
 		drained += moved
 	run += 1

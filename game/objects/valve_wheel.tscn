@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://objects/valve_wheel.gd" id="1_wheel"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wheel"]
+size = Vector2(40, 40)
+
+[node name="ValveWheel" type="CharacterBody2D" groups=["temporal"]]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_wheel")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_wheel")

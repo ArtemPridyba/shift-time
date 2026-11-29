@@ -1,29 +1,25 @@
 extends SceneTree
-## Builds level 11 «Rise» `levels/level_11.tscn` (card docs/levels/09_rise.md,
-## D236): level 02 «Dive» (scene level_09) without the dive, for a playtest
-## beside it in the slot «09». Ideas 1 and 2 of 29.11: the valves hang over the
-## water and are reached only from a float at its top.
+## Builds level 11 «Wheel» `levels/level_11.tscn` (card docs/levels/09_rise.md,
+## D237): a playtest variant of level 02 «Dive» (scene level_09) in the free
+## slot 09, from another side: the key is a thing that time does not take.
 ##
-## The heroine walks out of a doorway onto the left floor. In front of her
-## tank R drains by itself: pump P1 under it sends the water down the drain,
-## because valve V1 stands «to the drain». V1 hangs on a pipe from the roof
-## over R, at the height of the full water: it is reached only from the float
-## FR at its top, so under Shift the returning water lifts her to it (idea 1).
-## Stairs lead from R's bottom up to the walkway; past it the empty tank M with
-## the wide float FM (the bridge); valve V2 (pump P2, M into T) hangs over the
-## bridge's left end and is reached only from the bridge at its top, and M has
-## no stairs: turned, it sinks the bridge with her into M, and under Shift the
-## bridge brings her up again (idea 2). A narrow ledge; the deep narrow tank T
-## with the float F (the lift); the exit high in the tower. The water is one
-## (`WaterPump`): R, M and T hold the same volume, so the same water is either
-## the bridge or the lift, never both.
+## She walks out of a doorway onto the walkway. Left of her tank R stands full
+## behind the bare stem S1 (pump P1, R into M). Right of her the full tank M
+## with the bridge FM drains down the drain in front of her: valve S2 on the
+## narrow ledge past M stands «to the drain». By S2 lies the one handwheel of
+## the level: both valves are bare stems and turn only by it, and putting it
+## on turns the valve. T is twice as large as R or M (`source_per_target` 2):
+## M alone lifts the lift F only half way; R's water must come through M too.
+## The solution: the bridge in the past (Shift to frame 0), S2 «to T» with the
+## wheel, the wheel back across in her hands (time never takes it), S1 at
+## frame 0; R runs through M into T and the bridge holds while it flows.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_11.gd
 ##
 ## Map legend: '#' block, '.' empty, 'S' spawn point (inside the entrance),
 ## 's' the cells of the stairs (`Stairs`, top on the right), 'E' the exit zone
-## (centred on its cells). Tanks, floats, pumps and levers are placed by the
+## (centred on its cells). Tanks, floats, pumps and valves are placed by the
 ## constants below; the numbers (how fast the pumps run) are in
 ## data/levels.json.
 
@@ -40,10 +36,10 @@ const MAP := [
 	"#............................#",
 	"#..........................EE#",
 	"#..........................EE#",
-	"#S........................####",
-	"####....sss###.......##...####",
-	"####....sss###.......##...####",
-	"####....sss###.......##...####",
+	"#..........S..............####",
+	"####...ssss###.......##...####",
+	"####...ssss###.......##...####",
+	"####...ssss###.......##...####",
 	"#######################...####",
 	"#######################...####",
 	"#######################...####",
@@ -53,7 +49,7 @@ const MAP := [
 ]
 
 ## The doorway the hero walks out of (decoration only), in cells.
-const ENTRANCE_CELLS := Rect2i(1, 6, 1, 2)
+const ENTRANCE_CELLS := Rect2i(11, 6, 1, 2)
 ## The floors' top: R, M and the ledge have their brim here, T too.
 const BRIM_ROW := 8
 ## Tank R: columns [4, 11), full to the brim, its floor on row 11 (three cells:
@@ -81,18 +77,17 @@ const FLOAT_T_CELLS := Vector2(24.5, 3.0)
 const R_OUTLET_INSET := 40.0
 const M_OUTLET_INSET := 24.0
 const T_OUTLET_INSET := 20.0
-## The float FR in R: three cells over columns 5-7, a cell clear of the
-## entrance floor; the stairs start at its right end (column 8).
-const FLOAT_R_CELLS := Vector2(6.5, 3.0)
-## The valves hang on pipes from the roof (their origin is the stub's foot,
-## the wheel 32 px above it, at her chest when she stands at the brim): V1
-## over FR's middle, V2 over the bridge's left end. Out of reach from R's
-## bottom, from the floors and from the walkway (lever.interact_radius_px).
-const V1_AT := Vector2(416.0, 480.0)
-const V2_AT := Vector2(1024.0, 496.0)
-## Pumps in room px: P1 under R by the valve, P2 under the walkway.
+## The bare stems: S1 on the walkway at R's edge, S2 on the ledge; the wheel
+## lies on the ledge right of S2 (all in room px, on the floor).
+const S1_AT := Vector2(720.0, 512.0)
+const S2_AT := Vector2(1376.0, 512.0)
+const WHEEL_AT := Vector2(1448.0, 512.0)
+## Pumps in room px: P1 under R, P2 under the ledge.
 const P1_AT := Vector2(360.0, 832.0)
-const P2_AT := Vector2(800.0, 880.0)
+const P2_AT := Vector2(1376.0, 880.0)
+## M's outlet by its right wall, the riser to T inside the ledge.
+const M_RIGHT_INSET := 24.0
+const RISER_X := 1440.0
 ## The pipes run inside the ground; y of the stubs over M and T (the tank's
 ## look draws a stub 18 px over its full surface).
 const BOTTOM_Y := 1088.0
@@ -153,12 +148,12 @@ func _initialize() -> void:
 	stairs.descends_right = false
 	_own(root, stairs)
 
-	# R starts full, M and T empty; none runs by itself: the pumps move the
-	# water between them (they stand after the tanks, see WaterPump).
+	# R and M start full, T empty: P2 drains M down the drain in front of her
+	# (S2 «to the drain»); the pumps move the water (they stand after the
+	# tanks, see WaterPump).
 	var brim := float(BRIM_ROW * CELL)
-	var tank_r := _add_water(root, "tank_r", TANK_R_COLUMNS, brim + FLOAT_RIDE_PX, TANK_R_FLOOR_ROW, Water.LEVEL_MAX, -1, -1)
-	_add_float(root, tank_r, "Riser", FLOAT_R_CELLS)
-	var tank_m := _add_water(root, "tank_m", TANK_M_COLUMNS, brim + FLOAT_RIDE_PX, TANK_M_FLOOR_ROW, 0, 1, -1)
+	var tank_r := _add_water(root, "tank_r", TANK_R_COLUMNS, brim, TANK_R_FLOOR_ROW, Water.LEVEL_MAX, -1, -1)
+	var tank_m := _add_water(root, "tank_m", TANK_M_COLUMNS, brim + FLOAT_RIDE_PX, TANK_M_FLOOR_ROW, Water.LEVEL_MAX, 1, -1)
 	_add_float(root, tank_m, "Bridge", FLOAT_M_CELLS)
 	var tank_t := _add_water(root, "tank_t", TANK_T_COLUMNS, brim + FLOAT_RIDE_PX + T_LOWER_PX, TANK_T_FLOOR_ROW, 0, 1, -1)
 	_add_float(root, tank_t, "Lift", FLOAT_T_CELLS)
@@ -171,25 +166,34 @@ func _initialize() -> void:
 	# The pipes are drawn over the ground, the only signs of the level.
 	var r_grate := Vector2(TANK_R_COLUMNS.x * CELL + R_OUTLET_INSET, tank_r.position.y)
 	var m_stub := Vector2(TANK_M_COLUMNS.x * CELL + M_OUTLET_INSET, tank_m.position.y - tank_m.size.y - 9.0)
-	var m_bottom := Vector2(m_stub.x + 14.0, tank_m.position.y)
+	var m_bottom := Vector2(float(TANK_M_COLUMNS.y * CELL) - M_RIGHT_INSET, tank_m.position.y)
 	var t_stub := Vector2(TANK_T_COLUMNS.x * CELL + T_OUTLET_INSET, tank_t.position.y - tank_t.size.y - 9.0)
 	var walkway_x := float(TANK_M_COLUMNS.x * CELL) - 16.0
-	var ledge_x := float(TANK_T_COLUMNS.x * CELL) - 72.0
-	# P1 runs from the start: R drains in front of her (V1 «to the drain»).
-	_add_pump(root, "pump_1", "Pump1", P1_AT, "tank_r", "tank_m", "v1", true,
+	# P1 waits for S1: R into M. P2 runs from the start: M down the drain
+	# while S2 stands off, into T once the wheel turned it.
+	var pump_1 := _add_pump(root, "pump_1", "Pump1", P1_AT, "tank_r", "tank_m", "", false,
 		[r_grate, Vector2(r_grate.x, P1_AT.y), P1_AT],
 		[P1_AT, Vector2(walkway_x, P1_AT.y), Vector2(walkway_x, m_stub.y), m_stub],
-		[P1_AT, Vector2(P1_AT.x, BOTTOM_Y)],
-		Vector2(0.0, -60.0))
-	_add_pump(root, "pump_2", "Pump2", P2_AT, "tank_m", "tank_t", "", false,
-		[m_bottom, Vector2(m_bottom.x, P2_AT.y), P2_AT],
-		[P2_AT, Vector2(P2_AT.x, DRAIN_LINE_Y), Vector2(ledge_x, DRAIN_LINE_Y), Vector2(ledge_x, t_stub.y), t_stub],
 		[],
-		Vector2(-40.0, -270.0))
+		Vector2(0.0, -60.0))
+	var pump_2 := _add_pump(root, "pump_2", "Pump2", P2_AT, "tank_m", "tank_t", "s2", true,
+		[m_bottom, Vector2(m_bottom.x, P2_AT.y), P2_AT],
+		[P2_AT, Vector2(RISER_X, P2_AT.y), Vector2(RISER_X, t_stub.y), t_stub],
+		[P2_AT, Vector2(P2_AT.x, BOTTOM_Y)],
+		Vector2(0.0, -60.0))
+	pump_2.source_per_target = 2
+	assert(pump_1 != null)
 
-	var v1 := _add_lever(root, "v1", "ValveV1", V1_AT, 1, "")
-	v1.on = false
-	_add_lever(root, "v2", "ValveV2", V2_AT, 1, "pump_2")
+	var s1 := _add_lever(root, "s1", "StemS1", S1_AT, 1, "pump_1")
+	s1.needs_wheel = true
+	var s2 := _add_lever(root, "s2", "StemS2", S2_AT, 1, "")
+	s2.needs_wheel = true
+	var wheel: ValveWheel = (load("res://objects/valve_wheel.tscn") as PackedScene).instantiate()
+	wheel.name = "Wheel"
+	wheel.object_id = "wheel"
+	wheel.stem_ids = PackedStringArray(["s1", "s2"])
+	wheel.position = WHEEL_AT
+	_own(root, wheel)
 
 	var light := WorldLight.new()
 	light.name = "WorldLight"
