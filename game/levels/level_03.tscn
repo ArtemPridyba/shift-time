@@ -1,56 +1,57 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://levels/level_room.gd" id="1_myllq"]
-[ext_resource type="TileSet" path="res://levels/blockout/blockout_tileset.tres" id="2_k7dv5"]
-[ext_resource type="Script" path="res://art/world/world_back.gd" id="3_jx2nq"]
-[ext_resource type="Script" path="res://objects/entrance_frame.gd" id="4_my8pt"]
-[ext_resource type="Script" path="res://objects/fire_rope.gd" id="5_phrv1"]
-[ext_resource type="Script" path="res://objects/winch_ramp.gd" id="6_t7pr7"]
-[ext_resource type="Script" path="res://objects/counterweight_cage.gd" id="7_q5run"]
-[ext_resource type="Script" path="res://objects/torch.gd" id="8_lbtiq"]
-[ext_resource type="Script" path="res://objects/stock_pile.gd" id="9_bueam"]
-[ext_resource type="Script" path="res://objects/burning_crate.gd" id="10_u6lkg"]
-[ext_resource type="Script" path="res://objects/sprinkler.gd" id="11_vxifu"]
-[ext_resource type="Script" path="res://art/world/world_ground.gd" id="12_31vjw"]
-[ext_resource type="Script" path="res://art/world/world_light.gd" id="13_84an3"]
-[ext_resource type="PackedScene" path="res://objects/exit_zone.tscn" id="14_ff0h0"]
-[ext_resource type="Script" path="res://objects/exit_zone.gd" id="15_2nmhj"]
-[ext_resource type="Script" path="res://objects/exit_door.gd" id="16_nag5p"]
-[ext_resource type="Script" path="res://objects/beacon.gd" id="17_sdat0"]
-[ext_resource type="PackedScene" path="res://objects/player.tscn" id="18_67065"]
-[ext_resource type="Script" path="res://objects/player.gd" id="19_4110e"]
-[ext_resource type="Script" path="res://levels/room_time.gd" id="20_b6mm4"]
+[ext_resource type="Script" path="res://levels/level_room.gd" id="1_k7dv5"]
+[ext_resource type="TileSet" path="res://levels/blockout/blockout_tileset.tres" id="2_jx2nq"]
+[ext_resource type="Script" path="res://art/world/world_back.gd" id="3_my8pt"]
+[ext_resource type="Script" path="res://objects/entrance_frame.gd" id="4_phrv1"]
+[ext_resource type="Script" path="res://objects/fire_rope.gd" id="5_t7pr7"]
+[ext_resource type="Script" path="res://objects/winch_ramp.gd" id="6_q5run"]
+[ext_resource type="Script" path="res://objects/counterweight_cage.gd" id="7_lbtiq"]
+[ext_resource type="Script" path="res://objects/torch.gd" id="8_bueam"]
+[ext_resource type="Script" path="res://objects/stock_pile.gd" id="9_u6lkg"]
+[ext_resource type="PackedScene" path="res://objects/lever.tscn" id="10_vxifu"]
+[ext_resource type="Script" path="res://objects/lever.gd" id="11_31vjw"]
+[ext_resource type="Script" path="res://objects/sprinkler.gd" id="12_84an3"]
+[ext_resource type="Script" path="res://art/world/world_ground.gd" id="13_ff0h0"]
+[ext_resource type="Script" path="res://art/world/world_light.gd" id="14_2nmhj"]
+[ext_resource type="PackedScene" path="res://objects/exit_zone.tscn" id="15_nag5p"]
+[ext_resource type="Script" path="res://objects/exit_zone.gd" id="16_sdat0"]
+[ext_resource type="Script" path="res://objects/exit_door.gd" id="17_67065"]
+[ext_resource type="Script" path="res://objects/beacon.gd" id="18_4110e"]
+[ext_resource type="PackedScene" path="res://objects/player.tscn" id="19_b6mm4"]
+[ext_resource type="Script" path="res://objects/player.gd" id="20_53i3p"]
+[ext_resource type="Script" path="res://levels/room_time.gd" id="21_qfekx"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_53i3p"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vpe4l"]
 size = Vector2(512, 24)
 
-[node name="Level03" type="Node2D" unique_id=777269876]
-script = ExtResource("1_myllq")
+[node name="Level03" type="Node2D" unique_id=562268698]
+script = ExtResource("1_k7dv5")
 
-[node name="Blocks" type="TileMapLayer" parent="." unique_id=982995439]
+[node name="Blocks" type="TileMapLayer" parent="." unique_id=1671747887]
 visible = false
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAPAAEAAAAAAAAAAAAQAAEAAAAAAAAAAAARAAEAAAAAAAAAAAASAAEAAAAAAAAAAAATAAEAAAAAAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAAAAAAAAAAWAAEAAAAAAAAAAAAXAAEAAAAAAAAAAAAYAAEAAAAAAAAAAAAZAAEAAAAAAAAAAAAaAAEAAAAAAAAAAAAbAAEAAAAAAAAAAAAcAAEAAAAAAAAAAAAdAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAdAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAdAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAdAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAdAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAdAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAbAAcAAAAAAAAAAAAcAAcAAAAAAAAAAAAdAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAbAAgAAAAAAAAAAAAcAAgAAAAAAAAAAAAdAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAAcAAkAAAAAAAAAAAAdAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAYAAoAAAAAAAAAAAAbAAoAAAAAAAAAAAAcAAoAAAAAAAAAAAAdAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAYAAsAAAAAAAAAAAAbAAsAAAAAAAAAAAAcAAsAAAAAAAAAAAAdAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAYAAwAAAAAAAAAAAAbAAwAAAAAAAAAAAAcAAwAAAAAAAAAAAAdAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAABAA0AAAAAAAAAAAACAA0AAAAAAAAAAAADAA0AAAAAAAAAAAAEAA0AAAAAAAAAAAAFAA0AAAAAAAAAAAAGAA0AAAAAAAAAAAAHAA0AAAAAAAAAAAAIAA0AAAAAAAAAAAAOAA0AAAAAAAAAAAAPAA0AAAAAAAAAAAAQAA0AAAAAAAAAAAARAA0AAAAAAAAAAAASAA0AAAAAAAAAAAATAA0AAAAAAAAAAAAUAA0AAAAAAAAAAAAVAA0AAAAAAAAAAAAWAA0AAAAAAAAAAAAXAA0AAAAAAAAAAAAYAA0AAAAAAAAAAAAbAA0AAAAAAAAAAAAcAA0AAAAAAAAAAAAdAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAAAAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAAAAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAABAA8AAAAAAAAAAAACAA8AAAAAAAAAAAADAA8AAAAAAAAAAAAEAA8AAAAAAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAAAAAAAAAAHAA8AAAAAAAAAAAAIAA8AAAAAAAAAAAAOAA8AAAAAAAAAAAAPAA8AAAAAAAAAAAAQAA8AAAAAAAAAAAARAA8AAAAAAAAAAAASAA8AAAAAAAAAAAATAA8AAAAAAAAAAAAUAA8AAAAAAAAAAAAVAA8AAAAAAAAAAAAWAA8AAAAAAAAAAAAXAA8AAAAAAAAAAAAYAA8AAAAAAAAAAAAZAA8AAAAAAAAAAAAaAA8AAAAAAAAAAAAbAA8AAAAAAAAAAAAcAA8AAAAAAAAAAAAdAA8AAAAAAAAAAAAAABAAAAAAAAAAAAABABAAAAAAAAAAAAACABAAAAAAAAAAAAADABAAAAAAAAAAAAAEABAAAAAAAAAAAAAFABAAAAAAAAAAAAAGABAAAAAAAAAAAAAHABAAAAAAAAAAAAAIABAAAAAAAAAAAAAOABAAAAAAAAAAAAAPABAAAAAAAAAAAAAQABAAAAAAAAAAAAARABAAAAAAAAAAAAASABAAAAAAAAAAAAATABAAAAAAAAAAAAAUABAAAAAAAAAAAAAVABAAAAAAAAAAAAAWABAAAAAAAAAAAAAXABAAAAAAAAAAAAAYABAAAAAAAAAAAAAZABAAAAAAAAAAAAAaABAAAAAAAAAAAAAbABAAAAAAAAAAAAAcABAAAAAAAAAAAAAdABAAAAAAAAAAAAA=")
-tile_set = ExtResource("2_k7dv5")
+tile_set = ExtResource("2_jx2nq")
 
-[node name="SpawnPoint" type="Marker2D" parent="." unique_id=517866622]
+[node name="SpawnPoint" type="Marker2D" parent="." unique_id=511023096]
 position = Vector2(96, 832)
 
-[node name="WorldBack" type="Node2D" parent="." unique_id=2093540597]
-script = ExtResource("3_jx2nq")
+[node name="WorldBack" type="Node2D" parent="." unique_id=1486592019]
+script = ExtResource("3_my8pt")
 level_id = "level_03"
 
-[node name="Entrance" type="Node2D" parent="." unique_id=1301751658]
+[node name="Entrance" type="Node2D" parent="." unique_id=1061248]
 position = Vector2(64, 704)
-script = ExtResource("4_my8pt")
+script = ExtResource("4_phrv1")
 size = Vector2(64, 128)
 
-[node name="Mezzanine" type="StaticBody2D" parent="." unique_id=403840874]
+[node name="Mezzanine" type="StaticBody2D" parent="." unique_id=494792692]
 position = Vector2(1344, 652)
 
-[node name="@CollisionShape2D@2" type="CollisionShape2D" parent="Mezzanine" unique_id=1767191653]
-shape = SubResource("RectangleShape2D_53i3p")
+[node name="@CollisionShape2D@2" type="CollisionShape2D" parent="Mezzanine" unique_id=1798489265]
+shape = SubResource("RectangleShape2D_vpe4l")
 
-[node name="MezzanineLook" type="ColorRect" parent="." unique_id=630687995]
+[node name="MezzanineLook" type="ColorRect" parent="." unique_id=187779767]
 offset_left = 1088.0
 offset_top = 640.0
 offset_right = 1600.0
@@ -58,7 +59,7 @@ offset_bottom = 664.0
 mouse_filter = 2
 color = Color(0.22745098, 0.24705882, 0.27450982, 1)
 
-[node name="MezzanineEdge" type="ColorRect" parent="." unique_id=2014596804]
+[node name="MezzanineEdge" type="ColorRect" parent="." unique_id=492832874]
 offset_left = 1088.0
 offset_top = 640.0
 offset_right = 1600.0
@@ -66,59 +67,66 @@ offset_bottom = 644.0
 mouse_filter = 2
 color = Color(0.3529412, 0.38039216, 0.41960785, 1)
 
-[node name="LiftRope" type="Node2D" parent="." unique_id=757045541]
-script = ExtResource("5_phrv1")
+[node name="LiftRope" type="Node2D" parent="." unique_id=873937383]
+script = ExtResource("5_t7pr7")
 object_id = "lift_rope"
 points = PackedVector2Array(736, 755.2, 736, 856.32, 892.16, 856.32, 892.16, 828.8, 976, 828.8)
 post_bottom_y = 1088.0
 
-[node name="StopRope" type="Node2D" parent="." unique_id=334742451]
-script = ExtResource("5_phrv1")
+[node name="StopRope" type="Node2D" parent="." unique_id=1672255339]
+script = ExtResource("5_t7pr7")
 object_id = "stop_rope"
 points = PackedVector2Array(1376, 560, 1376, 633.6, 1598.08, 633.6, 1608.32, 649.6, 1612.8, 825.6)
 post_bottom_y = 640.0
 
-[node name="Ramp" type="AnimatableBody2D" parent="." unique_id=650929207]
+[node name="Ramp" type="AnimatableBody2D" parent="." unique_id=2125930277]
 position = Vector2(576, 832)
-script = ExtResource("6_t7pr7")
+script = ExtResource("6_q5run")
 brake_id = ""
 pulley = Vector2(720, 166.4)
 drum = Vector2(288, 384)
 
-[node name="Lift" type="AnimatableBody2D" parent="." unique_id=231927599]
+[node name="Lift" type="AnimatableBody2D" parent="." unique_id=1476610112]
 position = Vector2(1024, 832)
-script = ExtResource("7_q5run")
+script = ExtResource("7_lbtiq")
 object_id = "lift"
 rope_id = "lift_rope"
 travel_px = 192.0
 pulley_from_floor = Vector2(0, -665.6)
 
-[node name="Torch" type="CharacterBody2D" parent="." unique_id=1272671541]
+[node name="Torch" type="CharacterBody2D" parent="." unique_id=508977801]
 process_physics_priority = 10
 position = Vector2(1248, 804)
 collision_layer = 4
-script = ExtResource("8_lbtiq")
+script = ExtResource("8_bueam")
 floor_offset_px = 28.0
 burner = true
 
-[node name="StockPile1" type="Node2D" parent="." unique_id=1286280050]
-position = Vector2(1292.8, 640)
-script = ExtResource("9_bueam")
-width_px = 57.599976
+[node name="StockPile1" type="Node2D" parent="." unique_id=1092869908]
+position = Vector2(1228.8, 640)
+script = ExtResource("9_u6lkg")
+width_px = 108.79993
 warning_sign = true
 
-[node name="StockPile2" type="Node2D" parent="." unique_id=1878185349]
+[node name="StockPile2" type="Node2D" parent="." unique_id=608106704]
 position = Vector2(1420.8, 640)
-script = ExtResource("9_bueam")
-width_px = 102.3999
+script = ExtResource("9_u6lkg")
+width_px = 89.599976
 
-[node name="Crate" type="Node2D" parent="." unique_id=1104648562]
-script = ExtResource("10_u6lkg")
-foot = Vector2(1260.8, 640)
-object_id = "crate"
-points = PackedVector2Array()
+[node name="AlarmSwitch" type="Area2D" parent="." unique_id=438409595 groups=["temporal"] instance=ExtResource("10_vxifu")]
+position = Vector2(1558.4, 640)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("11_31vjw")
+object_id = "alarm_switch"
+target_id = "sprinkler"
+target_ids = PackedStringArray()
+on = true
+power_key = "armed"
 
-[node name="SprinklerRiser" type="ColorRect" parent="." unique_id=329399173]
+[node name="SprinklerRiser" type="ColorRect" parent="." unique_id=1723185036]
 offset_left = 1522.4
 offset_top = 128.0
 offset_right = 1530.4
@@ -126,47 +134,47 @@ offset_bottom = 300.8
 mouse_filter = 2
 color = Color(0.3529412, 0.3764706, 0.40784314, 1)
 
-[node name="Sprinkler" type="Node2D" parent="." unique_id=808942408]
+[node name="Sprinkler" type="Node2D" parent="." unique_id=357172208]
 position = Vector2(1360, 300.8)
-script = ExtResource("11_vxifu")
+script = ExtResource("12_84an3")
 size = Vector2(352, 339.2)
 torch_sensor = true
 
-[node name="Cage" type="AnimatableBody2D" parent="." unique_id=1142139119]
+[node name="Cage" type="AnimatableBody2D" parent="." unique_id=1154995546]
 position = Vector2(1664, 832)
-script = ExtResource("7_q5run")
+script = ExtResource("7_lbtiq")
 pulley_from_floor = Vector2(0, -665.6)
 
-[node name="WorldGround" type="Node2D" parent="." unique_id=715265613]
-script = ExtResource("12_31vjw")
+[node name="WorldGround" type="Node2D" parent="." unique_id=1152364396]
+script = ExtResource("13_ff0h0")
 level_id = "level_03"
 
-[node name="WorldLight" type="Node2D" parent="." unique_id=1639564663]
-script = ExtResource("13_84an3")
+[node name="WorldLight" type="Node2D" parent="." unique_id=101272413]
+script = ExtResource("14_2nmhj")
 level_id = "level_03"
 
-[node name="Exit" type="Area2D" parent="." unique_id=1059054705 instance=ExtResource("14_ff0h0")]
+[node name="Exit" type="Area2D" parent="." unique_id=1577440581 instance=ExtResource("15_nag5p")]
 position = Vector2(1792, 384)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("15_2nmhj")
+script = ExtResource("16_sdat0")
 size = Vector2(128, 128)
 
-[node name="ExitDoor" type="Node2D" parent="Exit" unique_id=1433140762]
+[node name="ExitDoor" type="Node2D" parent="Exit" unique_id=1531446352]
 position = Vector2(0, 64)
-script = ExtResource("16_nag5p")
+script = ExtResource("17_67065")
 
-[node name="Beacon" type="Node2D" parent="Exit" unique_id=587547559]
+[node name="Beacon" type="Node2D" parent="Exit" unique_id=1077411214]
 position = Vector2(-66, -54)
-script = ExtResource("17_sdat0")
+script = ExtResource("18_4110e")
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=723067025 instance=ExtResource("18_67065")]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1992522297 instance=ExtResource("19_b6mm4")]
 z_index = 2
 collision_layer = 2
-script = ExtResource("19_4110e")
+script = ExtResource("20_53i3p")
 
-[node name="RoomTime" type="Node" parent="." unique_id=1685801895]
+[node name="RoomTime" type="Node" parent="." unique_id=1149089291]
 process_physics_priority = -50
-script = ExtResource("20_b6mm4")
+script = ExtResource("21_qfekx")
 player_path = NodePath("../Player")

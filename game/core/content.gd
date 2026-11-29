@@ -525,12 +525,6 @@ static func _object_settings_problems(settings: Variant, where: String) -> Packe
 					errors.append("%s: 'objects.%s.full_seconds' is too short: the level would jump more than max_state_step per tick" % [where, id])
 			# A level's own sprinkler spin-up obeys max_state_step like the one
 			# of objects.json (found by the monkey, D201). 1000 is Sprinkler.FLOW_MAX.
-			# A detector's tank (level 03, D236) drains over rain_seconds and
-			# fills over refill_seconds: neither may jump above max_state_step.
-			if str(key) in ["refill_seconds", "rain_seconds"] and _is_number(value) and float(value) > 0.0:
-				var tank_time := time()
-				if 1000.0 / (float(value) * float(tank_time["physics_ticks_per_second"])) > float(tank_time["max_state_step"]):
-					errors.append("%s: 'objects.%s.%s' is too short: the tank would jump more than max_state_step per tick" % [where, id, key])
 			if str(key) == "spin_up_seconds" and _is_number(value) and float(value) > 0.0:
 				var time_data := time()
 				if 1000.0 / (float(value) * float(time_data["physics_ticks_per_second"])) > float(time_data["max_state_step"]):

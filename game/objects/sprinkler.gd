@@ -38,15 +38,13 @@ extends Node2D
 ## it again after that long, and the detector is armed once more.
 ## `spin_up_seconds` in the settings overrides the one in objects.json.
 ##
-## A detector can have a tank (level 03 «Нить», D236): `refill_seconds` in
-## the level settings. One rain empties it (`tank` runs down from FLOW_MAX to 0
-## over `rain_seconds`), then it fills again over `refill_seconds`, and the
-## detector is armed only with a full tank: set off once, it lets fire pass
-## until the gauge is full. The tank is recorded, so under Shift it fills
-## back as the rain flies back up into the pipe.
+## A detector can be switched off (level 03 «Нить» v4, D236): a lever with
+## `power_key` "armed" sets `armed`; off, the detector sees nothing and a rain
+## that runs stops. The switch is recorded like everything, so under Shift
+## past the frame it was thrown the detector is armed again.
 ##
-## State recorded: { "powered": bool, "flow": int, "run": int } and, with a
-## tank, "tank": int (0..FLOW_MAX)
+## State recorded: { "powered": bool, "flow": int, "run": int }, with a
+## detector also "armed": bool
 ##
 ## The look is decoration from world time: drops fall from the nozzles, and
 ## under Shift they fly back up into the pipe.
@@ -60,7 +58,8 @@ const DROP_COLOR := Color(0.78, 0.85, 0.9, 0.9)
 const DETECTOR_BOX := Color("#7a221c")
 const DETECTOR_LAMP := Color("#ff4a32")
 const DETECTOR_WATCH := Color(1.0, 0.3, 0.2, 0.14)
-const TANK_COLOR := Color("#2c3036")
+## The detector's lamp while it is switched off.
+const LAMP_OFF := Color("#2c3036")
 
 @export var object_id := "sprinkler"
 ## Pipe length and rain height, pixels.
@@ -92,10 +91,8 @@ var _start_tick := 0
 var _stop_tick := -1
 ## +1 while time runs forward, -1 under Shift (from TimeManager).
 var _direction := 1
-## Water in the detector's tank, 0..FLOW_MAX (only with `refill_seconds`).
-var tank := FLOW_MAX
-## Ticks an empty tank takes to fill; 0: no tank.
-var _refill_ticks := 0
+## False once its switch is thrown off: the detector sees nothing.
+var armed := true
 
 
 func _init() -> void:
@@ -118,8 +115,6 @@ func apply_settings(settings: Dictionary) -> void:
 		_stop_tick = maxi(int(round(float(settings["stop_seconds"]) * _per_second)), 0)
 	if settings.has("rain_seconds"):
 		_rain_ticks = maxi(int(round(float(settings["rain_seconds"]) * _per_second)), 0)
-	if settings.has("refill_seconds"):
-		_refill_ticks = maxi(int(round(float(settings["refill_seconds"]) * _per_second)), 0)
 	if settings.has("spin_up_seconds"):
 		var spin_up := maxf(float(settings["spin_up_seconds"]), 1.0 / _per_second)
 		_step = maxi(int(ceil(float(FLOW_MAX) / (spin_up * _per_second))), 1)
@@ -142,20 +137,24 @@ func _ready() -> void:
 
 
 func capture_state() -> Dictionary:
-	if has_tank():
-		return {"powered": powered, "flow": flow, "run": run, "tank": tank}
-	return {"powered": powered, "flow": flow, "run": run}
+	var state := {"powered": powered, "flow": flow, "run": run}
+	if torch_sensor:
+		state["armed"] = armed
+	return state
 
 
 func restore_state(state: Dictionary) -> void:
 	powered = bool(state["powered"])
 	flow = int(state["flow"])
 	run = int(state.get("run", 0))
-	tank = int(state.get("tank", FLOW_MAX))
+	armed = bool(state.get("armed", true))
 	queue_redraw()
 
 
 func simulate_tick(tick: int) -> void:
+	if torch_sensor and not armed and powered:
+		powered = false
+		run = 0
 	if not powered and sensor_fires():
 		powered = true
 	if torch_sensor and not powered and is_armed() and fire_in_watch():
@@ -163,13 +162,9 @@ func simulate_tick(tick: int) -> void:
 		run = 0
 	if powered and _rain_ticks > 0:
 		run += 1
-		if has_tank():
-			tank = maxi(FLOW_MAX - int(ceil(float(run * FLOW_MAX) / float(_rain_ticks))), 0)
 		if run > _rain_ticks:
 			powered = false
 			run = 0
-	elif not powered and has_tank() and tank < FLOW_MAX:
-		tank = mini(tank + maxi(roundi(float(FLOW_MAX) / float(_refill_ticks)), 1), FLOW_MAX)
 	if powered and tick >= _start_tick and (_stop_tick < 0 or tick < _stop_tick):
 		flow = mini(flow + _step, FLOW_MAX)
 	else:
@@ -220,19 +215,9 @@ func torch_change() -> Dictionary:
 	return {"powered": true, "run": 0}
 
 
-## True with a tank: one rain empties it and it fills again (see above).
-func has_tank() -> bool:
-	return _refill_ticks > 0
-
-
-## The detector answers fire only with a full tank (always without one).
+## The detector answers fire only while its switch is on.
 func is_armed() -> bool:
-	return not has_tank() or tank >= FLOW_MAX
-
-
-## Seconds an empty tank takes to fill; 0 without a tank.
-func refill_seconds() -> float:
-	return float(_refill_ticks) / _per_second
+	return armed
 
 
 ## Seconds a powered rain runs before it shuts; 0 never.
@@ -306,21 +291,5 @@ func _draw_detector(seconds: float) -> void:
 	if powered and fposmod(seconds * 4.0, 1.0) < 0.6:
 		lamp = DETECTOR_LAMP
 	elif not powered and not is_armed():
-		lamp = TANK_COLOR
+		lamp = LAMP_OFF
 	draw_circle(at, 6.0, lamp)
-	if has_tank():
-		_draw_tank(at + Vector2(34.0, 0.0))
-
-
-## The tank beside the detector with its gauge: a glass strip whose water
-## runs down in the rain and rises as it fills; full, the detector is armed.
-func _draw_tank(at: Vector2) -> void:
-	var box := Rect2(at + Vector2(-9.0, -34.0), Vector2(18.0, 44.0))
-	draw_rect(box, TANK_COLOR)
-	# Its stub down to the pipe (the pipe's top is 10 px over the node).
-	draw_rect(Rect2(Vector2(at.x - 3.0, box.end.y), Vector2(6.0, -6.0 - box.end.y)), PIPE_COLOR)
-	var glass := box.grow(-4.0)
-	draw_rect(glass, Color(0.05, 0.06, 0.07))
-	var level := glass.size.y * float(tank) / float(FLOW_MAX)
-	draw_rect(Rect2(Vector2(glass.position.x, glass.end.y - level), Vector2(glass.size.x, level)), DROP_COLOR)
-	draw_line(Vector2(glass.position.x - 2.0, glass.position.y), Vector2(glass.end.x + 2.0, glass.position.y), DETECTOR_LAMP.darkened(0.3), 2.0)

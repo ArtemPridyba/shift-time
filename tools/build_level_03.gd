@@ -13,13 +13,14 @@ extends SceneTree
 ## burns at the only gas burner, on the lower floor under the steel
 ## mezzanine; it lights a torch that went out again. The lit rope burns
 ## through fast and the weight pulls the lift up to the mezzanine. Over the
-## mezzanine the fire detector and its sprinklers with their tank guard a
-## stock of wooden crates: fire under it, a torch or anything burning, starts
-## the rain while the tank is full and time runs forward; under Shift it sees
-## nothing. One crate of shavings catches from a torch: lit under Shift, it
-## burns again in the replay and the detector rains on it, emptying the tank
-## while she waits outside with her torch dry. Among the crates the cleat of
-## the shaft cage's stop rope (D236): lit under an armed
+## mezzanine the fire detector and its sprinklers guard a stock of wooden
+## crates: fire under it, a torch or a burning rope, starts the rain while
+## time runs forward; under Shift it sees nothing. Past the rain, by the
+## sprinklers' riser, a switch turns the detector off (E); it is recorded, so
+## rewinding past the frame it was thrown turns the detector on again: to
+## fetch fire from below and come back up by the lift (Shift), it must be
+## thrown in the past. Among the crates the cleat of the shaft cage's stop
+## rope (D236): lit under an armed
 ## detector, the rain puts it out; one rain empties the tank and the detector
 ## lets fire pass until it has filled again. The cage waits at the bottom of
 ## the shaft and its weight pulls it up to the gallery and the exit once the
@@ -99,12 +100,9 @@ const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.9 * 64),
 const STAND_PX := 28.0
 ## The stock the detector guards (decoration, D236): crates on pallets on the
 ## mezzanine either side of the cage rope's cleat, in cells.
-const STOCK_PILES := [Vector2(20.2, 21.1), Vector2(22.2, 23.8)]
-## The crate of shavings a torch sets burning: its bottom middle, in cells
-## (inside the rain, so in normal time a torch there is seen first), and its
-## size in pixels.
-const CRATE_X := 19.7
-const CRATE_SIZE := Vector2(40.0, 36.0)
+const STOCK_PILES := [Vector2(19.2, 20.9), Vector2(22.2, 23.6)]
+## The detector's switch past the rain on the mezzanine, by the riser (cells).
+const ALARM_SWITCH := Vector2(24.35, 10.0)
 ## The sprinklers' feed: a riser from the pipe's right end up into the roof.
 const RISER_X := 23.85 * 64
 ## The fire detector and its sprinklers over the mezzanine: the pipe's height
@@ -233,12 +231,14 @@ func _initialize() -> void:
 		store.width_px = (span.y - span.x) * CELL
 		store.warning_sign = i == 0
 		_own(root, store)
-	var crate := BurningCrate.new()
-	crate.name = "Crate"
-	crate.object_id = "crate"
-	crate.foot = Vector2(CRATE_X * CELL, deck_y)
-	crate.size = CRATE_SIZE
-	_own(root, crate)
+	var switch: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
+	switch.name = "AlarmSwitch"
+	switch.object_id = "alarm_switch"
+	switch.target_id = "sprinkler"
+	switch.power_key = "armed"
+	switch.on = true
+	switch.position = ALARM_SWITCH * CELL
+	_own(root, switch)
 	_box(root, "SprinklerRiser", Rect2(RISER_X - 4.0, 2.0 * CELL, 8.0, PIPE_Y - 2.0 * CELL), Color("#5a6068"))
 
 	var sprinkler := Sprinkler.new()

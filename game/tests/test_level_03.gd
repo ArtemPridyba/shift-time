@@ -465,43 +465,6 @@ func test_level_03_the_only_burner_gives_the_torch_and_lights_it_again() -> void
 	await _free(room)
 
 
-func test_detector_with_a_tank_is_armed_only_when_it_is_full() -> void:
-	var rain := Sprinkler.new()
-	rain.torch_sensor = true
-	rain.size = Vector2(200, 300)
-	rain.apply_settings({"rain_seconds": 1.0, "spin_up_seconds": 0.25, "refill_seconds": 2.0})
-	_tree.root.add_child(rain)
-	check(rain.has_tank() and is_equal_approx(rain.refill_seconds(), 2.0), "refill_seconds gives the detector a tank")
-	check(rain.capture_state().get("tank", -1) == Sprinkler.FLOW_MAX and rain.is_armed(), "the tank starts full and the detector armed")
-	rain.restore_state({"powered": true, "flow": 0, "run": 0, "tank": Sprinkler.FLOW_MAX})
-	var limit := int(Content.time()["max_state_step"])
-	var previous := rain.tank
-	var biggest := 0
-	for tick in 61:
-		rain.simulate_tick(tick)
-		biggest = maxi(biggest, absi(rain.tank - previous))
-		previous = rain.tank
-	check(not rain.powered and rain.tank == 0, "one rain empties the tank (tank %d)" % rain.tank)
-	check(not rain.is_armed() and rain.torch_change().is_empty(), "with the tank not full the detector lets fire pass")
-	var full := 0
-	while not rain.is_armed() and full < 400:
-		rain.simulate_tick(61 + full)
-		biggest = maxi(biggest, absi(rain.tank - previous))
-		previous = rain.tank
-		full += 1
-	check(absi(full - 120) <= 6, "the tank fills in refill_seconds (%d ticks)" % full)
-	check(biggest <= limit, "the gauge never jumps above max_state_step (%d)" % biggest)
-	check(rain.torch_change() == {"powered": true, "run": 0}, "full again, it answers the next torch")
-	rain.queue_free()
-	await _tree.process_frame
-	var good := {"id": "x", "scene": LEVEL_PATH, "prelude_seconds": 0, "title": "x",
-		"objects": {"sprinkler": {"refill_seconds": 8.0, "rain_seconds": 3.0}}}
-	check(Content.validate_levels([good], 20.0).is_empty(), "a slow tank passes the data check")
-	var fast := good.duplicate(true)
-	fast["objects"]["sprinkler"]["refill_seconds"] = 0.3
-	check(not Content.validate_levels([fast], 20.0).is_empty(), "a tank filling faster than max_state_step must be reported")
-
-
 func test_level_03_cleat_over_the_pit_is_lit_only_from_the_bridge() -> void:
 	var room := await _load()
 	var ramp: WinchRamp = room.get_node("Ramp")
@@ -582,11 +545,9 @@ func test_level_03_under_shift_the_detector_sees_nothing_but_the_replayed_fire()
 	var rain: Sprinkler = room.get_node("Sprinkler")
 	var player: Player = room.get_node("Player")
 	var stop: FireRope = room.get_node("StopRope")
-	var crate: FireRope = room.get_node("Crate")
 	var zone := rain.light_rect()
 	var seen := false
 	var dry := true
-	var crate_lit := false
 	var rope_lit := false
 	Input.action_press("rewind")
 	Input.action_press("move_right")
@@ -594,12 +555,11 @@ func test_level_03_under_shift_the_detector_sees_nothing_but_the_replayed_fire()
 		await _ticks(1)
 		seen = seen or rain.powered
 		dry = dry and rain.flow == 0
-		crate_lit = crate_lit or crate.is_burning()
 		rope_lit = rope_lit or stop.is_burning()
 	Input.action_release("move_right")
 	Input.action_release("rewind")
 	check(not seen and dry, "under Shift the detector replays with the room and sees nothing (D236)")
-	check(crate_lit and rope_lit and torch.lit, "under Shift the torch lights the crate, then the cage's rope (which cuts the crate's branch)")
+	check(rope_lit and torch.lit, "under Shift the torch lights the cage's rope")
 	var ticks := 0
 	while not rain.is_raining() and ticks < 120:
 		await _ticks(1)
@@ -607,7 +567,7 @@ func test_level_03_under_shift_the_detector_sees_nothing_but_the_replayed_fire()
 	check(rain.is_raining(), "time running forward: the rope burns again, the detector sees its fire and rains")
 	check(torch.lit, "she is past the rain, the torch burns on")
 	await _ticks(60)
-	check(stop.is_whole() and not crate.is_burning(), "the rain puts out the rope and the crate")
+	check(stop.is_whole(), "the rain puts out the rope")
 	await _free(room)
 
 
@@ -652,35 +612,62 @@ func test_level_03_rain_puts_out_the_cage_rope_lit_under_an_armed_detector() -> 
 	await _free(room)
 
 
-func test_level_03_one_rain_empties_the_tank_and_fire_passes() -> void:
-	var room := await _empty_the_tank()
+func test_level_03_switch_turns_the_detector_off_and_fire_passes() -> void:
+	var room := await _take_torch()
 	var torch: Torch = room.get_node("Torch")
 	var rain: Sprinkler = room.get_node("Sprinkler")
 	var player: Player = room.get_node("Player")
 	var stop: FireRope = room.get_node("StopRope")
-	check(torch.lit, "kept out of the rain, the torch still burns")
-	check(not rain.powered and not rain.is_armed() and rain.tank < Sprinkler.FLOW_MAX / 2, "the rain is over and the tank is empty: the detector is not armed")
-	await _walk_until("move_right", func() -> bool: return stop.is_burning())
-	check(stop.is_burning() and not rain.powered, "with an empty tank she lights the cage's rope and no rain comes")
-	await _walk_until("move_right", func() -> bool: return player.position.x > rain.light_rect().end.x + 30.0)
-	var ticks := 0
-	while not stop.is_broken() and ticks < 240:
-		await _ticks(1)
-		ticks += 1
-	check(stop.is_broken() and torch.lit, "the rope burns through before the tank is full again")
+	var switch: Lever = room.get_node("AlarmSwitch")
+	var zone := rain.light_rect()
+	check(switch.position.x > zone.end.x and switch.on and rain.armed, "past the rain stands the detector's switch, on")
+	# Straight to the switch, as if she came there dry.
+	player.respawn(Vector2(switch.position.x, player.position.y))
+	torch.position = player.position + Torch.HAND
+	await _ticks(4)
+	await _press("interact")
+	check(not switch.on and not rain.armed and not rain.is_armed(), "E throws the switch: the detector is off")
+	await _walk_until("move_left", func() -> bool: return stop.is_burning() or player.position.x < zone.position.x)
+	check(stop.is_burning() and torch.lit, "with the detector off she lights the cage's rope in the rain's span")
+	await _ticks(60)
+	check(not rain.powered and stop.is_burning(), "no rain comes, the rope burns on")
 	await _free(room)
 
 
-func test_level_03_shift_fills_the_tank_back() -> void:
-	var room := await _empty_the_tank()
+func test_level_03_switch_stops_a_rain_that_runs() -> void:
+	var room := await _take_torch()
 	var rain: Sprinkler = room.get_node("Sprinkler")
-	var before := rain.tank
-	Input.action_press("rewind")
+	var player: Player = room.get_node("Player")
+	var switch: Lever = room.get_node("AlarmSwitch")
+	await _walk_until("move_right", func() -> bool: return rain.is_raining())
+	await _walk_until("move_right", func() -> bool: return player.position.x >= switch.position.x - 10.0)
+	check(rain.powered, "she walked through the rain to the switch, it still rains")
+	await _press("interact")
 	await _ticks(40)
-	check(rain.tank > before and rain.powered, "under Shift the rain flies back up and the tank fills back")
-	await _ticks(260)
+	check(not rain.powered and rain.flow == 0, "thrown off, the switch stops the rain")
+	await _free(room)
+
+
+func test_level_03_rewinding_past_the_switch_arms_the_detector_and_the_replay_throws_it_again() -> void:
+	var room := await _take_torch()
+	var rain: Sprinkler = room.get_node("Sprinkler")
+	var player: Player = room.get_node("Player")
+	var switch: Lever = room.get_node("AlarmSwitch")
+	var torch: Torch = room.get_node("Torch")
+	player.respawn(Vector2(switch.position.x, player.position.y))
+	torch.position = player.position + Torch.HAND
+	await _ticks(4)
+	await _press("interact")
+	check(not rain.armed, "thrown off")
+	Input.action_press("rewind")
+	await _ticks(60)
 	Input.action_release("rewind")
-	check(rain.is_armed() and not rain.powered, "rewound past the rain, the detector is armed again")
+	check(switch.on and rain.armed, "under Shift past the frame it was thrown the switch is on again, the detector armed")
+	var ticks := 0
+	while rain.armed and ticks < 120:
+		await _ticks(1)
+		ticks += 1
+	check(not switch.on and not rain.armed, "time running forward replays the throw: the detector is off again (rule A)")
 	await _free(room)
 
 
@@ -747,11 +734,6 @@ func test_level_03_windows() -> void:
 	check(float(rain["rain_seconds"]) >= 3.0, "the rain runs long enough to read")
 	var walk := float(Content.player()["walk_speed"])
 	check(float(rain["spin_up_seconds"]) < (21.5 - 18.5) * 64.0 / walk, "the rain comes before she can run from its edge to the cage rope's cleat")
-	# With the tank empty she walks from the rain's edge to the cleat and on
-	# to the deck's edge, and the rope burns 3 s: all before the tank is full
-	# again (D236).
-	var need := (25.0 - 18.5) * 64.0 / walk + float(Content.objects()["rope"]["burn_seconds"])
-	check(float(rain["refill_seconds"]) >= need + 3.0, "the empty tank leaves at least 3 s to spare (needs %.1f s)" % need)
 
 
 func _deck_top(deck: Node2D) -> Vector2:
@@ -810,34 +792,6 @@ func _on_the_bridge_with_the_torch() -> Node:
 	await _ticks(4)
 	check(rope.is_whole(), "from the bank the torch does not light the rope")
 	await _walk_until("move_left", func() -> bool: return rope.is_burning() or player.position.x < 9.0 * 64.0)
-	return room
-
-
-## Up on the mezzanine with the burning torch: under Shift to the crate of
-## shavings (it catches) and out of the detector's watch again; time runs
-## forward, the crate burns again, the detector rains on it without her,
-## emptying the tank; the torch stays dry (D236).
-func _empty_the_tank() -> Node:
-	var room := await _take_torch()
-	var rain: Sprinkler = room.get_node("Sprinkler")
-	var torch: Torch = room.get_node("Torch")
-	var player: Player = room.get_node("Player")
-	var zone := rain.light_rect()
-	var crate: FireRope = room.get_node("Crate")
-	Input.action_press("rewind")
-	await _walk_until("move_right", func() -> bool: return crate.is_burning())
-	await _walk_until("move_left", func() -> bool: return not zone.grow(30.0).intersects(torch.flame_rect()))
-	Input.action_release("rewind")
-	check(torch.lit and not rain.is_raining(), "under Shift she lit the crate and walked out, no rain on her")
-	var ticks := 0
-	while not rain.is_raining() and ticks < 120:
-		await _ticks(1)
-		ticks += 1
-	check(rain.is_raining() and torch.lit and player.position.x < zone.position.x, "time running forward: the crate burns again, the detector sees it and rains without her")
-	ticks = 0
-	while (rain.powered or rain.flow > 0) and ticks < 400:
-		await _ticks(1)
-		ticks += 1
 	return room
 
 

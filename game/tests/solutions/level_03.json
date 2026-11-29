@@ -7,10 +7,15 @@
 		{ "actions": ["rewind", "move_left"], "ticks": 140 },
 		{ "actions": ["rewind", "move_right"], "ticks": 72 },
 		{ "actions": [], "ticks": 100 },
-		{ "actions": ["move_right"], "ticks": 20 },
-		{ "actions": ["rewind", "move_right"], "ticks": 24 },
-		{ "actions": ["rewind", "move_left"], "ticks": 24 },
-		{ "actions": [], "ticks": 260 },
-		{ "actions": ["move_right"], "ticks": 600 }
+		{ "actions": ["move_right"], "ticks": 120 },
+		{ "actions": ["rewind"], "ticks": 400 },
+		{ "actions": ["rewind", "interact"], "ticks": 6 },
+		{ "actions": [], "ticks": 30 },
+		{ "actions": ["move_left"], "ticks": 145 },
+		{ "actions": ["move_right"], "ticks": 80 },
+		{ "actions": ["rewind"], "ticks": 300 },
+		{ "actions": ["rewind", "move_left"], "ticks": 52 },
+		{ "actions": [], "ticks": 150 },
+		{ "actions": ["move_right"], "ticks": 500 }
 	]
 }
