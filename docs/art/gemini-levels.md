@@ -315,6 +315,33 @@ NUMBERS:
 LIGHT. Paint no lamps, only their light. From each yellow dot a soft warm beam falls through dusty air and lands as a bright pool on the top face of the floor or on the tank bottom below it; the light falls off fast. The back wall gets only a faint warm glow. Deep shadows between the beams; the corners and everything below the floors sink into near black. Nothing else glows; no cyan, purple or magenta anywhere. No people, no text.
 ```
 
+**v2 тоже не то** (Борис, 29.11): объём есть, но дальняя стена теряется, баки слишком светлые, всё «свежее и новое» — ушёл стиль заброшенной ржавой фабрики, который был у v1. Новая генерация по длинному запросу меняет всё сразу. Поэтому дальше — **правка v1 по шагам** (как заслонка 22.11: одна правка — одно сообщение): новый чат, приложить только `raw/g09_room_v1.jpg`, сообщения по одному, после каждого смотреть, плохое — «Undo that change» и следующая. Удачный итог — `g09_room_v3.jpg`.
+
+Сообщение 1 (с картинкой):
+
+```text
+This is the background of my 2D side-view game. I like its style exactly as it is: an abandoned, broken, rusty night factory, soot, damp, decay, nothing new or clean. The layout is exact and must not change: every floor edge, tank, step, doorway, window and the tower stay where they are, the same size. The only problem: it looks flat, like a painted facade. I will ask for small changes one at a time; change only what I ask, keep everything else.
+First change: everything below the walking level, the brick and the stone blocks under the floors, around and under the tanks and under the tower, sinks into deep shadow, darker and darker downwards, almost black at the bottom edge. It is the cut-away foundation in the dark, not a lit wall. Keep everything above the walking level exactly as it is.
+```
+
+Сообщение 2:
+
+```text
+Next change, keep the style and the layout: the floors, the walkway, the ledge, the tank rims and the top of the tower get a visible top face, a narrow worn rusty strip going back into depth, as seen very slightly from above, catching a little of the lamp light. Do not move their edges.
+```
+
+Сообщение 3:
+
+```text
+Next change, keep the style and the layout: the three tanks become open pits we look into. Their bottom is a narrow dirty floor going back into depth, their inner back wall is in shadow, darker than the hall wall above. Keep the stains, rust drips and tide lines; nothing gets brighter or cleaner.
+```
+
+Сообщение 4:
+
+```text
+Next change, keep the style and the layout: the back wall with the windows feels further away: slightly darker and hazier, with dust in the air in front of it. The light beams hang in the air between it and us and end as dim pools of light on the floors. Keep it old, sooty and broken.
+```
+
 ## 3. Что делает Claude Code, когда картинка готова
 
 - Проверка: `python3 tools/gemini_scheme.py level_NN --check raw/…jpg [--part K]`.
