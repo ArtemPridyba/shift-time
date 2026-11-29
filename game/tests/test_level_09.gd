@@ -141,6 +141,59 @@ func test_level_09_the_water_is_the_bridge_or_the_lift() -> void:
 	await _free(room)
 
 
+## D232 (Boris's playtest): at the usual close zoom the lift in T was off the
+## screen and V2 read as «it sinks my bridge». The level shows the whole room
+## all the time, whatever zoom was chosen on earlier levels: V1, both pumps,
+## T with F at its bottom and the exit at once.
+func test_level_09_camera_shows_the_whole_room_all_the_time() -> void:
+	PlayerCamera.forget_zoom()
+	var before := await _load(LEVEL_06_PATH)
+	(before.get_node("Player/Camera2D") as PlayerCamera).zoom_by(3.0)
+	await _free(before)
+	var room := await _load(LEVEL_PATH)
+	var camera: PlayerCamera = room.get_node("Player/Camera2D")
+	var params := Content.camera()
+	await _ticks(int((float(params["overview_start_seconds"]) + float(params["overview_blend_seconds"])) * 60.0) + 30)
+	var zoom := float(Content.level_for_scene(LEVEL_PATH)["camera_zoom"])
+	check(camera.overview_amount() == 0.0 and is_equal_approx(camera.close_zoom(), zoom),
+		"after the start the close view is the level's zoom %.2f, not the one chosen before (%.2f)" % [zoom, camera.close_zoom()])
+	var screen := room.get_viewport().get_visible_rect().size
+	var seen := Rect2(camera.get_screen_center_position() - screen / camera.zoom / 2.0, screen / camera.zoom).grow(1.0)
+	var t: Water = room.get_node("TankT")
+	for node: Node2D in [room.get_node("ValveV1"), room.get_node("LeverV2"), room.get_node("Exit"), t.get_node("Lift")]:
+		check(seen.has_point(node.global_position), "%s at %s is on the screen %s" % [node.name, node.global_position, seen])
+	check(seen.has_point(t.tank_global_rect().end - Vector2(1, 1)), "T's bottom is on the screen")
+	await _free(room)
+	PlayerCamera.forget_zoom()
+
+
+## D232 (Boris's playtest): the moment the water closes over her head the
+## edges go dark around her, not a second later and not around the middle of
+## the screen, where she is not at R's bottom.
+func test_level_09_going_under_darkens_around_her_at_once() -> void:
+	var room := await _load(LEVEL_PATH)
+	await _ticks(AFTER_DRAIN)
+	var player: Player = room.get_node("Player")
+	var vignette: BreathVignette = player.get_node("BreathVignette")
+	player.respawn((room.get_node("ValveV1") as Node2D).global_position)
+	await _ticks(10)
+	check(vignette.strength() == 0.0, "on the dry bottom the screen is clear")
+	Input.action_press("rewind")
+	var guard := 0
+	while not player.is_head_under_water() and guard < 600:
+		await _tree.physics_frame
+		guard += 1
+	await _tree.process_frame
+	check(player.is_head_under_water(), "under Shift the water closes over her head")
+	check(player.breath_fraction() > 0.95 and vignette.amount() >= float(Content.player()["breath_vignette_onset"]) - 0.01,
+		"the dark shows at once (%.2f) while the breath is still full (%.2f)" % [vignette.amount(), player.breath_fraction()])
+	var screen := room.get_viewport().get_visible_rect().size
+	var her := player.get_canvas_transform() * (player.global_position - Vector2(0, 46))
+	check(vignette.centre().distance_to(her / screen) < 0.02, "the clear circle is on her (%s), not the screen's middle (her %s)" % [vignette.centre(), her / screen])
+	Input.action_release("rewind")
+	await _free(room)
+
+
 ## Held at frame 0 under R's water, she runs out of air: the room starts again.
 func test_level_09_held_at_frame_0_under_water_she_drowns() -> void:
 	var room := await _load(LEVEL_PATH)
@@ -200,11 +253,16 @@ func test_level_09_geometry() -> void:
 
 func test_level_09_windows_and_data() -> void:
 	var entry := Content.level_for_scene(LEVEL_PATH)
-	check(str(entry.get("id", "")) == "level_09" and str(entry.get("title", "")) == "09 Dive", "levels.json has level_09 «09 Dive»")
+	check(str(entry.get("id", "")) == "level_09" and str(entry.get("title", "")) == "02 Dive", "levels.json has level_09 «02 Dive»")
 	var ids: Array = []
-	for level: Variant in Content.levels():
+	for level: Variant in Content.listed_levels():
 		ids.append(str((level as Dictionary).get("id", "")))
-	check(ids.find("level_09") == ids.find("level_08") + 1, "level 09 comes after level 08 in the list")
+	check(ids.find("level_09") == 1, "Dive is the second level of the list (D232): %s" % [ids])
+	check(not "level_02" in ids and not "level_06" in ids, "the old 02 and 06 Flow are out of the list (D232): %s" % [ids])
+	var all: Array = []
+	for level: Variant in Content.levels():
+		all.append(str((level as Dictionary).get("id", "")))
+	check("level_02" in all and "level_06" in all, "the old flow levels keep their entries, scenes and tests")
 	var objects: Dictionary = entry["objects"]
 	var tempo := float(Content.time()["world_tempo"])
 	var fill := float(objects["pump_1"]["full_seconds"])
@@ -216,6 +274,10 @@ func test_level_09_windows_and_data() -> void:
 		check(not bool(objects[id].get("lifts_player", true)), "%s never carries her, only a float does" % id)
 	var problems := Content.validate_levels(Content.levels(), float(Content.time()["history_seconds"]))
 	check(problems.is_empty(), "levels.json is valid with level 09: %s" % [problems])
+	for broken: Dictionary in [{"camera_zoom": 0}, {"camera_zoom": "room"}, {"listed": "no"}]:
+		var bad := {"id": "x", "scene": LEVEL_PATH, "prelude_seconds": 1, "title": "x"}
+		bad.merge(broken)
+		check(not Content.validate_levels([bad], 20.0).is_empty(), "a broken level field must be reported: %s" % [broken])
 	var quick := {"id": "x", "scene": LEVEL_PATH, "prelude_seconds": 1, "title": "x", "objects": {"pump_2": {"full_seconds": 0.2}}}
 	check(not Content.validate_levels([quick], 20.0).is_empty(), "a pump that would move more than max_state_step a tick must be reported")
 

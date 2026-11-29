@@ -16,6 +16,9 @@ func _ready() -> void:
 	_begin_intro()
 	var player := get_node_or_null("Player") as Player
 	if player != null:
+		var zoom: Variant = Content.level_for_scene(scene_file_path).get("camera_zoom")
+		if zoom is float or zoom is int:
+			player.set_level_zoom(float(zoom))
 		player.show_overview(float(Content.camera().get("overview_start_seconds", 0.0)))
 	var exit := get_node_or_null("Exit") as ExitZone
 	if exit != null:

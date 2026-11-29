@@ -228,6 +228,17 @@ static func levels() -> Array:
 	return data if data is Array else []
 
 
+## The levels of the game's list and order of play: every entry of
+## `levels.json` but those with `"listed": false` (D232: a level kept with its
+## tests but out of the chapter, like the old 02 and 06 Flow).
+static func listed_levels() -> Array:
+	var listed: Array = []
+	for entry: Variant in levels():
+		if entry is Dictionary and bool((entry as Dictionary).get("listed", true)):
+			listed.append(entry)
+	return listed
+
+
 ## The test rooms; empty in the exported game.
 static func test_rooms() -> Array:
 	if not FileAccess.file_exists(TEST_ROOMS_PATH):
@@ -351,6 +362,10 @@ static func validate_player(data: Variant) -> PackedStringArray:
 	for key in ["water_walk_factor", "breath_vignette_alpha", "breath_vignette_radius"]:
 		if float(data[key]) > 1.0:
 			errors.append("player.json: '%s' must be at most 1" % key)
+	# D232: the dark shows the moment the water closes over her head.
+	if data.has("breath_vignette_onset") and (not _is_number(data["breath_vignette_onset"]) \
+			or float(data["breath_vignette_onset"]) <= 0.0 or float(data["breath_vignette_onset"]) >= 1.0):
+		errors.append("player.json: 'breath_vignette_onset' must be a number between 0 and 1")
 	# Stairs are slopes (D120): she walks them, she does not climb walls; the
 	# snap keeps her on a slope going down and never pulls her off a ledge.
 	if float(data["floor_max_angle_deg"]) >= 60.0:
@@ -444,6 +459,11 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 		if entry.has("intro_seconds") and (not _is_number(entry["intro_seconds"]) \
 				or float(entry["intro_seconds"]) < 0.0 or float(entry["intro_seconds"]) > 10.0):
 			errors.append("%s: 'intro_seconds' must be a number from 0 to 10" % where)
+		if entry.has("listed") and not entry["listed"] is bool:
+			errors.append("%s: 'listed' must be true or false" % where)
+		if entry.has("camera_zoom") and (not _is_number(entry["camera_zoom"]) \
+				or float(entry["camera_zoom"]) <= 0.0 or float(entry["camera_zoom"]) > 3.0):
+			errors.append("%s: 'camera_zoom' must be a number above 0 and at most 3" % where)
 		if entry.has("objects"):
 			errors.append_array(_object_settings_problems(entry["objects"], where))
 		if entry.has("prelude_events") and _is_number(entry["prelude_seconds"]):

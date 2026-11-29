@@ -6,7 +6,7 @@ Shift Time is a 2D side-view puzzle-platformer in Godot for **Game Off 2026** (t
 
 - **Goal:** win Game Off 2026. Deadline 1 December 2026, 21:37 UTC (13:37 PST); we submit on 30 November.
 - **Result:** an itch.io page where the game runs in the browser. The web build is required, Windows is secondary.
-- **Scope:** five levels in the jam (D132, D133), numbered 01–05 in the order of play: 01 Effect, 02 Flow, 03 Interference, 04 Plates, 05 Crane. On 24.11.2026 they were renumbered: old 04 → 03, 08 → 04, 09 → 05; `docs/history.md` and old notes keep the old numbers. The other planned levels wait in `docs/levels/later/` under their old numbers. Each level introduces one mechanic.
+- **Scope:** five levels in the jam (D132, D133), numbered 01–05 in the order of play: 01 Effect, 02 Dive (scene `level_09`, D232; the old 02 Flow and 06 Flow are `"listed": false` in `levels.json`), 03 Interference, 04 Plates, 05 Crane. On 24.11.2026 they were renumbered: old 04 → 03, 08 → 04, 09 → 05; `docs/history.md` and old notes keep the old numbers. The other planned levels wait in `docs/levels/later/` under their old numbers. Each level introduces one mechanic.
 - **After the jam the game is sold:** every asset must allow commercial use.
 
 Documents are in Russian. Read only what the task needs:
