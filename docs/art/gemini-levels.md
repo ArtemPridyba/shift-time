@@ -348,3 +348,23 @@ Next change, keep the style and the layout: the back wall with the windows feels
 - Фон на один экран — как у 01 (D141): `world.backdrop` уровня (`lit`, `dark`, `rect`, `cone`, `painted`) в `levels.json`; узлы, чьё неподвижное уже на картинке, — в `painted`.
 - Фон из частей — сначала код: `world.backdrop` со списком картинок (каждая со своим `rect`), сжатие текстур для веба (несжатые 4K-картинки: 33 МБ видеопамяти каждая, у 02 их было бы шесть). Пока кода нет — части не вставлять (D199).
 - Деталь — строка в `PIECES` `tools/cut_kit.py` (`TEXEL = 2`), путь в `look.json`, строка в `log.md`; объект рисует картинку вместо кода.
+
+**v2 после «more depth» (29.11, `raw/g09_room_v2.jpg`) — берём её:** объём «в сотни раз лучше» (Борис), расстановка по схеме (полы, баки, ступени, проёмы — в пределах трети клетки; башня выхода на полклетки левее, тёмный проём под мостками). Плохо: цвет серый, стальной, «новая фабрика»; ламп нет — свет идёт из-под крыши, а не из точек схемы, где код вешает лампы. Правим её в том же чате, по одному сообщению (плохое — «Undo that change»):
+
+Цвет и возраст:
+
+```text
+Keep this picture exactly: the same layout, the same depth, the same composition, every edge where it is. Change only the colours and the age of the materials: this is an old abandoned factory, decades without care, not a new one. The back wall is dark red brick, sooty and damp, with patches of fallen plaster. Every steel part, the trusses, columns, the walkway plate, the tank rims, the guide rails, the door frames and the tower, is covered in heavy orange-brown rust with rust streaks running down. The concrete of the tanks and floors is old and dirty, yellow-brown, with dark wet stains, cracks, moss and rust drips, not clean grey. The haze in the air is warm amber and brown, not grey or blue. The whole picture in warm tones: deep browns, rust orange, dark brick red and black, lit by warm amber light like old tungsten bulbs.
+```
+
+Лампы:
+
+```text
+Keep everything else exactly. Fix the lamps: the light must not come from under the roof. Five lamps hang on long thin cables from the roof trusses, and each cable ends at a bulb point at its yellow dot of the scheme: 1 over the entrance floor, a little above the top of the entrance doorway; 2 over the left part of the first tank, hanging low, about the height of a person above the floor; 3 over the riveted walkway, at the height of the top of the entrance doorway; 4 over the middle of the second tank, hanging low; 5 over the deep third tank left of the tower, the highest, at the height of the top of the exit doorway. Paint the thin cable down to that point and no lamp body or shade: the game draws the lamp there. From each bulb point a warm amber cone of light opens downwards through the dusty air and lands as a pool of light on the floor or on the tank bottom below it. Above the bulbs it is dark: no light under the roof.
+```
+
+Мостки (если мешает тёмный проём под ними):
+
+```text
+Keep everything else exactly. Under the riveted walkway between the first and the second tank there must be no opening: fill it with the same solid dark foundation as around it.
+```
