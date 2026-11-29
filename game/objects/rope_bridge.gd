@@ -1,6 +1,6 @@
 class_name RopeBridge
 extends CounterweightCage
-## A steel bridge over a pit, hung on a rope (level 05, D234). While its rope
+## A steel bridge over a pit, hung on a rope (level 05, D236). While its rope
 ## (`rope_id`, a `FireRope`) holds, the deck spans the pit; once the rope has
 ## burnt through, the deck drops `travel_px` (negative: down) in
 ## `rise_seconds` and is gone. Under Shift the frames bring it back up and

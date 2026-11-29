@@ -246,9 +246,10 @@
 		"id": "level_05",
 		"scene": "res://levels/level_05.tscn",
 		"prelude_seconds": 8.0,
+		"camera_zoom": 1.0,
 		"intro_seconds": 0.6,
 		"collapse": {
-			"_about": "Level 05, one screen (card docs/levels/05.md, D234; CollapsePlan): only the crane and its explosion. crane.start_seconds after the room's start the empty crane at the upper right sets off by itself (in the prelude, before she comes in); after crane.delay_seconds it rides down its rail at crane.speed px per second; at crane.blast_way of the ride (0 … 1) the explosion (blast: at [x, row] in cells, burning 'seconds', look only); the crane rides on to the end of the rail, sags and stays there. The scraps it throws light the ropes: ignite_seconds of rope_a and rope_b under objects. Seconds of the world clock (D96).",
+			"_about": "Level 05, one screen (card docs/levels/05.md, D236; CollapsePlan): only the crane and its explosion. crane.start_seconds after the room's start the empty crane at the upper right sets off by itself (in the prelude, before she comes in); after crane.delay_seconds it rides down its rail at crane.speed px per second; at crane.blast_way of the ride (0 … 1) the explosion (blast: at [x, row] in cells, burning 'seconds', look only); the crane rides on to the end of the rail, sags and stays there. The scraps it throws light the ropes: ignite_seconds of rope_a and rope_b under objects. Seconds of the world clock (D96).",
 			"quake_seconds": 1.0,
 			"pieces": [],
 			"lamps": [],
@@ -272,7 +273,6 @@
 			"blast": { "at": [22.5, 5.0], "seconds": 3.2, "radius_px": 600, "energy": 2.5, "color": "#ff8a3a" }
 		},
 		"objects": {
-			"_about": "Level 05 (D234). rope_a runs along the roof to the slab over the exit door, rope_b holds the bridge over the pit: ignite_seconds (world seconds) is when the explosion's scrap lands on its end (it flies ember_seconds), burn_seconds (real seconds) from that end to the far one. The fire sensor powers both sprinklers once a rope burns; the water goes where the valve points (off: sprinkler_a over the slab's rope, on: sprinkler_b over the bridge's rope); rain_seconds (real) it runs, spin_up_seconds to full rain. bridge: rise_seconds (world) it takes to drop into the pit; slab: fall_seconds (world) down its slot.",
 			"rope_a": { "ignite_seconds": 2.7, "ember_seconds": 0.45, "burn_seconds": 4.0 },
 			"rope_b": { "ignite_seconds": 2.6, "ember_seconds": 0.35, "burn_seconds": 3.0 },
 			"sprinkler_a": { "rain_seconds": 5, "spin_up_seconds": 0.42 },
@@ -281,9 +281,8 @@
 			"slab": { "fall_seconds": 0.6 }
 		},
 		"world": {
-			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), one screen of 30x17 cells, the roof down to row 2: the ledge with the exit door at the left (columns 0-5, floor on row 9), the pit open to the bottom (columns 6-14) with the bridge over it, the gallery with the valve (columns 15-17, row 9), the stairs down to the entrance floor at the lower right (row 15), the crane's rail at the upper right. Lamps: 0 over the exit door, 1 over the bridge, 2 over the valve, 3 over the crane, 4 over the entrance. darkness: this room is darker than the kit.",
+			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), one screen of 30x17 cells, the roof down to row 2: the ledge with the exit door at the left (columns 0-5, floor on row 9), the pit open to the bottom (columns 6-14) with the bridge over it, the gallery with the valve (columns 15-17, row 9), the stairs down to the entrance floor at the lower right (row 15), the crane's rail at the upper right. Lamps hang low by the ropes and the pipes: 0 over the slab and rope A going down, 1 and 2 over rope A along the roof and rope B, 3 over the valve, 4 over the crane, 5 over the entrance. camera_zoom 1: the camera shows the whole room, so the ropes, the rain and the valve read together.",
 			"ceiling": 2,
-			"darkness": "#17171e",
 			"back": [
 				{ "kind": "window", "rect": [7.0, 10.5, 1.15, 3] },
 				{ "kind": "window", "rect": [24.0, 9.0, 1.15, 2.6] },
@@ -297,10 +296,11 @@
 			],
 			"front": [],
 			"lamps": [
-				{ "x": 3.0, "drop": 3.2, "radius_px": 340 },
-				{ "x": 9.5, "drop": 3.4, "radius_px": 320 },
-				{ "x": 16.0, "drop": 3.6, "radius_px": 300 },
-				{ "x": 23.5, "drop": 1.0, "radius_px": 340 },
+				{ "x": 4.6, "drop": 1.6, "radius_px": 420 },
+				{ "x": 9.0, "drop": 1.4, "radius_px": 400 },
+				{ "x": 13.5, "drop": 1.4, "radius_px": 400 },
+				{ "x": 16.6, "drop": 4.0, "radius_px": 380 },
+				{ "x": 23.5, "drop": 1.0, "radius_px": 380 },
 				{ "x": 27.3, "drop": 6.0, "radius_px": 480 }
 			],
 			"ground": {

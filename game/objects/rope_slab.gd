@@ -1,6 +1,6 @@
 class_name RopeSlab
 extends Node2D
-## A heavy slab over a door, hung on a rope (level 05, D234). While its rope
+## A heavy slab over a door, hung on a rope (level 05, D236). While its rope
 ## (`rope_id`, a `FireRope`) holds, the slab shuts the doorway; once the rope
 ## has burnt through, the slab drops down its slot into the floor in
 ## `fall_seconds` (world seconds, objects.json `rope_slab` or the level's

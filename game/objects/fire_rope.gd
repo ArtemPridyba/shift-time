@@ -13,7 +13,7 @@ extends Node2D
 ## `points` is the rope in the parent's pixels (the node stays at the room's
 ## origin), from the end the torch lights to the far end.
 ##
-## A level can light it from an explosion instead of a torch (level 05, D234):
+## A level can light it from an explosion instead of a torch (level 05, D236):
 ## `ignite_seconds` (world seconds, level settings) lights a whole rope on that
 ## world frame at the head, in every branch the same, and `ember_from` (an
 ## export, parent px) is where a burning scrap flies from to its lit end in
