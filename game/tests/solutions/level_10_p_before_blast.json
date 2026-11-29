@@ -1,0 +1,32 @@
+{
+	"level": "level_10",
+	"expect": "no_exit",
+	"segments": [
+		{ "actions": [], "ticks": 40 },
+		{ "actions": ["move_right"], "ticks": 40 },
+		{ "actions": [], "ticks": 4 },
+		{ "actions": ["interact"], "ticks": 2 },
+		{ "actions": [], "ticks": 60 },
+		{ "actions": ["rewind", "move_left"], "ticks": 26 },
+		{ "actions": [], "ticks": 6 },
+		{ "actions": ["move_right"], "ticks": 40 },
+		{ "actions": [], "ticks": 4 },
+		{ "actions": ["interact"], "ticks": 2 },
+		{ "actions": [], "ticks": 4 },
+		{ "actions": ["move_left"], "ticks": 30 },
+		{ "actions": [], "ticks": 300 },
+		{ "actions": ["rewind"], "ticks": 6 },
+		{ "actions": ["rewind", "move_left"], "ticks": 8 },
+		{ "actions": [], "ticks": 240 },
+		{ "actions": ["move_right"], "ticks": 212 },
+		{ "actions": [], "ticks": 40 },
+		{ "actions": ["rewind"], "ticks": 272 },
+		{ "actions": [], "ticks": 20 },
+		{ "actions": ["move_left"], "ticks": 64 },
+		{ "actions": [], "ticks": 330 },
+		{ "actions": ["jump", "move_right"], "ticks": 24 },
+		{ "actions": ["move_right"], "ticks": 16 },
+		{ "actions": ["jump", "move_right"], "ticks": 24 },
+		{ "actions": ["move_right"], "ticks": 40 }
+	]
+}

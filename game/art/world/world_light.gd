@@ -182,7 +182,7 @@ func _draw() -> void:
 	var chain := KitTextures.piece("lamp_chain")
 	for i in _lamps.size():
 		var at := WorldData.lamp_at(_lamps[i], _ceiling)
-		var top_y := _ceiling * WorldData.CELL
+		var top_y := WorldData.lamp_ceiling(_lamps[i], _ceiling) * WorldData.CELL
 		if not _falls[i].is_empty() and float(_falls[i]["drop"]) > 0.0:
 			_draw_fallen(i, at, picture, chain)
 			continue

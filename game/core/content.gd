@@ -474,6 +474,8 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 			var world: Variant = entry.get("world", {})
 			var lamps: Variant = world.get("lamps", []) if world is Dictionary else []
 			errors.append_array(QuakePlan.problems(entry["quakes"], where, lamps.size() if lamps is Array else 0))
+		if entry.has("partner"):
+			errors.append_array(PartnerPlan.validate(entry["partner"], where))
 		if entry.has("collapse"):
 			var collapse_world: Variant = entry.get("world", {})
 			var collapse_lamps: Variant = collapse_world.get("lamps", []) if collapse_world is Dictionary else []

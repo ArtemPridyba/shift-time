@@ -81,9 +81,15 @@ static func piece_rect(piece: Dictionary) -> Rect2:
 
 
 ## Where lamp `lamp` of a layout hangs: the bulb, in room pixels. The cable
-## starts at the ceiling's lower face, row `ceiling` (1 by default).
+## starts at the ceiling's lower face, row `ceiling` (1 by default), or at the
+## lamp's own `ceiling` (a lower floor's ceiling, level 10).
 static func lamp_at(lamp: Dictionary, ceiling := 1.0) -> Vector2:
-	return Vector2(float(lamp.get("x", 0.0)) * CELL, (ceiling + float(lamp.get("drop", 1.0))) * CELL)
+	return Vector2(float(lamp.get("x", 0.0)) * CELL, (lamp_ceiling(lamp, ceiling) + float(lamp.get("drop", 1.0))) * CELL)
+
+
+## The row lamp `lamp`'s cable starts at: its own `ceiling`, else the room's.
+static func lamp_ceiling(lamp: Dictionary, ceiling := 1.0) -> float:
+	return float(lamp["ceiling"]) if _is_number(lamp.get("ceiling")) else ceiling
 
 
 ## The row of the ceiling's lower face in a layout: lamp cables start there.
@@ -198,6 +204,8 @@ static func validate_layout(layout: Variant, where: String) -> PackedStringArray
 			if not lamp is Dictionary or not _is_number(lamp.get("x")) or not _is_number(lamp.get("drop")) \
 					or float(lamp["drop"]) <= 0.0:
 				errors.append("%s: world.lamps[%d] must be {\"x\": cell, \"drop\": cells above 0}" % [where, i])
+			elif lamp.has("ceiling") and (not _is_number(lamp["ceiling"]) or float(lamp["ceiling"]) < 0.0):
+				errors.append("%s: world.lamps[%d].ceiling must be a row, 0 or more" % [where, i])
 			elif lamp.has("radius_px") and (not _is_number(lamp["radius_px"]) or float(lamp["radius_px"]) <= 0.0):
 				errors.append("%s: world.lamps[%d].radius_px must be a number above 0" % [where, i])
 	var ground: Variant = layout.get("ground", {})
