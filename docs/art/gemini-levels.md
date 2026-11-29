@@ -360,7 +360,7 @@ Keep this picture exactly: the same layout, the same depth, the same composition
 Лампы:
 
 ```text
-Keep everything else exactly. Fix the lamps: the light must not come from under the roof. Five lamps hang on long thin cables from the roof trusses, and each cable ends at a bulb point at its yellow dot of the scheme: 1 over the entrance floor, a little above the top of the entrance doorway; 2 over the left part of the first tank, hanging low, about the height of a person above the floor; 3 over the riveted walkway, at the height of the top of the entrance doorway; 4 over the middle of the second tank, hanging low; 5 over the deep third tank left of the tower, the highest, at the height of the top of the exit doorway. Paint the thin cable down to that point and no lamp body or shade: the game draws the lamp there. From each bulb point a warm amber cone of light opens downwards through the dusty air and lands as a pool of light on the floor or on the tank bottom below it. Above the bulbs it is dark: no light under the roof.
+Keep everything else exactly. Fix the lamps: the light must not come from under the roof. Five lamps hang on long thin cables from the roof trusses, and each cable ends at a bulb point at its yellow dot of the scheme: 1 over the entrance floor, a little above the top of the entrance doorway; 2 over the left part of the first tank, hanging low, about the height of a person above the floor; 3 over the riveted walkway, at the height of the top of the entrance doorway; 4 over the middle of the second tank, hanging low; 5 over the deep third tank left of the tower, the highest, at the height of the top of the exit doorway. Paint no cable and no lamp body or shade, only a small soft warm glow at that point: the game draws the lamp and its cable there. From each bulb point a warm amber cone of light opens downwards through the dusty air and lands as a pool of light on the floor or on the tank bottom below it. Above the bulbs it is dark: no light under the roof.
 ```
 
 Мостки (если мешает тёмный проём под ними):
@@ -376,3 +376,9 @@ Keep everything else exactly. Fix the two doorways: both must face us, flat in a
 ```
 
 Порядок: цвет → лампы → проходы → мостки; потом «Ф-т» (тёмная версия).
+
+Лампы (Борис, 29.11: по прежнему запросу вышли чёрные полосы проводов без ламп — лампу и провод рисует код, как у уровня 01, на картинке их быть не должно; запрос «Лампы» выше поправлен):
+
+```text
+Keep everything else exactly. Remove the black lamp cables completely: the game draws each lamp and its cable on top of the picture. Leave only the light: at each bulb point a small soft warm glow, and from it the warm amber cone of light down through the dusty air to a pool of light on the floor or the tank bottom, exactly where they are now.
+```
