@@ -175,6 +175,8 @@ func _draw() -> void:
 	var turn := run * BLADE_TURN_PER_TICK
 	var way := target_arrow.normalized() if routed_out else Vector2.DOWN
 	if kit:
+		_draw_wall_end(intake, true)
+		_draw_wall_end(outlet, false)
 		_draw_kit_body(turn)
 		_draw_kit_arrow(arrow_at, way)
 		return
@@ -239,6 +241,20 @@ func _elbow_turn(into: Vector2, out: Vector2) -> float:
 		if (left.dot(back) > 0.9 and down.dot(out) > 0.9) or (left.dot(out) > 0.9 and down.dot(back) > 0.9):
 			return angle
 	return 0.0
+
+
+## The P-09 pipe end with its wall flange where `points` meets a tank: the
+## first point (`first`) or the last, the flange facing away from the pipe.
+func _draw_wall_end(points: PackedVector2Array, first: bool) -> void:
+	var picture := ObjectLook.picture("pipe_wall")
+	if picture == null or points.size() < 2:
+		return
+	var end := points[0] if first else points[points.size() - 1]
+	var next := points[1] if first else points[points.size() - 2]
+	var size := Vector2(picture.get_size()) / ObjectLook.texel("pipe_wall")
+	draw_set_transform(end, (end - next).angle(), Vector2.ONE)
+	draw_texture_rect(picture, Rect2(Vector2(-size.x, -size.y / 2.0), size), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The casing of P-09 centred on the pump, its impeller turning in its hole.

@@ -297,6 +297,10 @@
       "elbow_corner": [0.7216, 0.1945],
       "arrow_px": 48
     },
+    "float": {
+      "_about": "The yellow pontoon of a water float (P-09, task C6): of float_bridge and float_lift the one nearest the body's shape, its deck on the body's top, guide shoes shoe_px past either end.",
+      "shoe_px": 4
+    },
     "valve": {
       "_about": "The handwheel of a valve (Lever look Valve, V1 of level 02 Dive): the P-09 wheel wheel_px across on the stem's top, turned by the valve.",
       "wheel_px": 48
@@ -440,6 +444,9 @@
       "pump_elbow": "res://assets/art/kit/pump_elbow.png",
       "valve_wheel": "res://assets/art/kit/valve_wheel.png",
       "flow_arrow": "res://assets/art/kit/flow_arrow.png",
+      "float_bridge": "res://assets/art/kit/float_bridge.png",
+      "float_lift": "res://assets/art/kit/float_lift.png",
+      "pipe_wall": "res://assets/art/kit/pipe_wall.png",
       "stairs": ""
     },
     "brick_px": [28, 10],

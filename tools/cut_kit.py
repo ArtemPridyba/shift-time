@@ -36,6 +36,7 @@ TEXEL = 2
 # N-14 v2 (D165): the source of the platform machines and its scale.
 N14 = "n14_platforms_v2.jpg"
 P09 = "p09_pieces_v1.jpg"
+P09B = "p09_pieces_v2.jpg"
 N14_SCALE = 0.19
 
 
@@ -431,6 +432,10 @@ PIECES = {
     "pump_elbow": {"make": "piece", "src": P09, "px_box": (1695, 42, 1968, 335), "crop": False, "fit": {"width": 52}},
     "valve_wheel": {"make": "piece", "src": P09, "px_box": (838, 430, 1166, 757), "fit": {"longest": 48}},
     "flow_arrow": {"make": "piece", "src": P09, "px_box": (1742, 544, 1936, 634), "fit": {"longest": 36}},
+    # The second P-09 sheet: flat floats, the pipe end at a wall (its concrete is on the backdrop).
+    "float_bridge": {"make": "piece", "src": P09B, "px_box": (98, 545, 1487, 706), "fit": {"width": 264}},
+    "float_lift": {"make": "piece", "src": P09B, "px_box": (98, 852, 1189, 1013), "fit": {"width": 200}},
+    "pipe_wall": {"make": "piece", "src": P09B, "px_box": (1500, 268, 1652, 430), "crop": False, "fit": {"width": 35}},
 }
 
 
