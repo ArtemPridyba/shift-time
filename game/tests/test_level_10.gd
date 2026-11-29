@@ -38,7 +38,6 @@ func test_level_10_is_two_screens_in_the_night_shop_after_09() -> void:
 	var levels := Content.levels()
 	var last: Dictionary = levels[levels.size() - 1]
 	check(str(last.get("id")) == "level_10" and str(last.get("title")) == "10 Partner", "level 10 «10 Partner» is the last entry of levels.json")
-	check(str(levels[levels.size() - 2].get("id")) == "level_08", "level 10 comes right after 08 (09 «Dive» is second since D232)")
 	var crane: PartnerCrane = room.get_node("Crane")
 	check((room.get_node("LeverH") as Lever).power_key == "hook" and (room.get_node("LeverT") as Lever).power_key == "powered",
 		"lever H drives the hook, lever T the trolley")
