@@ -76,7 +76,7 @@ const RAIL_SWITCH_KEYS: Array[String] = ["move_seconds"]
 ## brake and the start in px a second squared, its shape in px.
 const MINECART_KEYS: Array[String] = [
 	"speed_px", "accel_px", "brake_px", "creep_px", "launch_seconds", "bump_seconds", "bounce_px",
-	"shake_px", "hoist_speed_px", "length_px", "body_px", "platform_px", "platform_width_px", "seat_px", "board_px",
+	"shake_px", "hoist_speed_px", "length_px", "body_px", "wheelbase_px", "wheel_radius_px", "seat_px", "seat_height_px", "deck_px", "board_px",
 ]
 const LEVER_KEYS: Array[String] = ["interact_radius_px"]
 ## The plug of level 02's pipe (D164): an item, like the flamethrower; all above 0.
@@ -464,6 +464,8 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 		if entry.has("camera_zoom") and (not _is_number(entry["camera_zoom"]) \
 				or float(entry["camera_zoom"]) <= 0.0 or float(entry["camera_zoom"]) > 3.0):
 			errors.append("%s: 'camera_zoom' must be a number above 0 and at most 3" % where)
+		if entry.has("fatal_fall_cells") and (not _is_number(entry["fatal_fall_cells"]) or float(entry["fatal_fall_cells"]) <= 0.0):
+			errors.append("%s: 'fatal_fall_cells' must be a number above 0" % where)
 		if entry.has("objects"):
 			errors.append_array(_object_settings_problems(entry["objects"], where))
 		if entry.has("prelude_events") and _is_number(entry["prelude_seconds"]):
@@ -663,8 +665,14 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 		if 1000.0 / (float(data["rail_switch"]["move_seconds"]) * ticks) > max_step:
 			errors.append("objects.json: 'rail_switch.move_seconds' is too short: the blade would jump more than max_state_step per tick")
 		var cart: Dictionary = data["minecart"]
-		if float(cart["seat_px"]) + float(cart["platform_width_px"]) / 2.0 > float(cart["length_px"]) / 2.0 + 0.5:
-			errors.append("objects.json: 'minecart.seat_px' puts the platform past the back of the cart")
+		if float(cart["seat_px"]) > float(cart["length_px"]) / 2.0 - 16.0:
+			errors.append("objects.json: 'minecart.seat_px' puts her seat past the back of the tub")
+		if float(cart["deck_px"]) > float(cart["length_px"]) - 16.0:
+			errors.append("objects.json: 'minecart.deck_px' is longer than the tub's floor")
+		if float(cart["wheelbase_px"]) <= 0.0 or float(cart["wheelbase_px"]) + 2.0 * float(cart["wheel_radius_px"]) > float(cart["length_px"]):
+			errors.append("objects.json: 'minecart.wheelbase_px' must be above 0 and keep the wheels under the tub")
+		if float(cart["seat_height_px"]) >= float(cart["body_px"]):
+			errors.append("objects.json: 'minecart.seat_height_px' must be below 'body_px': she sits inside the tub")
 		if float(cart["creep_px"]) >= float(cart["speed_px"]):
 			errors.append("objects.json: 'minecart.creep_px' must be below 'speed_px': it is the last crawl to the station's buffer")
 		if float(data["lamp"]["break_seconds"]) < MIN_WINDOW_SECONDS:
