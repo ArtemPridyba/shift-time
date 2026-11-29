@@ -1,9 +1,9 @@
 {
 	"colors": {
-		"accent": "#BE32DC",
-		"core": "#F8DDFB",
-		"edge": "#5A0F6E",
-		"glyph": "#F8DDFB"
+		"accent": "#5A3CFF",
+		"core": "#DED8FD",
+		"edge": "#16008E",
+		"glyph": "#DED8FD"
 	},
 	"device": {
 		"offset_x_px": 22,

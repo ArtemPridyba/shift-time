@@ -34,7 +34,6 @@ extends AnimatableBody2D
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
 const BODY_COLOR := Color("#6b717a")
-const ACCENT_COLOR := Color("#7FE8FF")
 const CYCLE_LOOP := "loop"
 const CYCLE_ONCE := "once"
 
@@ -225,7 +224,7 @@ func _draw() -> void:
 		_draw_kit(plank, size)
 		return
 	draw_rect(Rect2(-size / 2.0, size), BODY_COLOR)
-	draw_rect(Rect2(Vector2(-size.x / 2.0 + 8.0, -size.y / 2.0), Vector2(size.x - 16.0, 6.0)), ACCENT_COLOR)
+	draw_rect(Rect2(Vector2(-size.x / 2.0 + 8.0, -size.y / 2.0), Vector2(size.x - 16.0, 6.0)), Content.time_colour())
 
 
 ## The gear on the platform rolls along its track: the travel over its radius.

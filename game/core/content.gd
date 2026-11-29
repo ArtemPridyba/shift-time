@@ -149,6 +149,27 @@ static func time_hud() -> Dictionary:
 	return data if data is Dictionary else {}
 
 
+## The time colour (D239): `colors` of time_hud.json as Colors, read once. accent is
+## the colour itself, core its light core, edge its dark edge (D86), glyph the arrow
+## on the gauntlet. Everything drawn in the time colour asks here, so one field in
+## the data recolours the heroine, her gauntlet, the HUD and the objects of time.
+const TIME_COLOUR_KEYS: Array[String] = ["accent", "core", "edge", "glyph"]
+static var _time_colours: Dictionary = {}
+
+
+static func time_colours() -> Dictionary:
+	if _time_colours.is_empty():
+		var colors: Variant = time_hud().get("colors")
+		for key: String in TIME_COLOUR_KEYS:
+			var value: Variant = colors.get(key) if colors is Dictionary else null
+			_time_colours[key] = Color.html(value) if value is String and Color.html_is_valid(value) else Color.WHITE
+	return _time_colours
+
+
+static func time_colour(key: String = "accent") -> Color:
+	return time_colours().get(key, Color.WHITE)
+
+
 static func art() -> Dictionary:
 	var data: Variant = load_json(ART_PATH)
 	return data if data is Dictionary else {}
@@ -829,9 +850,9 @@ static func validate_time_hud(data: Variant) -> PackedStringArray:
 	if not errors.is_empty():
 		return errors
 	var colors: Dictionary = data["colors"]
-	for key: String in ["accent", "core", "edge", "glyph"]:
+	for key: String in TIME_COLOUR_KEYS:
 		if not colors.get(key) is String or not Color.html_is_valid(colors[key]):
-			errors.append("time_hud.json: 'colors.%s' must be a color like \"#7FE8FF\"" % key)
+			errors.append("time_hud.json: 'colors.%s' must be a color like \"#RRGGBB\"" % key)
 	var device: Dictionary = data["device"]
 	for key: String in ["glyph_height_px", "stroke_px"]:
 		_check_range(errors, device, "device", key, 0.0, 1000.0, true)
