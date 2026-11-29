@@ -188,6 +188,7 @@
 		"objects": {
 			"ramp": { "keys": [[0, "flat"], [11, "flat"], [12, "up"]] },
 			"lift_rope": { "burn_seconds": 0.6 },
+			"stop_rope": { "burn_seconds": 2.2 },
 			"lift": { "rise_seconds": 1.0 },
 			"sprinkler": { "rain_seconds": 3, "spin_up_seconds": 0.42 }
 		},
