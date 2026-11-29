@@ -7,6 +7,7 @@ extends CanvasLayer
 ##   when she walks off; while she holds a jet item, «F» over her;
 ## - the wall stencils of the level (`stencils` of `data/controls.json`): almost
 ##   invisible, they light up while she stands in their zone.
+##   They are painted on the wall: in the room behind her, lit by its lamps.
 ## Signal yellow, never the time colour (D60). Above the darkness (layer 50),
 ## below the pause (90): the hint stays readable in a dark room.
 
@@ -46,7 +47,10 @@ func _ready() -> void:
 		var stencil := Stencil.new()
 		stencil.name = "Stencil%d" % _stencils.size()
 		stencil.setup(entry as Dictionary, look, _names, room)
-		add_child(stencil)
+		# Painted on the wall: in the room, behind her and every object, over
+		# the back wall only, lit by the room's lamps (Artem 29.11: the letters
+		# hid her when they were drawn over the world).
+		room.add_child.call_deferred(stencil)
 		_stencils.append(stencil)
 
 
@@ -156,8 +160,12 @@ class KeyCap extends Node2D:
 		draw_string(font, base, label, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_px, _color)
 
 
-## A stencil painted on the wall: lines of capitals, the first bigger.
+## A stencil painted on the wall: lines of capitals, the first bigger. It
+## lives in the room, just over the back wall (z WALL_Z), so she walks in
+## front of it.
 class Stencil extends Node2D:
+	const WALL_Z := -9
+
 	var lines := PackedStringArray()
 	var zone := Rect2()
 	var lit := 0.0
@@ -174,7 +182,8 @@ class Stencil extends Node2D:
 		var p: Array = entry.get("position", [0, 0])
 		var z: Array = entry.get("zone", [0, 0, 1, 1])
 		var to_global := (room as Node2D).global_transform if room is Node2D else Transform2D.IDENTITY
-		position = to_global * Vector2(float(p[0]), float(p[1]))
+		position = Vector2(float(p[0]), float(p[1]))
+		z_index = WALL_Z
 		zone = to_global * Rect2(float(z[0]), float(z[1]), float(z[2]), float(z[3]))
 		_dim = float(look.get("dim_alpha", 0.1))
 		_lit_alpha = float(look.get("lit_alpha", 0.75))
