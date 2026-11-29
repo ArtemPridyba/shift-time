@@ -553,8 +553,8 @@ static func problems(data: Variant, where: String, lamp_count: int) -> PackedStr
 	if not not_negative.call(d.get("quake_seconds")):
 		errors.append("%s: 'collapse.quake_seconds' must be a number from 0" % where)
 	var list: Variant = d.get("pieces")
-	if not list is Array or (list as Array).is_empty():
-		errors.append("%s: 'collapse.pieces' must list the falling pieces" % where)
+	if not list is Array:
+		errors.append("%s: 'collapse.pieces' must list the falling pieces (it may be empty, D234)" % where)
 	else:
 		for one: Variant in list:
 			var p: Dictionary = one if one is Dictionary else {}

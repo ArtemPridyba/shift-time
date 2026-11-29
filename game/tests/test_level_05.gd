@@ -1,23 +1,15 @@
 extends RefCounted
-## Tests of level 05 «Crane» (card docs/levels/05.md, D176, D215), one screen:
-## the crane rides down past the exit door, shut by a slab on two chains; a
-## little further the explosion tears the slab's left chain, but the crane is
-## below the door by then. Chunks of the ceiling fall behind it. Under Shift a
-## fallen chunk rises again; a jump from it into the crane under Shift makes
-## the crane hers (the pedal), Shift carries it to the door, letting go puts
-## it on its brake and the explosion opens the door. Also the rules of
-## `CollapsePlan` and `Collapse` the level uses (some, like act 1, only on
-## data of their own). The solutions in tests/solutions/level_05*.json play
-## the level and its wrong tries.
+## Tests of level 05 «Crane» (card docs/levels/05.md, D238), one screen: the
+## explosion of the crane throws burning scraps onto two ropes, rope A of the
+## slab over the exit door and rope B of the bridge over the pit; the fire
+## sensor's rain goes where the two-way valve points. Also the rules of the
+## ropes, the valve and the slab, and of `CollapsePlan` and `Collapse` (only
+## on data of their own: the level keeps just the crane and its explosion).
+## The solutions in tests/solutions/level_05*.json play the level and its
+## wrong tries.
 
 const LEVEL_PATH := "res://levels/level_05.tscn"
 const CELL := 64.0
-## The chunks of the ceiling: the top one she drops from into the crane, the
-## step to it (both fall into the pit) and the lift from the floor.
-const BOARD := 0
-const STEP := 1
-const LIFT := 2
-const CHUNKS: Array[int] = [BOARD, STEP, LIFT]
 ## The heroine's height (D112).
 const HEIGHT := 92.0
 ## The heroine's jump (D112): about her height up, about 2.3 cells across;
@@ -221,12 +213,17 @@ func test_collapse_without_a_pedal_a_jump_under_shift_does_not_make_the_crane_he
 func test_collapse_data_is_checked() -> void:
 	var entry := Content.level_for_scene(LEVEL_PATH)
 	var lamps: Array = (entry["world"] as Dictionary)["lamps"]
-	var good: Dictionary = entry["collapse"]
-	check(CollapsePlan.problems(good, "x", lamps.size()).is_empty(), "the level's collapse data has no problems: %s"
-		% CollapsePlan.problems(good, "x", lamps.size()))
+	var level: Dictionary = entry["collapse"]
+	check(CollapsePlan.problems(level, "x", lamps.size()).is_empty(), "the level's collapse data has no problems: %s"
+		% CollapsePlan.problems(level, "x", lamps.size()))
+	# Level 05 has no pieces and no gate any more (D238): the rules get some.
+	var good := level.duplicate(true)
+	good["pieces"] = [{"act": 3, "second": 0.5, "fall_seconds": 1.0, "kind": "sink"}]
+	good["gate"] = {"second": 0.2, "swing_seconds": 0.8}
+	check(CollapsePlan.problems(good, "x", lamps.size()).is_empty(), "a collapse with a piece and a gate has no problems")
 	var broken := good.duplicate(true)
-	broken["pieces"] = []
-	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "a collapse without pieces is reported")
+	broken["pieces"] = "none"
+	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "pieces that are no list are reported")
 	broken = good.duplicate(true)
 	(broken["pieces"][0] as Dictionary)["act"] = 2
 	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "a piece of act 2 is reported")
@@ -294,147 +291,154 @@ func test_collapse_plan_the_gate_swings_aside_after_the_third_quake() -> void:
 
 func test_level_05_is_one_screen() -> void:
 	var room := await _load()
-	var used := (room.get_node("Blocks") as TileMapLayer).get_used_rect()
-	check(used.size == Vector2i(30, 17), "the room is one screen, 30x17 cells: %s" % used.size)
-	await _free(room)
-
-
-func test_level_05_starts_from_the_effect() -> void:
-	# The prelude (D215): the empty crane has ridden down by itself, the
-	# explosion has opened the door, the chunks lie where they fell.
-	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
-	var plan := collapse.plan
-	check(plan.ride_start >= 0, "the crane sets off by itself")
-	check(collapse.ride >= plan.arrival() and collapse.is_open(), "when she comes in the crane is down and the door open, ride %d" % collapse.ride)
-	for k in CHUNKS:
-		check(collapse.piece_lies(k), "chunk %d lies where it fell" % k)
-	check(not collapse.piece_holds(BOARD) and not collapse.piece_holds(STEP), "the two chunks in the pit are out of play")
-	check(collapse.piece_holds(LIFT), "the one by the entrance lies on the floor")
-	var spawn := (room.get_node("SpawnPoint") as Node2D).position
-	check(spawn.x > collapse.rests[LIFT].end.x and spawn.x - collapse.rests[LIFT].end.x < 6.0 * CELL, "she comes in by it")
-	await _free(room)
-
-
-func test_level_05_the_door_is_on_the_crane_ledge_and_out_of_reach_otherwise() -> void:
-	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
 	var blocks := room.get_node("Blocks") as TileMapLayer
-	var zone := (room.get_node("Exit") as ExitZone).rect()
-	var solid := func(x: float, y: float) -> bool:
-		return blocks.get_cell_source_id(Vector2i(int(floor(x / CELL)), int(floor(y / CELL)))) != -1
-	# The doorway stands on the ledge: she walks in on its floor.
-	check(solid.call(zone.get_center().x, zone.end.y + 4.0) and not solid.call(zone.get_center().x, zone.end.y - 4.0),
-		"the door's sill is the ledge's floor")
-	# The crane waits flush with the ledge, by its end.
-	var crane := collapse.crane_rect
-	check(solid.call(crane.position.x - 4.0, crane.position.y + 4.0) and not solid.call(crane.position.x - 4.0, crane.position.y - 4.0),
-		"the crane waits level with the ledge, by its end")
-	var spawn := (room.get_node("SpawnPoint") as Node2D).position
-	check(spawn.y - zone.end.y > OUT_UP and absf(spawn.x - zone.get_center().x) > OUT_ACROSS, "the entrance is far from the door")
-	for k in CHUNKS:
-		var hang := collapse.pieces[k]
-		check(hang.position.x - crane.position.x > OUT_ACROSS, "hanging chunk %d is far from the ledge" % k)
+	check(blocks.get_used_rect().size == Vector2i(30, 17), "level 05 is one screen of 30x17 cells: %s" % blocks.get_used_rect())
 	await _free(room)
 
 
-func test_level_05_the_door_opens_only_when_the_crane_is_far_from_its_ledge() -> void:
+func test_level_05_the_effect_plays_before_her_eyes() -> void:
+	# D238: the prelude is short and the crane sets off a moment after she
+	# comes in. Before she can reach the valve, the rain has put rope A out
+	# short of the gate and rope B has burnt through: the bridge is gone.
 	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
-	var plan := collapse.plan
-	check((room.get_node("Exit") as ExitZone).get("_door") == collapse, "the slab locks the exit")
-	check(not plan.pedal, "the crane has no brake here: she only rides it")
-	var first_open := -1
-	for r in plan.ride_end:
-		if plan.gate_open(r) >= 1.0:
-			first_open = r
-			break
-	check(first_open > plan.act3_at, "the slab swings aside after the explosion, ride tick %d" % first_open)
-	collapse.restore_state({"clock": plan.clock_end, "ride": first_open - 1, "calm": -1, "brake": -1})
-	check(not collapse.is_open(), "the door is shut a tick before")
-	var load_rect := collapse.crane_load_rect()
-	check(load_rect.position.x - collapse.crane_rect.end.x > OUT_ACROSS,
-		"when the door opens the crane is far from the ledge: whoever rides it is carried away")
-	collapse.restore_state({"clock": plan.clock_end, "ride": first_open, "calm": -1, "brake": -1})
-	check(collapse.is_open(), "then it is open")
+	var rope_a := room.get_node("RopeA") as FireRope
+	var rope_b := room.get_node("RopeB") as FireRope
+	var bridge := room.get_node("Bridge") as RopeBridge
+	check(rope_a.is_whole() and rope_a.char_ticks == 0 and not bridge.rope_broken(), "at the start nothing has burnt yet")
+	await _ticks(TICKS_PER_SECOND)
+	check(rope_a.char_ticks == 0, "a second in, the ropes are still whole: she sees the crane set off")
+	await _ticks(4 * TICKS_PER_SECOND)
+	check(rope_a.is_whole() and rope_a.charred_fraction() > 0.5 and rope_a.charred_fraction() < 1.0,
+		"rope A was put out more than halfway, %.2f" % rope_a.charred_fraction())
+	check(rope_b.is_broken(), "rope B burnt through")
+	check(bridge.is_up(), "the bridge has dropped into the pit")
+	check(not (room.get_node("Slab") as RopeSlab).is_open(), "the gate stays shut")
 	await _free(room)
 
 
-func test_level_05_the_top_chunk_hangs_out_of_reach_of_the_crane_and_falls_behind_it() -> void:
+func test_level_05_the_pit_needs_the_bridge_and_the_gate_bars_the_door() -> void:
 	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
-	var plan := collapse.plan
-	for k in CHUNKS:
-		var hang := collapse.pieces[k]
-		var falls := plan.act3_at + int(plan.pieces[k]["at"])
-		var passes_under := false
-		for r in range(plan.ride_delay, plan.arrival() + 1):
-			var crane := plan.crane_pose(r, collapse.crane_travel, 0.0)
-			var load_rect := Rect2(collapse.crane_rect.position + (crane["at"] as Vector2), collapse.crane_rect.size)
-			var gap := maxf(hang.position.x - load_rect.end.x, load_rect.position.x - hang.end.x)
-			if gap < JUMP_ACROSS:
-				check(load_rect.position.y - hang.position.y > OUT_UP,
-					"hanging chunk %d is out of reach from the crane (ride %d)" % [k, r])
-			if gap < 0.0:
-				check(load_rect.position.y - hang.end.y > HEIGHT + 8.0,
-					"she has room to ride under hanging chunk %d (ride %d)" % [k, r])
-				passes_under = passes_under or r < falls
-		check(passes_under == (k != LIFT), "the chunks over the rail still hang when the crane passes under them, the lift does not (chunk %d)" % k)
-		# Nothing falls onto the crane on its way: whoever rides it is never stopped.
-		for r in range(falls, plan.ride_end + 1):
-			var crane := plan.crane_pose(r, collapse.crane_travel, 0.0)
-			var load_rect := Rect2(collapse.crane_rect.position + (crane["at"] as Vector2), collapse.crane_rect.size)
-			var y := lerpf(hang.position.y, collapse.rests[k].position.y, plan.way(k, plan.clock_end, r))
-			var body := Rect2(load_rect.position - Vector2(0.0, HEIGHT), Vector2(load_rect.size.x, HEIGHT))
-			check(not Rect2(Vector2(hang.position.x, y), hang.size).intersects(body),
-				"falling chunk %d misses the crane and whoever rides it (ride %d)" % [k, r])
+	var bridge := room.get_node("Bridge") as RopeBridge
+	var gap := 15.0 * CELL - 6.0 * CELL
+	check(gap > OUT_ACROSS, "the pit between the ledge and the gallery is far too wide to jump: %.0f px" % gap)
+	check(is_equal_approx(bridge.width, gap), "the bridge spans it")
+	var gate := (room.get_node("Slab") as RopeSlab).gate_rect
+	var exit := room.get_node("Exit") as ExitZone
+	check(room.has_node("Exit/ExitDoor") and room.has_node("Exit/Beacon"), "the exit is a pressure door with its beacon")
+	check(gate.end.y == 9.0 * CELL and gate.size.y > OUT_UP and gate.position.x > exit.rect().end.x
+		and gate.end.x < 6.0 * CELL, "the gate stands on the ledge between the pit and the door, too high to jump")
 	await _free(room)
 
 
-func test_level_05_the_chunks_are_a_stair_from_the_floor_to_the_top_one() -> void:
+func test_level_05_the_rains_cover_their_ropes() -> void:
+	# Rope A runs along the roof over the pipes, dry, and goes down through
+	# rain A to the slab; rope B hangs in rain B; rain B never touches A.
 	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
-	var plan := collapse.plan
-	var order: Array[int] = [LIFT, STEP, BOARD]
-	for i in range(1, order.size()):
-		var from := collapse.pieces[order[i - 1]]
-		var to := collapse.pieces[order[i]]
-		check(from.position.x - to.end.x <= JUMP_ACROSS and from.position.y - to.position.y < JUMP_UP,
-			"from hanging chunk %d she jumps onto %d" % [order[i - 1], order[i]])
-	# The lift lies before the crane comes over it, and rises after it has
-	# gone: it never takes her to the crane itself.
-	var hang := collapse.pieces[LIFT]
-	var rest := collapse.rests[LIFT]
-	for r in range(plan.act3_at, plan.arrival() + 1):
-		var crane := plan.crane_pose(r, collapse.crane_travel, 0.0)
-		var load_rect := Rect2(collapse.crane_rect.position + (crane["at"] as Vector2), collapse.crane_rect.size)
-		var lift_top := lerpf(hang.position.y, rest.position.y, plan.way(LIFT, plan.clock_end, r))
-		if hang.position.x - load_rect.end.x < OUT_ACROSS:
-			check(lift_top - load_rect.position.y > OUT_UP,
-				"when the crane comes near the lift, the lift is far below it (ride %d)" % r)
+	var rope_a := room.get_node("RopeA") as FireRope
+	var rope_b := room.get_node("RopeB") as FireRope
+	var rain_a := _rain(room.get_node("SprinklerA") as Sprinkler)
+	var rain_b := _rain(room.get_node("SprinklerB") as Sprinkler)
+	check(not rain_a.has_point(rope_a.to_global(rope_a.point_at(0.5))), "rain A misses rope A halfway along the roof")
+	check(rain_a.has_point(rope_a.to_global(rope_a.point_at(0.9))), "rain A covers rope A just before the slab")
+	for k in 11:
+		var f := float(k) / 10.0
+		check(not rain_b.has_point(rope_a.to_global(rope_a.point_at(f))), "rain B never touches rope A (%.1f)" % f)
+		check(not rain_a.has_point(rope_b.to_global(rope_b.point_at(f))), "rain A never touches rope B (%.1f)" % f)
+	check(rain_b.has_point(rope_b.to_global(rope_b.point_at(0.3))), "rain B covers rope B")
 	await _free(room)
 
 
-func test_level_05_from_the_floor_the_crane_is_out_of_reach() -> void:
-	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
-	var end := Rect2(collapse.crane_rect.position + collapse.crane_travel, collapse.crane_rect.size)
-	var floor_y := (room.get_node("SpawnPoint") as Node2D).position.y
-	check(floor_y - end.position.y > OUT_UP, "from the floor the crane at the end of its rail is out of reach")
-	check(collapse.rests[LIFT].position.y - end.position.y > OUT_UP, "from the fallen chunk too")
-	check(end.position.x - collapse.rests[LIFT].end.x > 0.5 * CELL, "and she can jump onto the chunk clear of the crane over her head")
-	await _free(room)
+func test_rope_lit_by_an_explosion_burns_once_and_stays_black_where_it_burnt() -> void:
+	var rope := FireRope.new()
+	rope.points = PackedVector2Array([Vector2(0, -900), Vector2(400, -900)])
+	rope.apply_settings({"ignite_seconds": 1, "burn_seconds": 2})
+	_tree.root.add_child(rope)
+	var at := rope.ignite_tick
+	rope.simulate_tick(at - 1)
+	check(rope.is_whole(), "whole before the scrap lands")
+	rope.simulate_tick(at)
+	check(rope.is_burning(), "the scrap lights it on its frame")
+	for k in 30:
+		rope.simulate_tick(at + 1 + k)
+	var charred := rope.charred_fraction()
+	rope.burn = -1
+	check(charred > 0.0 and is_equal_approx(rope.charred_fraction(), charred), "put out, it stays black where it burnt")
+	rope.simulate_tick(at + 40)
+	check(rope.is_whole(), "it is not lit again later")
+	rope.restore_state({"burn": 10})
+	check(rope.char_ticks == 10, "an old frame without 'char' is black up to its fire")
+	rope.free()
 
 
-func test_level_05_the_crane_stays_by_the_floor() -> void:
-	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
-	collapse.restore_state({"clock": collapse.plan.clock_end, "ride": collapse.plan.ride_end, "calm": -1, "brake": -1})
-	check(not collapse.plan.crane_down(collapse.ride), "the crane never falls: she can always try again")
-	check(collapse.plan.can_brake(collapse.ride), "and at the end of its rail it can still be put on its brake")
-	check(collapse.plan.ride_end < 60 * TICKS_PER_SECOND, "its counter stops once all is down, ride %d" % collapse.plan.ride_end)
-	check(collapse.plan.slowness(collapse.plan.act3_at + 60) == 0.0, "the world keeps its tempo")
-	await _free(room)
+func test_two_way_valve_sends_the_rain_to_one_sprinkler() -> void:
+	var room := Node2D.new()
+	_tree.root.add_child(room)
+	var rope := FireRope.new()
+	rope.object_id = "r"
+	rope.points = PackedVector2Array([Vector2(0, -900), Vector2(400, -900)])
+	room.add_child(rope)
+	var valve: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
+	valve.object_id = "v"
+	room.add_child(valve)
+	var to_a := Sprinkler.new()
+	var to_b := Sprinkler.new()
+	for pair: Array in [[to_a, false], [to_b, true]]:
+		var spr: Sprinkler = pair[0]
+		spr.rope_sensor_ids = PackedStringArray(["r"])
+		spr.valve_id = "v"
+		spr.valve_on = pair[1]
+		spr.size = Vector2(64, 64)
+		room.add_child(spr)
+	for k in 5:
+		to_a.simulate_tick(k)
+		to_b.simulate_tick(k)
+	check(not to_a.powered and to_a.flow == 0, "no fire, no rain")
+	rope.burn = 0
+	for k in 120:
+		to_a.simulate_tick(k)
+		to_b.simulate_tick(k)
+	check(to_a.powered and to_b.powered, "the sensor sees the burning rope and powers both")
+	check(to_a.flow == Sprinkler.FLOW_MAX and to_b.flow == 0, "the valve sends the water to A only")
+	valve.on = true
+	for k in 120:
+		to_a.simulate_tick(k)
+		to_b.simulate_tick(k)
+	check(to_a.flow == 0 and to_b.flow == Sprinkler.FLOW_MAX, "turned, it sends the water to B only")
+	room.free()
+
+
+func test_gate_flies_up_once_its_rope_has_burnt_through() -> void:
+	var room := Node2D.new()
+	_tree.root.add_child(room)
+	var rope := FireRope.new()
+	rope.object_id = "r"
+	rope.points = PackedVector2Array([Vector2(0, 0), Vector2(100, 0)])
+	room.add_child(rope)
+	var gate := RopeSlab.new()
+	gate.rope_id = "r"
+	gate.gate_rect = Rect2(0, 0, 40, 180)
+	gate.rise_px = 190.0
+	room.add_child(gate)
+	var opened := [false]
+	gate.opened.connect(func() -> void: opened[0] = true)
+	gate.simulate_tick(0)
+	var her := Rect2(-10, 90, 44, 90)
+	check(gate.fall == -1 and not gate.is_open(), "the gate stands while its rope holds")
+	rope.burn = rope.burn_ticks
+	for k in 200:
+		gate.simulate_tick(k)
+	check(gate.is_open() and opened[0], "then it flies up and the way is free")
+	check(gate.rect_at(gate.fall).end.y < her.position.y, "up under the roof, she walks under it")
+	check(gate.blocks_player_at({"fall": -1}, her), "brought down onto her it would crush her: the world waits")
+	check(not gate.blocks_player_at({"fall": gate.fall}, her), "up, it does not")
+	gate.restore_state({"fall": -1})
+	check(not gate.is_open(), "an earlier frame shuts it again")
+	room.free()
+
+
+## Where a sprinkler's rain falls at full flow, global px.
+func _rain(sprinkler: Sprinkler) -> Rect2:
+	return Rect2(sprinkler.global_position - Vector2(sprinkler.size.x / 2.0, 0.0), sprinkler.size)
 
 
 func _load() -> Node:
