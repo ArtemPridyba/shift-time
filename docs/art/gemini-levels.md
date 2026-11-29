@@ -266,6 +266,18 @@ Lamps hang over the entrance, over the bottom of R, over the walkway, over M and
 
 Дальше — общие запросы раздела 1: «стиль» (приложить `raw/f1_room_v1.jpg`), «4K», «Ф-т» (тёмная версия). Предметы этого уровня — код, П-запросы пока не нужны.
 
+**Попытка 1 (29.11, `raw/g09_room_v1.jpg`):** по местам почти точно (полы, баки, ступени, проёмы — в пределах трети клетки), но плоская, как фасад: всё в одной плоскости, кирпич стены переходит прямо в фундамент, у полов нет верхней грани, конусы света — треугольники на стене, баки — рамки в стене. У уровня 01 объём дают: два плана (ближний срез и дальняя стена за тёмным воздухом), верхние грани полов, свет пятнами на полу, чернота под полом. Отсюда запрос «объём» — в том же чате, приложить `raw/f1_room_v1.jpg`:
+
+```text
+Keep the layout of the first picture exactly: every floor edge, tank, step, doorway and the tower stay where they are, the same size. But it is too flat, like a painted facade. Repaint it with real depth, like the second image, the first room of the same game:
+- Two planes. The near plane is a cut-away cross-section: the floors, the walkway, the ledge, the tanks and the tower. The far plane is the back wall of the hall, several metres behind, darker and hazier, separated from the near plane by dark air and dust. Between them we see the dark floor of the hall going back into depth, with dim silhouettes of old machinery and columns in the gloom.
+- A slight view from above: every floor, the walkway, the ledge, the tank rims and the top of the tower show their top face as a strip going back into depth, about a quarter of a cell deep, lit by the lamps, with a darker front edge; the walking line stays where it is now. The tanks are open pits: we look into them and see their far inner wall and their bottom as a surface going back, not a frame on a wall.
+- Light with volume: each lamp throws a beam through dusty air that lands as a bright pool on the floor or on the tank bottom under it; the light falls off fast; the back wall gets only a faint glow; the corners and everything below the floors sink into near black.
+- Below the floors there is no brick facade: it is the cut face of the foundation, massive dark concrete and rubble in deep shadow, plain and darker than the hall.
+- The tower at the right is a solid block like the block at the right of the second image: a lit top face and a front face with rust streaks.
+Keep the arched windows, trusses, cables and colours. Paint no lamps, no water, no floats, no valves, no pumps, no pipes, no door leaf, no people, no text.
+```
+
 ## 3. Что делает Claude Code, когда картинка готова
 
 - Проверка: `python3 tools/gemini_scheme.py level_NN --check raw/…jpg [--part K]`.
