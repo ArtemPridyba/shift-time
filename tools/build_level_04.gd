@@ -102,15 +102,18 @@ const SWITCHES := [
 ]
 ## The walkway's top, where the tie rods meet the plates, in cells.
 const WALKWAY_Y := 7.0
-## The press under the roof of the hall (D219): a door on its own loop, out of
-## reach, locked until the launch of the cart starts it by the same pull. From
-## then on it pounds all the time and keeps the room moving, so its history
-## never stands still: a still stretch is one frame, and Shift would skip it at
-## once, back past her steps on the plates. Under Shift it pounds backwards.
-## Dressed as a drop press (`objects/press.gd`): its housing hangs from the
-## roof, the ram rises into it and falls onto an anvil above her jump.
-const PRESS_CELLS := Rect2(13.0, 2.0, 1.0, 1.5)
-const PRESS_TRAVEL := 1.0
+## The metronome (D219, D234): a door on its own loop hidden in the roof, out
+## of sight and reach (`objects/metronome.gd`), locked until the launch of the
+## cart starts it by the same pull. From then on it moves all the time, so the
+## room's history never stands still: a still stretch is one frame, and Shift
+## would skip it at once, back past her steps on the plates.
+const METRONOME_CELLS := Rect2(13.0, 0.0, 1.0, 1.5)
+const METRONOME_TRAVEL := 0.5
+## The factory clock on the wall of the hall over the walkway, in cells, and
+## its size against the clock of level 01: its hands show the world time, so
+## under Shift they run back.
+const CLOCK_CELL := Vector2(13.5, 3.7)
+const CLOCK_SCALE := 1.6
 ## The barrier at the end of the walkway over the park, in cells (D192): it
 ## stands while the cart is away, so nobody steps into the empty shaft.
 const GATE_CELLS := Rect2(25.6, 4.5, 0.4, 2.5)
@@ -225,22 +228,27 @@ func _initialize() -> void:
 		var cell: Vector2 = one["cell"]
 		plate.position = Vector2((cell.x + PLATE_CELLS / 2.0) * CELL, cell.y * CELL)
 		_own(root, plate)
-	var press: Door = (load("res://objects/door.tscn") as PackedScene).instantiate()
-	press.set_script(load("res://objects/press.gd"))
-	press.object_id = "press"
-	press.name = "Press"
-	press.travel = PRESS_TRAVEL * CELL
-	press.height = PRESS_CELLS.size.y * CELL
-	press.width = PRESS_CELLS.size.x * CELL
-	press.position = (PRESS_CELLS.position + PRESS_CELLS.size / 2.0) * CELL
-	_own(root, press)
+	var metronome: Door = (load("res://objects/door.tscn") as PackedScene).instantiate()
+	metronome.set_script(load("res://objects/metronome.gd"))
+	metronome.object_id = "metronome"
+	metronome.name = "Metronome"
+	metronome.travel = METRONOME_TRAVEL * CELL
+	metronome.height = METRONOME_CELLS.size.y * CELL
+	metronome.width = METRONOME_CELLS.size.x * CELL
+	metronome.position = (METRONOME_CELLS.position + METRONOME_CELLS.size / 2.0) * CELL
+	_own(root, metronome)
+	var clock := WallClock.new()
+	clock.name = "Clock"
+	clock.position = CLOCK_CELL * CELL
+	clock.scale = Vector2.ONE * CLOCK_SCALE
+	_own(root, clock)
 	var cart := Minecart.new()
 	cart.name = "Minecart"
 	cart.rails_path = NodePath("../Rails")
 	cart.park_segment = "ramp"
 	cart.position = PARK * CELL
 	cart.gate_rect = Rect2(GATE_CELLS.position * CELL, GATE_CELLS.size * CELL)
-	cart.starts_on_launch = PackedStringArray(["press"])
+	cart.starts_on_launch = PackedStringArray(["metronome"])
 	_own(root, cart)
 
 	var exit: ExitZone = (load("res://objects/exit_zone.tscn") as PackedScene).instantiate()

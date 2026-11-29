@@ -64,7 +64,6 @@
 	"ui": { "move": "ui_move", "move_gap_seconds": 0.15, "click": "ui_click", "level_done": "level_done" },
 	"objects": {
 		"Door": [{ "field": "open", "kind": "move", "loop": "door_move", "stop": "door_stop" }],
-		"Press": [{ "field": "open", "kind": "move", "stop": "door_stop", "pitch": 0.6, "db": -12.0 }],
 		"Shutter": [{ "field": "closed", "kind": "move", "loop": "door_move", "stop": "door_stop", "pitch": 1.15 }],
 		"MovingPlatform": [{ "field": "position", "kind": "move", "loop": "platform_move", "stop": "platform_stop" }],
 		"CounterweightCage": [{ "field": "rise", "kind": "move", "loop": "platform_move", "stop": "platform_stop", "pitch": 0.85 }],

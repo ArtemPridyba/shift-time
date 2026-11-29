@@ -185,23 +185,6 @@
   },
   "kit_objects": {
     "_about": "Objects of a level dressed from the Night shop kit (task Д4): pictures by name from world.textures, sizes in room pixels. A mechanism turns by the recorded travel of its object; the exit door, the clock and the beacon keep no history.",
-    "press": {
-      "_about": "The drop press under the roof of level 04 (objects/press.gd, D219): housing_px tall and housing_width_px wide riveted housing under the roof (frame_px, rivet_px, rivet_step_px), the ram's rod_px rod and head_px x head_width_px head, two guide_px rods guide_x_px either side of the centre down to the anvil_px x anvil_width_px anvil it strikes; a wheel_px flywheel turns wheel_turns times per stroke.",
-      "housing_px": 36,
-      "housing_width_px": 120,
-      "frame_px": 6,
-      "rivet_px": 2.5,
-      "rivet_step_px": 14,
-      "rod_px": 16,
-      "head_px": 30,
-      "head_width_px": 60,
-      "guide_px": 6,
-      "guide_x_px": 40,
-      "anvil_px": 16,
-      "anvil_width_px": 96,
-      "wheel_px": 30,
-      "wheel_turns": 1.0
-    },
     "shutter": {
       "blade_region": [0, 96, 64, 256],
       "painted_blade_region": [0, 0, 64, 512],
