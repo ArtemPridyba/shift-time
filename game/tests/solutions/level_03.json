@@ -8,9 +8,9 @@
 		{ "actions": ["rewind", "move_right"], "ticks": 72 },
 		{ "actions": [], "ticks": 100 },
 		{ "actions": ["move_right"], "ticks": 20 },
-		{ "actions": ["rewind", "move_right"], "ticks": 22 },
-		{ "actions": ["rewind", "move_left"], "ticks": 20 },
-		{ "actions": [], "ticks": 240 },
+		{ "actions": ["rewind", "move_right"], "ticks": 24 },
+		{ "actions": ["rewind", "move_left"], "ticks": 24 },
+		{ "actions": [], "ticks": 260 },
 		{ "actions": ["move_right"], "ticks": 600 }
 	]
 }

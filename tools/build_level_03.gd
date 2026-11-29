@@ -14,9 +14,12 @@ extends SceneTree
 ## mezzanine; it lights a torch that went out again. The lit rope burns
 ## through fast and the weight pulls the lift up to the mezzanine. Over the
 ## mezzanine the fire detector and its sprinklers with their tank guard a
-## stock of wooden crates: a burning torch under it starts the rain while the
-## tank is full. Among the crates the cleat of the shaft cage's stop rope
-## (D235): lit under an armed
+## stock of wooden crates: fire under it, a torch or anything burning, starts
+## the rain while the tank is full and time runs forward; under Shift it sees
+## nothing. One crate of shavings catches from a torch: lit under Shift, it
+## burns again in the replay and the detector rains on it, emptying the tank
+## while she waits outside with her torch dry. Among the crates the cleat of
+## the shaft cage's stop rope (D235): lit under an armed
 ## detector, the rain puts it out; one rain empties the tank and the detector
 ## lets fire pass until it has filled again. The cage waits at the bottom of
 ## the shaft and its weight pulls it up to the gallery and the exit once the
@@ -96,7 +99,12 @@ const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.9 * 64),
 const STAND_PX := 28.0
 ## The stock the detector guards (decoration, D235): crates on pallets on the
 ## mezzanine either side of the cage rope's cleat, in cells.
-const STOCK_PILES := [Vector2(19.2, 20.9), Vector2(22.2, 23.8)]
+const STOCK_PILES := [Vector2(20.2, 21.1), Vector2(22.2, 23.8)]
+## The crate of shavings a torch sets burning: its bottom middle, in cells
+## (inside the rain, so in normal time a torch there is seen first), and its
+## size in pixels.
+const CRATE_X := 19.7
+const CRATE_SIZE := Vector2(40.0, 36.0)
 ## The sprinklers' feed: a riser from the pipe's right end up into the roof.
 const RISER_X := 23.85 * 64
 ## The fire detector and its sprinklers over the mezzanine: the pipe's height
@@ -225,6 +233,12 @@ func _initialize() -> void:
 		store.width_px = (span.y - span.x) * CELL
 		store.warning_sign = i == 0
 		_own(root, store)
+	var crate := BurningCrate.new()
+	crate.name = "Crate"
+	crate.object_id = "crate"
+	crate.foot = Vector2(CRATE_X * CELL, deck_y)
+	crate.size = CRATE_SIZE
+	_own(root, crate)
 	_box(root, "SprinklerRiser", Rect2(RISER_X - 4.0, 2.0 * CELL, 8.0, PIPE_Y - 2.0 * CELL), Color("#5a6068"))
 
 	var sprinkler := Sprinkler.new()

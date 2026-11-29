@@ -29,10 +29,12 @@ extends Node2D
 ## A level can give it a fire detector instead (level 03 «Нить», D178):
 ## `torch_sensor` (an export) watches the rain's own span, and a burning
 ## torch in the hands that comes into it powers the sprinkler through
-## `apply_change` (group `torch_lightable`), like a rope: at the head it is
-## recording, left of the head interference. So under Shift the detector sees
-## her and its lamp lights, but the rain comes only once time runs forward
-## from that frame again. `rain_seconds` (level settings, real seconds) shuts
+## `apply_change` (group `torch_lightable`), like a rope — only while time
+## runs forward (D235): under Shift the detector replays like the rest of the
+## room and sees nothing. At the head it also sees any fire in its watch: a
+## burning `FireRope` (a rope, a crate) whose fire is inside the span powers
+## it. So a crate lit under Shift burns again in the replay, the detector sees
+## it then, and the rain comes for a fire the player can see. `rain_seconds` (level settings, real seconds) shuts
 ## it again after that long, and the detector is armed once more.
 ## `spin_up_seconds` in the settings overrides the one in objects.json.
 ##
@@ -88,6 +90,8 @@ var _rain_ticks := 0
 var _start_tick := 0
 ## The first world frame the rain is shut again; -1 never.
 var _stop_tick := -1
+## +1 while time runs forward, -1 under Shift (from TimeManager).
+var _direction := 1
 ## Water in the detector's tank, 0..FLOW_MAX (only with `refill_seconds`).
 var tank := FLOW_MAX
 ## Ticks an empty tank takes to fill; 0: no tank.
@@ -154,6 +158,9 @@ func restore_state(state: Dictionary) -> void:
 func simulate_tick(tick: int) -> void:
 	if not powered and sensor_fires():
 		powered = true
+	if torch_sensor and not powered and is_armed() and fire_in_watch():
+		powered = true
+		run = 0
 	if powered and _rain_ticks > 0:
 		run += 1
 		if has_tank():
@@ -182,8 +189,22 @@ func sensor_fires() -> bool:
 	return false
 
 
-func on_time_direction_changed(_direction: int) -> void:
-	pass
+func on_time_direction_changed(direction: int) -> void:
+	_direction = direction
+
+
+## True while a burning rope or crate has its fire inside the detector's watch.
+func fire_in_watch() -> bool:
+	if not is_inside_tree():
+		return false
+	var watch := light_rect()
+	var room := get_parent()
+	for node in get_tree().get_nodes_in_group("torch_lightable"):
+		if node is FireRope and room.is_ancestor_of(node):
+			var rope := node as FireRope
+			if rope.is_burning() and watch.has_point(rope.to_global(rope.fire_point())):
+				return true
+	return false
 
 
 ## The detector's watch in global pixels: the rain's span from the pipe down.
@@ -194,7 +215,7 @@ func light_rect() -> Rect2:
 ## What a burning torch in the detector's watch changes: it powers an armed
 ## sprinkler, once per contact.
 func torch_change() -> Dictionary:
-	if not torch_sensor or powered or not is_armed():
+	if not torch_sensor or powered or not is_armed() or _direction < 0:
 		return {}
 	return {"powered": true, "run": 0}
 

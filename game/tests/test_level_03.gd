@@ -576,32 +576,63 @@ func test_level_03_detector_puts_out_the_torch_in_normal_time() -> void:
 	await _free(room)
 
 
-func test_level_03_under_shift_the_rain_still_puts_out_the_cage_rope() -> void:
+func test_level_03_under_shift_the_detector_sees_nothing_but_the_replayed_fire() -> void:
 	var room := await _take_torch()
 	var torch: Torch = room.get_node("Torch")
 	var rain: Sprinkler = room.get_node("Sprinkler")
 	var player: Player = room.get_node("Player")
 	var stop: FireRope = room.get_node("StopRope")
+	var crate: FireRope = room.get_node("Crate")
 	var zone := rain.light_rect()
 	var seen := false
 	var dry := true
-	var lit := false
+	var crate_lit := false
+	var rope_lit := false
 	Input.action_press("rewind")
 	Input.action_press("move_right")
 	while player.position.x < zone.end.x + 30.0:
 		await _ticks(1)
 		seen = seen or rain.powered
 		dry = dry and rain.flow == 0
-		lit = lit or stop.is_burning()
+		crate_lit = crate_lit or crate.is_burning()
+		rope_lit = rope_lit or stop.is_burning()
 	Input.action_release("move_right")
 	Input.action_release("rewind")
-	check(seen and lit, "under Shift the detector sees her torch and the torch lights the cage's rope")
-	check(dry and torch.lit, "no rain falls while the world runs back")
-	await _ticks(60)
-	check(rain.is_raining(), "time running forward reaches the frame she was seen in: the rain comes")
+	check(not seen and dry, "under Shift the detector replays with the room and sees nothing (D235)")
+	check(crate_lit and rope_lit and torch.lit, "under Shift the torch lights the crate, then the cage's rope (which cuts the crate's branch)")
+	var ticks := 0
+	while not rain.is_raining() and ticks < 120:
+		await _ticks(1)
+		ticks += 1
+	check(rain.is_raining(), "time running forward: the rope burns again, the detector sees its fire and rains")
 	check(torch.lit, "she is past the rain, the torch burns on")
-	check(stop.is_whole(), "but the detector saw her after she lit the rope: the rope is whole, nothing burns it")
+	await _ticks(60)
+	check(stop.is_whole() and not crate.is_burning(), "the rain puts out the rope and the crate")
 	await _free(room)
+
+
+func test_detector_sees_fire_in_its_watch_only_while_time_runs_forward() -> void:
+	var holder := Node2D.new()
+	_tree.root.add_child(holder)
+	var rain := Sprinkler.new()
+	rain.torch_sensor = true
+	rain.size = Vector2(200, 300)
+	rain.position = Vector2(100, 0)
+	holder.add_child(rain)
+	var rope := FireRope.new()
+	rope.points = PackedVector2Array([Vector2(60, 200), Vector2(400, 200)])
+	holder.add_child(rope)
+	rain.on_time_direction_changed(-1)
+	check(rain.torch_change().is_empty(), "under Shift a torch in the watch sets nothing off")
+	rain.on_time_direction_changed(1)
+	check(not rain.torch_change().is_empty(), "in normal time a torch in the watch sets it off")
+	rain.simulate_tick(0)
+	check(not rain.powered, "a whole rope is no fire")
+	rope.restore_state({"burn": 0})
+	rain.simulate_tick(1)
+	check(rain.powered, "a burning rope with its fire in the watch sets it off at the head")
+	holder.queue_free()
+	await _tree.process_frame
 
 
 func test_level_03_rain_puts_out_the_cage_rope_lit_under_an_armed_detector() -> void:
@@ -782,25 +813,27 @@ func _on_the_bridge_with_the_torch() -> Node:
 	return room
 
 
-## Up on the mezzanine with the burning torch: under Shift into the detector's
-## watch and out again, then time runs forward and the rain falls without
-## her, emptying the tank; the torch stays dry (D235).
+## Up on the mezzanine with the burning torch: under Shift to the crate of
+## shavings (it catches) and out of the detector's watch again; time runs
+## forward, the crate burns again, the detector rains on it without her,
+## emptying the tank; the torch stays dry (D235).
 func _empty_the_tank() -> Node:
 	var room := await _take_torch()
 	var rain: Sprinkler = room.get_node("Sprinkler")
 	var torch: Torch = room.get_node("Torch")
 	var player: Player = room.get_node("Player")
 	var zone := rain.light_rect()
+	var crate: FireRope = room.get_node("Crate")
 	Input.action_press("rewind")
-	await _walk_until("move_right", func() -> bool: return rain.powered)
+	await _walk_until("move_right", func() -> bool: return crate.is_burning())
 	await _walk_until("move_left", func() -> bool: return not zone.grow(30.0).intersects(torch.flame_rect()))
 	Input.action_release("rewind")
-	check(torch.lit and not rain.is_raining(), "under Shift the detector saw her, no rain on her")
+	check(torch.lit and not rain.is_raining(), "under Shift she lit the crate and walked out, no rain on her")
 	var ticks := 0
 	while not rain.is_raining() and ticks < 120:
 		await _ticks(1)
 		ticks += 1
-	check(rain.is_raining() and torch.lit and player.position.x < zone.position.x, "time running forward: the rain falls without her")
+	check(rain.is_raining() and torch.lit and player.position.x < zone.position.x, "time running forward: the crate burns again, the detector sees it and rains without her")
 	ticks = 0
 	while (rain.powered or rain.flow > 0) and ticks < 400:
 		await _ticks(1)
