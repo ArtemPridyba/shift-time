@@ -13,6 +13,11 @@ extends Node2D
 ## `points` is the rope in the parent's pixels (the node stays at the room's
 ## origin), from the end the torch lights to the far end.
 ##
+## With `post_bottom_y` the lit end is a cleat on a post (level 03 v4, D235):
+## a steel post down to that height, a signal-yellow cleat (D65: what the
+## player uses is yellow) with the rope wound on it and a frayed fuse end
+## sticking up, ringed by a faint pulse while it can be lit. Decoration only.
+##
 ## State recorded: { "burn": int } — -1 whole, 0..burn ticks burning, at
 ## `burn_ticks` broken.
 ##
@@ -23,10 +28,14 @@ const CHAR_COLOR := Color("#2a2420")
 const EMBER_COLOR := Color("#ff8a3d")
 const FLAME_COLOR := Color("#ffc46b")
 const CLEAT_COLOR := Color("#3a3c40")
+## Signal yellow, as the lift's floor: the player lights this end.
+const CLEAT_YELLOW := Color("#d9b400")
 
 @export var object_id := "rope"
 ## The rope from the end the torch lights to the far end, in the parent's pixels.
 @export var points := PackedVector2Array()
+## The post's foot under the lit end, parent's pixels; 0: a plain small cleat.
+@export var post_bottom_y := 0.0
 
 var burn := -1
 var burn_ticks := 180
@@ -84,7 +93,7 @@ func blocks_player_at(_state: Dictionary, _player_rect: Rect2) -> bool:
 func on_world_tick(tick: int, _recorded: bool) -> void:
 	if tick != _clock:
 		_clock = tick
-		if is_burning():
+		if is_burning() or (post_bottom_y > 0.0 and is_whole()):
 			queue_redraw()
 
 
@@ -162,7 +171,10 @@ func is_wet() -> bool:
 func _draw() -> void:
 	if points.size() < 2:
 		return
-	draw_rect(Rect2(points[0] - Vector2(6.0, 4.0), Vector2(12.0, 8.0)), CLEAT_COLOR)
+	if post_bottom_y > points[0].y:
+		_draw_cleat()
+	else:
+		draw_rect(Rect2(points[0] - Vector2(6.0, 4.0), Vector2(12.0, 8.0)), CLEAT_COLOR)
 	if is_broken():
 		# Two loose ends: a charred stub at the cleat, one hanging at the far end.
 		var stub := points[0].lerp(points[1], minf(20.0 / maxf(points[0].distance_to(points[1]), 1.0), 1.0))
@@ -193,3 +205,27 @@ func _draw() -> void:
 		var h := 14.0 + sin(t * 23.0) * 4.0
 		draw_circle(at, 6.0, EMBER_COLOR)
 		draw_colored_polygon(PackedVector2Array([at + Vector2(-6.0, 0.0), at + Vector2(sin(t * 17.0) * 3.0, -h), at + Vector2(6.0, 0.0)]), FLAME_COLOR)
+
+
+## The cleat on its post at the lit end (see above).
+func _draw_cleat() -> void:
+	var knot := points[0]
+	var t := float(_clock) / _per_second
+	draw_rect(Rect2(Vector2(knot.x - 4.0, knot.y + 10.0), Vector2(8.0, post_bottom_y - knot.y - 10.0)), CLEAT_COLOR)
+	if is_whole():
+		var pulse := 0.5 + 0.5 * sin(t * 4.0)
+		draw_circle(knot, 22.0 + 4.0 * pulse, Color(CLEAT_YELLOW, 0.06 + 0.08 * pulse))
+	# The cleat: a yellow block on the post with two horns.
+	draw_rect(Rect2(knot + Vector2(-7.0, 2.0), Vector2(14.0, 12.0)), CLEAT_YELLOW.darkened(0.2))
+	draw_rect(Rect2(knot + Vector2(-15.0, 2.0), Vector2(30.0, 5.0)), CLEAT_YELLOW)
+	var wound := CHAR_COLOR if is_broken() else ROPE_COLOR
+	for i in 3:
+		var y := knot.y + 6.0 + float(i) * 3.0
+		draw_line(Vector2(knot.x - 8.0, y + 2.0), Vector2(knot.x + 8.0, y - 1.0), wound, 2.0)
+	# The fuse: the rope's frayed end up from the knot.
+	var fuse := CHAR_COLOR if not is_whole() else ROPE_COLOR
+	var tip := knot + Vector2(-5.0, -14.0)
+	draw_line(knot + Vector2(0.0, 2.0), tip, fuse, 3.0)
+	draw_line(tip, tip + Vector2(-4.0, -4.0), fuse, 1.5)
+	draw_line(tip, tip + Vector2(1.0, -6.0), fuse, 1.5)
+	draw_line(tip, tip + Vector2(4.0, -3.0), fuse, 1.5)

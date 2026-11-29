@@ -1,6 +1,6 @@
 extends RefCounted
-## Tests of level 03 «Нить» (card docs/levels/03.md, D177, D178): the torch
-## taken and lit again at its burner, out in the rain even in the hands; the
+## Tests of level 03 «Нить» (card docs/levels/03.md, D177, D178, D235): the
+## torch taken and lit again at its burner, out in the rain even in the hands; the
 ## fire detector that sets off the rain, and under Shift answers only once
 ## time runs forward; the ropes the torch lights, which burn through; the
 ## winch's board (and its brake, kept in the code); the cage the
@@ -447,7 +447,7 @@ func test_level_03_past_has_the_bridge() -> void:
 	await _free(room)
 
 
-func test_level_03_torch_is_taken_below_and_lit_again_on_the_mezzanine() -> void:
+func test_level_03_the_only_burner_gives_the_torch_and_lights_it_again() -> void:
 	var room := await _load()
 	await _ticks(150)
 	var torch: Torch = room.get_node("Torch")
@@ -459,11 +459,9 @@ func test_level_03_torch_is_taken_below_and_lit_again_on_the_mezzanine() -> void
 	check(not (room.get_node("LiftRope") as FireRope).is_burning(), "taking it does not light the lift's rope")
 	torch.lit = false
 	await _press_for("move_left", 30)
-	check(torch.held and not torch.lit, "the burner below only gives the torch: one out stays out (D220)")
+	check(torch.held and torch.lit, "the only burner lights a torch that went out again (D235)")
 	check(not torch.mounted, "a burner never takes the torch back")
-	await _up_with_torch(room)
-	check(torch.held and torch.lit, "the second burner on the mezzanine lights it again")
-	check(not (room.get_node("Sprinkler") as Sprinkler).powered, "lit at that burner, it is out of the detector's watch")
+	check(room.get_node_or_null("Burner") == null, "no second burner on the mezzanine: a torch out up there goes back down")
 	await _free(room)
 
 
@@ -629,7 +627,7 @@ func test_level_03_one_rain_empties_the_tank_and_fire_passes() -> void:
 	var rain: Sprinkler = room.get_node("Sprinkler")
 	var player: Player = room.get_node("Player")
 	var stop: FireRope = room.get_node("StopRope")
-	check(torch.lit, "the burner on the mezzanine lit the torch again")
+	check(torch.lit, "kept out of the rain, the torch still burns")
 	check(not rain.powered and not rain.is_armed() and rain.tank < Sprinkler.FLOW_MAX / 2, "the rain is over and the tank is empty: the detector is not armed")
 	await _walk_until("move_right", func() -> bool: return stop.is_burning())
 	check(stop.is_burning() and not rain.powered, "with an empty tank she lights the cage's rope and no rain comes")
@@ -680,10 +678,7 @@ func test_level_03_geometry() -> void:
 	var rain: Sprinkler = room.get_node("Sprinkler")
 	var zone := rain.light_rect()
 	check(zone.end.y <= deck_top.y + 0.5, "the detector watches only over the mezzanine: the lower floor is out of it")
-	var burner: GasBurner = room.get_node("Burner")
-	check(is_equal_approx(burner.position.y + burner.floor_offset_px, deck_top.y), "the second burner stands on the mezzanine")
-	check(zone.position.x > burner.position.x + 22.0 + 8.0 + reach + 2.0, "lighting the torch at the second burner does not set off the detector")
-	check(burner.position.x - deck_top.x > 22.0, "she can stand on the deck at the burner, off the lift")
+	check(zone.position.x > deck_top.x + 22.0 + 22.0 + 8.0 + reach + 2.0, "off the lift on the deck she stands out of the detector's watch")
 	var stop: FireRope = room.get_node("StopRope")
 	var cleat := stop.light_rect()
 	check(cleat.position.x - zone.position.x > 64.0 and zone.end.x - cleat.end.x > 64.0, "the cage rope's cleat stands inside the rain, a cell from either edge")
@@ -721,10 +716,10 @@ func test_level_03_windows() -> void:
 	check(float(rain["rain_seconds"]) >= 3.0, "the rain runs long enough to read")
 	var walk := float(Content.player()["walk_speed"])
 	check(float(rain["spin_up_seconds"]) < (21.5 - 18.5) * 64.0 / walk, "the rain comes before she can run from its edge to the cage rope's cleat")
-	# With the tank empty she walks from the burner on the mezzanine to the
-	# cleat and on to the deck's edge, and the rope burns 3 s: all before the
-	# tank is full again (D235).
-	var need := (25.0 - 17.6) * 64.0 / walk + float(Content.objects()["rope"]["burn_seconds"])
+	# With the tank empty she walks from the rain's edge to the cleat and on
+	# to the deck's edge, and the rope burns 3 s: all before the tank is full
+	# again (D235).
+	var need := (25.0 - 18.5) * 64.0 / walk + float(Content.objects()["rope"]["burn_seconds"])
 	check(float(rain["refill_seconds"]) >= need + 3.0, "the empty tank leaves at least 3 s to spare (needs %.1f s)" % need)
 
 
@@ -733,16 +728,16 @@ func _deck_top(deck: Node2D) -> Vector2:
 	return deck.position - box.size / 2.0
 
 
-## Puts her with the torch in her hands on the mezzanine at its burner, off
-## the lift: first on the lift at the floor, so the torch follows her hands up
-## out of the detector's watch.
+## Puts her with the torch in her hands on the mezzanine just off the lift:
+## first on the lift at the floor, so the torch follows her hands up out of
+## the detector's watch.
 func _up_with_torch(room: Node) -> void:
 	var player: Player = room.get_node("Player")
 	var lift: CounterweightCage = room.get_node("Lift")
-	var burner: GasBurner = room.get_node("Burner")
+	var deck_top := _deck_top(room.get_node("Mezzanine"))
 	player.respawn(lift.position)
 	await _ticks(12)
-	player.respawn(Vector2(burner.position.x - 16.0, burner.position.y + burner.floor_offset_px))
+	player.respawn(Vector2(deck_top.x + 26.0, deck_top.y))
 	await _ticks(12)
 
 
@@ -787,17 +782,26 @@ func _on_the_bridge_with_the_torch() -> Node:
 	return room
 
 
-## Up on the mezzanine with the burning torch: into the detector's watch (the
-## rain puts the torch out and empties the tank), back to the burner (lit
-## again), and the rain is over.
+## Up on the mezzanine with the burning torch: under Shift into the detector's
+## watch and out again, then time runs forward and the rain falls without
+## her, emptying the tank; the torch stays dry (D235).
 func _empty_the_tank() -> Node:
 	var room := await _take_torch()
 	var rain: Sprinkler = room.get_node("Sprinkler")
 	var torch: Torch = room.get_node("Torch")
-	await _press_for("move_right", 50)
-	check(rain.powered and not torch.lit, "into the watch: the rain comes and puts out the torch")
-	await _press_for("move_left", 45)
+	var player: Player = room.get_node("Player")
+	var zone := rain.light_rect()
+	Input.action_press("rewind")
+	await _walk_until("move_right", func() -> bool: return rain.powered)
+	await _walk_until("move_left", func() -> bool: return not zone.grow(30.0).intersects(torch.flame_rect()))
+	Input.action_release("rewind")
+	check(torch.lit and not rain.is_raining(), "under Shift the detector saw her, no rain on her")
 	var ticks := 0
+	while not rain.is_raining() and ticks < 120:
+		await _ticks(1)
+		ticks += 1
+	check(rain.is_raining() and torch.lit and player.position.x < zone.position.x, "time running forward: the rain falls without her")
+	ticks = 0
 	while (rain.powered or rain.flow > 0) and ticks < 400:
 		await _ticks(1)
 		ticks += 1
