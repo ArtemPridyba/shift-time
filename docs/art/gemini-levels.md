@@ -368,3 +368,11 @@ Keep everything else exactly. Fix the lamps: the light must not come from under 
 ```text
 Keep everything else exactly. Under the riveted walkway between the first and the second tank there must be no opening: fill it with the same solid dark foundation as around it.
 ```
+
+Проходы (Борис, 29.11: в v2 вход и выход стоят боком, а у нас проход — в стене лицом к нам; створку выхода код рисует плоской):
+
+```text
+Keep everything else exactly. Fix the two doorways: both must face us, flat in a wall that faces the camera, like a door seen straight from the front, not turned sideways and not in a side wall. The entrance at the left: a dark empty doorway in a flat steel frame, set straight into a brick wall that faces us, with the floor in front of it. The exit at the right: a dark empty doorway in a flat steel frame, set straight into the front of the brick wall above the tower, its threshold on the top of the tower, facing us. Both openings are plain dark rectangles of the same place and size as now, no door leaf: the game draws the door.
+```
+
+Порядок: цвет → лампы → проходы → мостки; потом «Ф-т» (тёмная версия).
