@@ -24,7 +24,7 @@ func _ready() -> void:
 	MenuStyle.focus_first(_list)
 
 
-## Fills the list from `levels.json`: the listed levels (D231).
+## Fills the list from `levels.json`: the listed levels (D232).
 func build_list() -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)

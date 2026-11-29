@@ -141,7 +141,7 @@ func test_level_09_the_water_is_the_bridge_or_the_lift() -> void:
 	await _free(room)
 
 
-## D231 (Boris's playtest): at the usual close zoom the lift in T was off the
+## D232 (Boris's playtest): at the usual close zoom the lift in T was off the
 ## screen and V2 read as «it sinks my bridge». The level shows the whole room
 ## all the time, whatever zoom was chosen on earlier levels: V1, both pumps,
 ## T with F at its bottom and the exit at once.
@@ -167,7 +167,7 @@ func test_level_09_camera_shows_the_whole_room_all_the_time() -> void:
 	PlayerCamera.forget_zoom()
 
 
-## D231 (Boris's playtest): the moment the water closes over her head the
+## D232 (Boris's playtest): the moment the water closes over her head the
 ## edges go dark around her, not a second later and not around the middle of
 ## the screen, where she is not at R's bottom.
 func test_level_09_going_under_darkens_around_her_at_once() -> void:
@@ -257,8 +257,8 @@ func test_level_09_windows_and_data() -> void:
 	var ids: Array = []
 	for level: Variant in Content.listed_levels():
 		ids.append(str((level as Dictionary).get("id", "")))
-	check(ids.find("level_09") == 1, "Dive is the second level of the list (D231): %s" % [ids])
-	check(not "level_02" in ids and not "level_06" in ids, "the old 02 and 06 Flow are out of the list (D231): %s" % [ids])
+	check(ids.find("level_09") == 1, "Dive is the second level of the list (D232): %s" % [ids])
+	check(not "level_02" in ids and not "level_06" in ids, "the old 02 and 06 Flow are out of the list (D232): %s" % [ids])
 	var all: Array = []
 	for level: Variant in Content.levels():
 		all.append(str((level as Dictionary).get("id", "")))

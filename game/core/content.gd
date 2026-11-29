@@ -229,7 +229,7 @@ static func levels() -> Array:
 
 
 ## The levels of the game's list and order of play: every entry of
-## `levels.json` but those with `"listed": false` (D231: a level kept with its
+## `levels.json` but those with `"listed": false` (D232: a level kept with its
 ## tests but out of the chapter, like the old 02 and 06 Flow).
 static func listed_levels() -> Array:
 	var listed: Array = []
@@ -362,7 +362,7 @@ static func validate_player(data: Variant) -> PackedStringArray:
 	for key in ["water_walk_factor", "breath_vignette_alpha", "breath_vignette_radius"]:
 		if float(data[key]) > 1.0:
 			errors.append("player.json: '%s' must be at most 1" % key)
-	# D231: the dark shows the moment the water closes over her head.
+	# D232: the dark shows the moment the water closes over her head.
 	if data.has("breath_vignette_onset") and (not _is_number(data["breath_vignette_onset"]) \
 			or float(data["breath_vignette_onset"]) <= 0.0 or float(data["breath_vignette_onset"]) >= 1.0):
 		errors.append("player.json: 'breath_vignette_onset' must be a number between 0 and 1")

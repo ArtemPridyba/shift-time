@@ -5,7 +5,7 @@ extends CanvasLayer
 ## gauge fills, and just before drowning the screen is almost black. The
 ## circle is centred on her, wherever the camera puts her on the screen, and
 ## it shows at once when the water closes over her head: it starts at
-## `breath_vignette_onset`, not at nothing (D231, Boris's playtest of level 02:
+## `breath_vignette_onset`, not at nothing (D232, Boris's playtest of level 02:
 ## «the water is over her head and she does not start to choke»). In fire
 ## the same closing-in comes in a deep ember colour (`fire_vignette_color`) as
 ## the heat grows (task 2.7). A child of the player; it reads the parent's

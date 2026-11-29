@@ -160,7 +160,7 @@ func set_camera_limits(rect: Rect2i) -> void:
 
 
 ## The zoom this level starts at, whatever was chosen on earlier levels
-## (`camera_zoom` of the level's entry, D231).
+## (`camera_zoom` of the level's entry, D232).
 func set_level_zoom(value: float) -> void:
 	_camera.set_level_zoom(value)
 

@@ -166,7 +166,7 @@ func test_level_06_geometry() -> void:
 func test_level_06_windows_and_data() -> void:
 	var entry := Content.level_for_scene(LEVEL_PATH)
 	check(str(entry.get("id", "")) == "level_06" and str(entry.get("title", "")) == "06 Flow", "levels.json has level_06 «06 Flow»")
-	check(entry.get("listed", true) == false, "06 is out of the list since D231: the new flow level «02 Dive» replaced it")
+	check(entry.get("listed", true) == false, "06 is out of the list since D232: the new flow level «02 Dive» replaced it")
 	var objects: Dictionary = entry["objects"]
 	var tempo := float(Content.time()["world_tempo"])
 	var a_seconds := float(objects["tank_a"]["full_seconds"])
