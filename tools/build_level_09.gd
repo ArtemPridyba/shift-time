@@ -72,15 +72,15 @@ const FLOAT_M_CELLS := Vector2(17.5, 4.0)
 const FLOAT_T_CELLS := Vector2(24.5, 3.0)
 ## The grate of R by its left wall (V1 beside it), the pipes into M and T at
 ## their left walls.
-const R_OUTLET_INSET := 40.0
+const R_OUTLET_INSET := 44.0
 const M_OUTLET_INSET := 24.0
 const T_OUTLET_INSET := 20.0
 ## V1 on R's bottom, V2 on the walkway at R's edge (far from M: pressing V2
 ## and running loses the bridge, the card's wrong attempts).
-## V1 right of the pipe opening painted low in R's back wall, before the
-## steps; V2 on the walkway plate, as far right as the 9 cells to the
+## V1 right over the drain pipe under R's bottom, left of the pipe opening
+## painted low in R's back wall (C6, Boris 29.11); V2 on the walkway plate, as far right as the 9 cells to the
 ## ledge allow (C6, Boris 29.11).
-const V1_CELL := Vector2(6.55, 11.0)
+const V1_CELL := Vector2(4.6875, 11.0)
 const V2_CELL := Vector2(12.0, 8.0)
 ## Pumps in room px: P1 under R by the valve, P2 under the walkway.
 const P1_AT := Vector2(360.0, 832.0)
