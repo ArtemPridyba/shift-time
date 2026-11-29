@@ -21,6 +21,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Drawn before its tank: the water covers the hull under the surface, so
+	# the float sits a little in the water, by the draft (C6, Boris 29.11).
+	show_behind_parent = true
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if width > 0.0 and shape != null and shape.shape is RectangleShape2D:
 		var own := RectangleShape2D.new()

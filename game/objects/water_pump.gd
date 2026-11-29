@@ -170,8 +170,9 @@ func _draw() -> void:
 	# forward as it flows, back under Shift.
 	var offset := fposmod(run * MARK_PX_PER_TICK, MARK_SPACING)
 	if run > 0:
-		_draw_marks(intake, offset)
-		_draw_marks(outlet if routed_out else drain, offset)
+		var mark := FLOW_MARK if not kit else Color(FLOW_MARK, ObjectLook.number(ObjectLook.of("water_pump"), "mark_alpha", 0.25))
+		_draw_marks(intake, offset, mark)
+		_draw_marks(outlet if routed_out else drain, offset, mark)
 	var turn := run * BLADE_TURN_PER_TICK
 	var way := target_arrow.normalized() if routed_out else Vector2.DOWN
 	if kit:
@@ -252,8 +253,12 @@ func _draw_wall_end(points: PackedVector2Array, first: bool) -> void:
 	var end := points[0] if first else points[points.size() - 1]
 	var next := points[1] if first else points[points.size() - 2]
 	var size := Vector2(picture.get_size()) / ObjectLook.texel("pipe_wall")
+	var tint := Color.WHITE
+	var t: Variant = ObjectLook.of("water_pump").get("flange_tint")
+	if t is Array and (t as Array).size() == 3:
+		tint = Color(float(t[0]), float(t[1]), float(t[2]))
 	draw_set_transform(end, (end - next).angle(), Vector2.ONE)
-	draw_texture_rect(picture, Rect2(Vector2(-size.x, -size.y / 2.0), size), false)
+	draw_texture_rect(picture, Rect2(Vector2(-size.x / 2.0, -size.y / 2.0), size), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -287,7 +292,7 @@ func _draw_pipe(points: PackedVector2Array) -> void:
 
 
 ## Short light dashes every `MARK_SPACING` px along `points`, shifted by `offset`.
-func _draw_marks(points: PackedVector2Array, offset: float) -> void:
+func _draw_marks(points: PackedVector2Array, offset: float, color := FLOW_MARK) -> void:
 	var start := 0.0
 	for i in points.size() - 1:
 		var a := points[i]
@@ -297,7 +302,7 @@ func _draw_marks(points: PackedVector2Array, offset: float) -> void:
 		var d := fposmod(offset - start, MARK_SPACING)
 		while d < length:
 			var at := a + dir * d
-			draw_line(at - dir * minf(4.0, d), at + dir * minf(4.0, length - d), FLOW_MARK, 4.0)
+			draw_line(at - dir * minf(4.0, d), at + dir * minf(4.0, length - d), color, 4.0)
 			d += MARK_SPACING
 		start += length
 

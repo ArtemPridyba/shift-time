@@ -435,7 +435,7 @@ PIECES = {
     # The second P-09 sheet: flat floats, the pipe end at a wall (its concrete is on the backdrop).
     "float_bridge": {"make": "piece", "src": P09B, "px_box": (98, 545, 1487, 706), "fit": {"width": 264}},
     "float_lift": {"make": "piece", "src": P09B, "px_box": (98, 852, 1189, 1013), "fit": {"width": 200}},
-    "pipe_wall": {"make": "piece", "src": P09B, "px_box": (1500, 268, 1652, 430), "crop": False, "fit": {"width": 35}},
+    "pipe_wall": {"make": "piece", "src": P09B, "px_box": (1598, 268, 1652, 430), "crop": False, "fit": {"width": 13}},
 }
 
 

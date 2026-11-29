@@ -46,6 +46,9 @@ const LEVEL_MAX := 10000
 @export_enum("Drain:-1", "Fill:1") var open_flow := -1
 ## The wall with the pipe (filling) or the grate (draining).
 @export_enum("Left:-1", "Right:1") var outlet_side := 1
+## Draw the short grey pipe the water pours from (open_flow > 0); off where
+## a pump draws its own pipe into the tank (level 09, C6).
+@export var inlet_stub := true
 
 ## -1, 0 or +1: how the level moved on the last simulated tick.
 var flow := 0
@@ -353,7 +356,8 @@ func _draw_spray() -> void:
 	var top := surface_local_y(level)
 	var outlet_x := outlet_side * (size.x / 2.0 - look.outlet_inset_px)
 	if open_flow > 0:
-		_spray.draw_rect(Rect2(Vector2(outlet_x - 14.0, -size.y - 18.0), Vector2(28.0, 18.0)), PIPE_COLOR)
+		if inlet_stub:
+			_spray.draw_rect(Rect2(Vector2(outlet_x - 14.0, -size.y - 18.0), Vector2(28.0, 18.0)), PIPE_COLOR)
 	else:
 		_spray.draw_rect(Rect2(Vector2(outlet_x - 24.0, -6.0), Vector2(48.0, 6.0)), PIPE_COLOR)
 		for i in 4:

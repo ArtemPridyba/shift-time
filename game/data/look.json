@@ -289,13 +289,15 @@
       "blink_dark": 0.12
     },
     "water_pump": {
-      "_about": "Pumps and their pipes of level 02 Dive from the P-09 sheet (task C6): the casing casing_px across centred on the pump, its impeller turning in the casing's hole at hole [x, y] (fractions of the casing picture) with radius hole_radius (fraction of the casing's width); pipes pipe_px thick (the pipe and elbow pictures are cut for 16, tools/cut_kit.py), an elbow at every corner whose two pipe axes cross at elbow_corner [x, y] (fractions of the elbow picture, the elbow opening left and down); the flow arrow on a plate arrow_px long.",
+      "_about": "Pumps and their pipes of level 02 Dive from the P-09 sheet (task C6): the casing casing_px across centred on the pump, its impeller turning in the casing's hole at hole [x, y] (fractions of the casing picture) with radius hole_radius (fraction of the casing's width); pipes pipe_px thick (the pipe and elbow pictures are cut for 16, tools/cut_kit.py), an elbow at every corner whose two pipe axes cross at elbow_corner [x, y] (fractions of the elbow picture, the elbow opening left and down); the flow arrow on a plate arrow_px long; the running marks on these pipes at mark_alpha; the wall flange (from the second sheet, more orange) multiplied by flange_tint to the pipes' colour.",
       "casing_px": 80,
       "hole": [0.594, 0.545],
       "hole_radius": 0.126,
       "pipe_px": 16,
       "elbow_corner": [0.7216, 0.1945],
-      "arrow_px": 48
+      "arrow_px": 48,
+      "mark_alpha": 0.25,
+      "flange_tint": [0.96, 1.15, 1.35]
     },
     "float": {
       "_about": "The yellow pontoon of a water float (P-09, task C6): of float_bridge and float_lift the one nearest the body's shape, its deck on the body's top, guide shoes shoe_px past either end.",
