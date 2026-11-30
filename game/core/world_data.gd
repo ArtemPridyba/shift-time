@@ -268,6 +268,8 @@ static func validate_backdrop(painted: Variant, where: String) -> PackedStringAr
 				errors.append("%s.painted.%s must be an object" % [at, path])
 				continue
 			var node: Dictionary = nodes[path]
+			if node.has("hide") and not node["hide"] is bool:
+				errors.append("%s.painted.%s.hide must be true or false" % [at, path])
 			for key: String in ["clip_y"]:
 				if node.has(key) and not _is_number(node[key]):
 					errors.append("%s.painted.%s.%s must be a number" % [at, path, key])

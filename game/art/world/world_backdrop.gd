@@ -167,8 +167,12 @@ func _paint_nodes() -> void:
 		return
 	for path: Variant in nodes:
 		var node := level.get_node_or_null(NodePath(str(path)))
-		if node != null and node.has_method("use_backdrop"):
-			node.call("use_backdrop", nodes[path] as Dictionary)
+		var config := nodes[path] as Dictionary
+		if node is CanvasItem and bool(config.get("hide", false)):
+			# A plain node of the level (a ColorRect) the picture covers.
+			(node as CanvasItem).visible = false
+		elif node != null and node.has_method("use_backdrop"):
+			node.call("use_backdrop", config)
 			if node is CanvasItem and node.has_method("use_picture_light"):
 				node.call("use_picture_light", object_material)
 		else:

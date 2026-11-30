@@ -23,11 +23,23 @@ const TOP_CRATE := Vector2(30.0, 26.0)
 @export var warning_sign := false
 
 
+## True when the level's picture has the crates and the sign (D131): nothing is drawn.
+var painted := false
+
+
 func _ready() -> void:
 	queue_redraw()
 
 
+## The level's picture has the crates and the sign (`world.backdrop`, D131).
+func use_backdrop(_config: Dictionary) -> void:
+	painted = true
+	queue_redraw()
+
+
 func _draw() -> void:
+	if painted:
+		return
 	draw_rect(Rect2(Vector2(0.0, -PALLET_PX), Vector2(width_px, PALLET_PX)), PALLET)
 	for x in [4.0, width_px / 2.0 - 3.0, width_px - 10.0]:
 		draw_rect(Rect2(Vector2(x, -PALLET_PX), Vector2(6.0, PALLET_PX)), PALLET.darkened(0.3))
