@@ -76,7 +76,7 @@ post_bottom_y = 832.0
 [node name="StopRope" type="Node2D" parent="." unique_id=732247015]
 script = ExtResource("5_t7pr7")
 object_id = "stop_rope"
-points = PackedVector2Array(1376, 560, 1376, 633.6, 1598.08, 633.6, 1608.32, 649.6, 1612.8, 825.6)
+points = PackedVector2Array(1376, 560, 1376, 638.72, 1598.08, 638.72, 1608.32, 652.8, 1612.8, 825.6)
 post_bottom_y = 640.0
 
 [node name="Ramp" type="AnimatableBody2D" parent="." unique_id=816161854]
@@ -114,7 +114,7 @@ script = ExtResource("9_u6lkg")
 width_px = 89.599976
 
 [node name="AlarmSwitch" type="Area2D" parent="." unique_id=1409414211 groups=["temporal"] instance=ExtResource("10_vxifu")]
-position = Vector2(1558.4, 640)
+position = Vector2(1571.2, 640)
 collision_layer = 0
 collision_mask = 0
 monitoring = false
@@ -139,6 +139,8 @@ position = Vector2(1360, 300.8)
 script = ExtResource("12_84an3")
 size = Vector2(352, 339.2)
 torch_sensor = true
+riser_x = 166.0
+riser_px = 172.8
 
 [node name="Cage" type="AnimatableBody2D" parent="." unique_id=650019276]
 position = Vector2(1664, 832)
@@ -166,7 +168,7 @@ position = Vector2(0, 64)
 script = ExtResource("17_67065")
 
 [node name="Beacon" type="Node2D" parent="Exit" unique_id=1961453701]
-position = Vector2(-66, -54)
+position = Vector2(12, -138)
 script = ExtResource("18_4110e")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=1148967458 instance=ExtResource("19_b6mm4")]

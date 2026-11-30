@@ -44,7 +44,9 @@ const PIECE_TEXTURES: Array[String] = ["window", "column", "truss", "crane", "cr
 	"clock_hand_hour", "clock_hand_minute", "lever_base", "lever_handle", "button_base", "button_cap", "crate",
 	# Level 02 Dive (task C6, sheet P-09).
 	"pump_casing", "pump_impeller", "pump_pipe", "pump_elbow", "valve_wheel", "flow_arrow",
-	"float_bridge", "float_lift", "pipe_wall"]
+	"float_bridge", "float_lift", "pipe_wall",
+	# Level 03 Thread (sheet P-03, D258).
+	"winch_body", "winch_drum", "pulley_wheel", "pulley_fork", "cage", "counterweight", "sprinkler_riser", "sprinkler_elbow", "gas_burner", "rope_cleat", "torch", "fire_detector", "sprinkler_pipe", "ramp_board"]
 
 const COLORS: Array[String] = ["brick", "mortar", "masonry", "iron", "iron_edge", "concrete",
 	"sky_top", "sky_bottom", "glass", "machine", "rust", "lamp_shade", "bulb", "darkness",
@@ -259,6 +261,10 @@ static func validate_backdrop(painted: Variant, where: String) -> PackedStringAr
 		_number(errors, cone, at + ".cone", "length_px", 1.0, 5000.0)
 		_number(errors, cone, at + ".cone", "soft", 0.0, 1.0)
 		_number(errors, cone, at + ".cone", "above_px", 0.0, 1000.0)
+		if cone.has("far"):
+			_number(errors, cone, at + ".cone", "far", 0.0, 1.0)
+		if cone.has("near_band_px"):
+			_number(errors, cone, at + ".cone", "near_band_px", 0.0, 1000.0)
 	var nodes: Variant = painted.get("painted", {})
 	if not nodes is Dictionary:
 		errors.append("%s.painted must be an object of node paths" % at)
@@ -268,6 +274,8 @@ static func validate_backdrop(painted: Variant, where: String) -> PackedStringAr
 				errors.append("%s.painted.%s must be an object" % [at, path])
 				continue
 			var node: Dictionary = nodes[path]
+			if node.has("hide") and not node["hide"] is bool:
+				errors.append("%s.painted.%s.hide must be true or false" % [at, path])
 			for key: String in ["clip_y"]:
 				if node.has(key) and not _is_number(node[key]):
 					errors.append("%s.painted.%s.%s must be a number" % [at, path, key])

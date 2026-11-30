@@ -23,6 +23,9 @@ const BAR_COLOR := Color("#5a5040")
 const CABLE_COLOR := Color("#4a4e54")
 const WEIGHT_COLOR := Color("#26282c")
 const WEIGHT_EDGE := Color("#4a4e54")
+## Sheet P-03 (D258): the top of the cage's yellow floor plate lies this share
+## of the picture's height below its top: there is the cage's floor (y 0).
+const CAGE_FLOOR_AT := 0.88
 
 @export var object_id := "cage"
 @export var rope_id := "stop_rope"
@@ -156,6 +159,23 @@ func _apply() -> void:
 
 func _draw() -> void:
 	var half := width / 2.0
+	var lift := travel_px * risen()
+	var wheel := pulley_from_floor + Vector2(0.0, lift)
+	var weight_top := Vector2(half - 14.0, wheel.y + 40.0 + lift)
+	var cage := ObjectLook.picture("cage")
+	var weight := ObjectLook.picture("counterweight")
+	if cage != null and weight != null:
+		# Sheet P-03 (D258): the yellow floor plate's top on y 0, the hanger
+		# eye on top where the cable is tied, the weight hanging by its eye.
+		var size := Vector2(cage.get_size()) / ObjectLook.texel("cage") * (width / 128.0)
+		var eye := Vector2(0.0, -size.y * CAGE_FLOOR_AT)
+		draw_texture_rect(cage, Rect2(Vector2(-size.x / 2.0, eye.y), size), false)
+		draw_line(eye, wheel + Vector2(-12.0, 0.0), CABLE_COLOR, 3.0)
+		draw_line(wheel + Vector2(12.0, 0.0), weight_top, CABLE_COLOR, 3.0)
+		var wsize := Vector2(weight.get_size()) / ObjectLook.texel("counterweight")
+		draw_texture_rect(weight, Rect2(weight_top - Vector2(wsize.x / 2.0, 2.0), wsize), false)
+		WinchRamp.draw_pulley(self, wheel, 28.0, lift / 14.0)
+		return
 	# Bars behind her, the roof frame and the floor.
 	for k in 5:
 		var x := -half + 6.0 + k * (width - 12.0) / 4.0
@@ -165,9 +185,6 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(-half, 0.0), Vector2(width, _floor_px)), BAR_COLOR, false, 2.0)
 	# The cable from the roof of the cage over the pulley down to the weight,
 	# which falls as the cage rises: they pass each other in the shaft.
-	var lift := travel_px * risen()
-	var wheel := pulley_from_floor + Vector2(0.0, lift)
-	var weight_top := Vector2(half - 14.0, wheel.y + 40.0 + lift)
 	draw_line(Vector2(0.0, -_bars_px), wheel + Vector2(-12.0, 0.0), CABLE_COLOR, 3.0)
 	draw_circle(wheel, 14.0, CABLE_COLOR)
 	draw_line(wheel + Vector2(12.0, 0.0), Vector2(weight_top.x, weight_top.y), CABLE_COLOR, 3.0)

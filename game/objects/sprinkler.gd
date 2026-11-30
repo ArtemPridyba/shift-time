@@ -68,6 +68,20 @@ const DETECTOR_LAMP := Color("#ff4a32")
 const DETECTOR_WATCH := Color(1.0, 0.3, 0.2, 0.14)
 ## The detector's lamp while it is switched off.
 const LAMP_OFF := Color("#2c3036")
+## Sheet P-03 (D258), measured on the cut pictures: the pipe's middle line is
+## PIPE_MID px from the node; in the pipe strip it lies PIPE_STRIP_MID of the
+## strip's height down, a head at PIPE_HEAD_AT of a repeat; the detector's dome
+## is DETECTOR_LENS of its picture down; the riser is RISER_PX thick; in the
+## elbow the riser's pipe is ELBOW_RISER_SHARE of its width, its right edge at
+## ELBOW_RISER_RIGHT, the pipe's middle ELBOW_PIPE_MID down.
+const PIPE_MID := -4.0
+const PIPE_STRIP_MID := 0.27
+const PIPE_HEAD_AT := 0.53
+const DETECTOR_LENS := 0.88
+const RISER_PX := 12.0
+const ELBOW_RISER_SHARE := 0.42
+const ELBOW_RISER_RIGHT := 0.92
+const ELBOW_PIPE_MID := 0.77
 
 @export var object_id := "sprinkler"
 ## Pipe length and rain height, pixels.
@@ -87,6 +101,10 @@ const LAMP_OFF := Color("#2c3036")
 @export var start_full := false
 ## A fire detector over the rain (see above).
 @export var torch_sensor := false
+## The riser that feeds the pipe from the roof (sheet P-03, D258): its x from
+## the pipe's middle and how far up it goes; 0: none.
+@export var riser_x := 0.0
+@export var riser_px := 0.0
 
 var flow := 0
 var _step := 28
@@ -280,15 +298,17 @@ func is_raining() -> bool:
 
 
 func _draw() -> void:
-	if draw_pipe:
-		draw_rect(Rect2(Vector2(-size.x / 2.0, -10.0), Vector2(size.x, 12.0)), PIPE_COLOR)
 	var nozzles := maxi(int(size.x / _nozzle_spacing), 1)
 	var gap := size.x / float(nozzles)
+	var kit := draw_pipe and _draw_kit_pipe(gap)
+	if draw_pipe and not kit:
+		draw_rect(Rect2(Vector2(-size.x / 2.0, -10.0), Vector2(size.x, 12.0)), PIPE_COLOR)
 	var reach := size.y * float(flow) / float(FLOW_MAX)
 	var seconds := float(_world_tick) / _per_second
 	for n in nozzles:
 		var x := -size.x / 2.0 + gap * (n + 0.5)
-		draw_rect(Rect2(Vector2(x - 5.0, 2.0), Vector2(10.0, 8.0)), PIPE_COLOR.darkened(0.3))
+		if not kit:
+			draw_rect(Rect2(Vector2(x - 5.0, 2.0), Vector2(10.0, 8.0)), PIPE_COLOR.darkened(0.3))
 		if reach <= 0.0:
 			continue
 		for d in _drops * 3:
@@ -309,7 +329,13 @@ func _draw() -> void:
 ## player sees where fire is noticed. While powered the lamp blinks by world
 ## time and the watch glows.
 func _draw_detector(seconds: float) -> void:
+	var picture := ObjectLook.picture("fire_detector")
 	var at := Vector2(0.0, -26.0)
+	if picture != null:
+		# Sheet P-03 (D258): it hangs under the pipe on its stem, the lamp is
+		# its dark glass dome.
+		var size := Vector2(picture.get_size()) / ObjectLook.texel("fire_detector")
+		at = Vector2(0.0, PIPE_MID + size.y * DETECTOR_LENS)
 	var half := size.x / 2.0
 	var watch := DETECTOR_WATCH
 	if powered:
@@ -317,11 +343,49 @@ func _draw_detector(seconds: float) -> void:
 	draw_line(at, Vector2(-half, size.y), watch, 2.0)
 	draw_line(at, Vector2(half, size.y), watch, 2.0)
 	draw_line(Vector2(-half, size.y - 2.0), Vector2(half, size.y - 2.0), watch, 2.0)
-	draw_rect(Rect2(at - Vector2(16.0, 10.0), Vector2(32.0, 20.0)), DETECTOR_BOX)
-	draw_rect(Rect2(Vector2(-3.0, -16.0), Vector2(6.0, 8.0)), PIPE_COLOR)
 	var lamp := DETECTOR_LAMP.darkened(0.6)
 	if powered and fposmod(seconds * 4.0, 1.0) < 0.6:
 		lamp = DETECTOR_LAMP
 	elif not powered and not is_armed():
 		lamp = LAMP_OFF
+	if picture != null:
+		var size := Vector2(picture.get_size()) / ObjectLook.texel("fire_detector")
+		draw_texture_rect(picture, Rect2(Vector2(-size.x / 2.0, PIPE_MID), size), false)
+		# The dome glows red while armed, blinks while it rains, is dark glass when off.
+		if lamp != LAMP_OFF:
+			draw_circle(at, 7.0, Color(lamp, 0.35 if lamp != DETECTOR_LAMP else 0.85))
+			draw_circle(at + Vector2(-2.0, -1.0), 2.5, Color(lamp.lightened(0.4), 0.8))
+		return
+	draw_rect(Rect2(at - Vector2(16.0, 10.0), Vector2(32.0, 20.0)), DETECTOR_BOX)
+	draw_rect(Rect2(Vector2(-3.0, -16.0), Vector2(6.0, 8.0)), PIPE_COLOR)
 	draw_circle(at, 6.0, lamp)
+
+
+## The pipe of sheet P-03 (D258), one sprinkler head every `gap` px, and the
+## riser from its right end up into the roof (`riser_x`, `riser_px`). False
+## without the pictures: the old drawing then.
+func _draw_kit_pipe(gap: float) -> bool:
+	var pipe := ObjectLook.picture("sprinkler_pipe")
+	var riser := ObjectLook.picture("sprinkler_riser")
+	var elbow := ObjectLook.picture("sprinkler_elbow")
+	if pipe == null or riser == null or elbow == null:
+		return false
+	var region := Rect2(Vector2.ZERO, Vector2(pipe.get_size()))
+	var h := gap * region.size.y / region.size.x
+	var top := PIPE_MID - h * PIPE_STRIP_MID
+	var left := -size.x / 2.0
+	var right := size.x / 2.0
+	if riser_px > 0.0:
+		right = riser_x - RISER_PX / 2.0
+	ObjectLook.draw_region_across(self, pipe, region, Rect2(left, top, right - left, h), Color.WHITE,
+		gap * (PIPE_HEAD_AT - 0.5))
+	if riser_px > 0.0:
+		var esize := Vector2(elbow.get_size()) / ObjectLook.texel("sprinkler_elbow")
+		esize *= RISER_PX / (esize.x * ELBOW_RISER_SHARE)
+		var corner := Vector2(riser_x + RISER_PX / 2.0 - esize.x * ELBOW_RISER_RIGHT, PIPE_MID - esize.y * ELBOW_PIPE_MID)
+		var riser_top := -riser_px
+		var riser_bottom := corner.y + esize.y * 0.1
+		ObjectLook.draw_region_down(self, riser, Rect2(Vector2.ZERO, Vector2(riser.get_size())),
+			Rect2(riser_x - RISER_PX / 2.0, riser_top, RISER_PX, riser_bottom - riser_top))
+		draw_texture_rect(elbow, Rect2(corner, esize), false)
+	return true

@@ -415,6 +415,25 @@ func test_detector_powers_its_sprinkler_once_and_rearms_after_its_rain() -> void
 	await _tree.process_frame
 
 
+## D258: the lamps hang in the near plane, so their cones light the far plane
+## of the picture (the hall's air, the back wall) only `cone.far` as much; the
+## near plane is the level's cells and bodies and a band above every floor.
+func test_level_03_painted_cones_light_the_near_plane_more_than_the_far_one() -> void:
+	var room := await _load()
+	var painted: WorldBackdrop = room.get_node("WorldBack/Backdrop")
+	var cone: Dictionary = WorldData.backdrop(WorldData.layout(WorldData.entry("level_03")))["cone"]
+	check(float(cone["far"]) < 1.0, "the far plane is lit less: %s" % cone["far"])
+	check(painted.near_at(Vector2(5.0, 13.5) * 64.0) > 0.5, "the entrance floor is near")
+	check(painted.near_at(Vector2(5.0, 12.4) * 64.0) > 0.5, "just above it, where she stands, is near")
+	check(painted.near_at(Vector2(20.0, 9.6) * 64.0) > 0.5, "the mezzanine's deck, a body of the level, is near")
+	check(painted.near_at(Vector2(11.5, 6.0) * 64.0) < 0.5, "the hall's air over the pit is far")
+	check(painted.near_at(Vector2(6.0, 4.0) * 64.0) < 0.5, "the back wall high up is far")
+	check(not (room.get_node("StockPile1") as StockPile).visible or (room.get_node("StockPile1") as StockPile).painted,
+		"the picture has the crates: the code draws none")
+	check(not (room.get_node("MezzanineLook") as CanvasItem).visible, "the picture has the mezzanine's deck")
+	await _free(room)
+
+
 func test_level_03_prelude_leaves_the_picture_of_the_card() -> void:
 	var room := await _load()
 	await _ticks(150)
