@@ -41,6 +41,9 @@ const FLAME_SHADER := preload("res://objects/wood_flame.gdshader")
 ## flamethrower sucks its fire in, the rain cannot put it out, and the player
 ## wades through it slowly (`slows_rect`).
 @export var oil := false
+## A torch in the hands sets it burning and lights again from its fire
+## (groups `torch_lightable` and `torch_fire`; barrier B of level 10 v3).
+@export var torch_lit := false
 
 var burn: WoodBurn
 ## The frame on which the fire was last put out, for the steam; -1 never.
@@ -92,6 +95,9 @@ func _ready() -> void:
 	add_to_group("flammable")
 	add_to_group("fire")
 	add_to_group("world_clock")
+	if torch_lit:
+		add_to_group("torch_lightable")
+		add_to_group("torch_fire")
 	burn.oil = oil
 	burn.phase = clampi(start_phase, WoodBurn.Phase.WHOLE, WoodBurn.Phase.BURNT) as WoodBurn.Phase
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -198,6 +204,21 @@ func douse_change(at_tick: int) -> Dictionary:
 	if burn.phase != WoodBurn.Phase.BURNING:
 		return {}
 	return {"phase": WoodBurn.Phase.WHOLE, "burn": 0, "doused": at_tick, "burnt": burnt}
+
+
+## Group `torch_lightable`: where a torch in the hands reaches the wood.
+func light_rect() -> Rect2:
+	return global_rect()
+
+
+## The change a burning torch makes: whole wood starts burning.
+func torch_change() -> Dictionary:
+	return ignite_change()
+
+
+## Group `torch_fire`: a torch in the hands lights again from the flames.
+func fire_rect() -> Rect2:
+	return global_rect() if burn.phase == WoodBurn.Phase.BURNING else Rect2()
 
 
 ## The zone in global pixels.
