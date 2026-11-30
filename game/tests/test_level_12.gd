@@ -4,7 +4,7 @@ extends RefCounted
 ## the two floors, the history of the whole level, the heights and gaps that
 ## keep the floors apart and the door's platform out of reach («Как
 ## проверить», «Раскладка»), and the step off a moving platform without its
-## speed, in the whole game.
+## speed, in the whole game. Session 2: the current and the water.
 
 const LEVEL_PATH := "res://levels/level_12.tscn"
 const LEVEL_ID := "level_12"
@@ -112,6 +112,256 @@ func test_step_off_a_moving_platform_keeps_no_speed() -> void:
 ## jump of at most one cell up and four across, any fall. Generous on
 ## purpose, so «out of reach» holds for the real jump too. `extra` adds solid
 ## cells (machines standing in a shaft).
+
+## Session 2: the shop's current and water (card «Части», «Пролог», «Как
+## проверить», «Правила»). The rules of `PlantRules` without a room first.
+func test_plant_rules_current_pump_and_water() -> void:
+	var rules := PlantRules.from_data(Content.objects()["plant"], Content.time())
+	var start := rules.start_state()
+	var flow := {"valve": true, "lower": 10000}
+	check(PlantRules.shown_divisions(int(start["c"])) == 2, "C starts with two divisions (card «Пролог», τ 0)")
+	# Current only from the burning furnace.
+	var cold := start.merged({"fire": false}, true)
+	var out := rules.step(cold, flow)
+	check(not bool(out["up"]) and int(out["run"]) == 0 and int(out["light"]) < PlantRules.LIGHT_MAX, "no fire: no current, the pump stands, the lamps fade")
+	out = rules.step(start, flow)
+	check(bool(out["up"]) and int(out["run"]) == 1 and int(out["c"]) > int(start["c"]) and int(out["pour"]) < 0, "fire, S on the pump, D1 pressed: water goes up into C and leaves the sump")
+	# S splits the current.
+	out = rules.step(start.merged({"s_door": true}, true), flow)
+	check(not bool(out["up"]) and int(out["run"]) == 0, "S on the door: the pump stands")
+	check(PlantRules.door_powered(start.merged({"s_door": true}, true)) and not PlantRules.door_powered(start) and not PlantRules.door_powered(start.merged({"s_door": true, "fire": false}, true)), "the door has current only from the burning furnace and S on the door")
+	# The valve under D1.
+	out = rules.step(start, {"valve": false, "lower": 10000})
+	check(not bool(out["up"]) and int(out["c"]) == int(start["c"]) and int(out["run"]) == 1, "D1 empty: the valve is shut, the pump runs idle, C gets nothing")
+	# The stone on the joint breaks the standpipe; the jet soaks the furnace.
+	var state := rules.step(start, {"valve": true, "lower": 10000, "joint_hit": true})
+	check(not bool(state["pipe"]) and bool(state["jet"]) and not bool(state["up"]), "K on the joint: the standpipe breaks, the pump throws a jet")
+	var ticks := 0
+	while bool(state["fire"]) and ticks < rules.soak_ticks + 5:
+		state = rules.step(state, flow)
+		ticks += 1
+	check(not bool(state["fire"]) and ticks >= rules.soak_ticks, "the jet puts the furnace out after jet_seconds (%d ticks)" % ticks)
+	check(not rules.can_light(state, false), "wet from the jet: a torch does not light it")
+	var dry := state.merged({"soak": 0}, true)
+	check(rules.can_light(dry, false) and not rules.can_light(dry, true) and not rules.can_light(dry.merged({"fuel": 0}, true), false), "dry again, a torch lights it with fuel and no flood")
+	var wet := int(state["soak"])
+	state = rules.step(state, flow)
+	check(wet > 0 and int(state["soak"]) == wet - 1, "out of the jet it dries 1 tick a tick")
+	# The flood and the fuel.
+	out = rules.step(start, {"valve": true, "lower": 10000, "flooded": true})
+	check(not bool(out["fire"]), "a flood over the grate puts the furnace out")
+	out = rules.step(start.merged({"fuel": 0}, true), flow)
+	check(not bool(out["fire"]), "no fuel: the furnace goes out")
+	# Y on Z: the lower water rises; C full: nothing flows.
+	out = rules.step(start.merged({"y_z": true}, true), flow)
+	check(bool(out["z"]) and int(out["pour"]) > 0 and int(out["c"]) == int(start["c"]), "Y on Z: Z rains and the sump rises (the card: Z overflows it)")
+	out = rules.step(start.merged({"c": rules.c_max()}, true), flow)
+	check(not bool(out["up"]) and int(out["pour"]) == 0, "C full: no more water goes up")
+	var one := start.merged({"c": PlantRules.DIVISION}, true)
+	var division_ticks := 0
+	while PlantRules.shown_divisions(int(one["c"])) < 2 and division_ticks < 5000:
+		one = rules.step(one, flow)
+		division_ticks += 1
+	var seconds := float(division_ticks) / Content.world_ticks_per_second(Content.time())
+	check(absf(seconds - float(Content.objects()["plant"]["division_seconds"])) < 0.5, "one division of C fills in division_seconds (%.1f s)" % seconds)
+
+
+func test_plant_data_is_checked() -> void:
+	var time_data := Content.time()
+	check(Content.validate_objects(Content.objects(), time_data).is_empty(), "objects.json is valid with the plant and the stone")
+	for bad: Dictionary in [{"light_seconds": 0.01}, {"c_start_divisions": 4}, {"division_sump": 0.5}, {"drown_fraction": 2}, {"fuel_seconds": 0}]:
+		var data := Content.objects().duplicate(true)
+		(data["plant"] as Dictionary).merge(bad, true)
+		check(not Content.validate_objects(data, time_data).is_empty(), "a broken plant number is caught: %s" % bad)
+	var no_stone := Content.objects().duplicate(true)
+	no_stone.erase("stone")
+	check(not Content.validate_objects(no_stone, time_data).is_empty(), "a missing stone is caught")
+
+
+## «Пролог»: the shop runs, the spark lights R, K breaks the standpipe, the
+## jet puts the furnace out, the lamps die; the same every time.
+func test_level_12_prologue_kills_the_shop() -> void:
+	var entry := _entry()
+	check(is_equal_approx(float(entry.get("prelude_seconds", 0.0)), 12.0), "the prologue is 12 s (card)")
+	var room := await _load()
+	var plant: Plant = room.get_node("Plant")
+	var stone: HangingStone = room.get_node("StoneK")
+	var rope: FireRope = room.get_node("RopeR")
+	check(not plant.fire and not plant.pipe and stone.on_joint() and rope.is_broken(), "after the prologue: the furnace is out, K lies on the broken standpipe")
+	check(plant.light == 0 and plant.lamp_factor(0) == 0.0, "the lamps are dark")
+	check(plant.fuel > 0, "the wood is still in the hopper (the furnace is wet, not burnt out)")
+	check(plant.divisions() == 2, "C keeps its two divisions: D1 is empty, the valve is shut")
+	var light: WorldLight = room.get_node("WorldLight")
+	check(light.shine(0) < 0.01, "the room's lamps are out")
+	var timeline: Timeline = (room.get_node("RoomTime") as RoomTime).world.timeline
+	var first: Dictionary = timeline.frame_at(timeline.first())
+	check(bool(first["plant"]["fire"]) and int(first["plant"]["light"]) == PlantRules.LIGHT_MAX and int(first["K"]["drop"]) == 0, "at the start of the history the shop is alive and K hangs")
+	var per_second := Content.world_ticks_per_second(Content.time())
+	var lit := -1
+	var fell := -1
+	var dark := -1
+	for n in range(timeline.first(), timeline.head() + 1):
+		var frame: Dictionary = timeline.frame_at(n)
+		if lit < 0 and int(frame["R"]["burn"]) >= 0:
+			lit = n
+		if fell < 0 and int(frame["K"]["drop"]) > 0:
+			fell = n
+		if dark < 0 and not bool(frame["plant"]["fire"]):
+			dark = n
+	check(absf(float(lit) / per_second - 3.0) < 0.1, "R catches fire at τ 3 (%.2f)" % (float(lit) / per_second))
+	check(fell > lit and float(fell) / per_second < 9.0, "K falls after R burns (τ %.2f)" % (float(fell) / per_second))
+	check(dark > fell and float(dark) / per_second < 10.0, "the furnace dies after K hits the joint (τ %.2f)" % (float(dark) / per_second))
+	var states := _states(room)
+	await _free(room)
+	room = await _load()
+	check(_states(room) == states, "the prologue ends the same every time")
+	await _free(room)
+
+
+## «Зажечь печь факелом сейчас»: the furnace burns, the pump drives water into
+## the broken standpipe, the jet puts it out again; the burning furnace lights
+## a torch in the hands.
+func test_level_12_relit_furnace_is_put_out_by_the_jet() -> void:
+	var room := await _load()
+	var room_time: RoomTime = room.get_node("RoomTime")
+	var plant: Plant = room.get_node("Plant")
+	check(plant.soak == 0 and plant.torch_change() == {"fire": true}, "a torch can light the furnace once it is dry")
+	room_time.apply_change("plant", plant.torch_change())
+	check(plant.fire, "the torch lights it")
+	await _ticks(2)
+	check(plant.fire and plant.jet and plant.pump_runs(), "it burns, the pump runs and throws the jet")
+	await _ticks(int(Content.world_ticks_per_second(Content.time()) * 1.5))
+	check(not plant.fire, "the jet puts it out again: the circle is not started in the present")
+	await _free(room)
+
+
+## «Z переполняет сборник», «утонуть можно», «вода гасит печь».
+func test_level_12_fire_pipe_floods_the_boiler_room() -> void:
+	var room := await _load_with_catcher()
+	var room_time: RoomTime = room.get_node("RoomTime")
+	var plant: Plant = room.get_node("Plant")
+	var flood: Water = room.get_node("WaterFlood")
+	var sump: Water = room.get_node("WaterA")
+	check(plant.fire and plant.pipe, "with K caught the standpipe holds and the furnace burns")
+	room_time.apply_change("plant", {"y_z": true})
+	await _hold_on_d1(room, 30)
+	var rain: Sprinkler = room.get_node("ZBoiler")
+	check(plant.to_z and rain.powered, "Y on Z: water rains from Z")
+	await _hold_on_d1(room, 40)
+	var torch: Torch = room.get_node("Torch")
+	torch.held = true
+	torch.mounted = false
+	torch.lit = true
+	torch.position = rain.position + Vector2(0, rain.size.y - 60.0)
+	await _tree.physics_frame
+	check(not torch.lit, "the rain of Z puts the torch in her hands out")
+	torch.held = false
+	var ticks := 0
+	while plant.fire and ticks < 1200:
+		await _hold_on_d1(room, 1)
+		ticks += 1
+	check(sump.level == Water.LEVEL_MAX and flood.level >= plant.rules.drown_level, "the sump overflows and the floor floods")
+	check(not plant.fire, "the flood puts the furnace out")
+	check(flood.size.y > 92.0 * 1.5, "the flood can rise over her head: she can drown")
+	await _free(room)
+
+
+## The valve under D1 feeds tank C only while a weight presses the plate.
+func test_level_12_valve_feeds_tank_c_only_with_d1_pressed() -> void:
+	var room := await _load_with_catcher()
+	var plant: Plant = room.get_node("Plant")
+	var sump: Water = room.get_node("WaterA")
+	var c := plant.c
+	await _ticks(30)
+	check(plant.c == c and not plant.to_c, "D1 empty: C gets nothing")
+	var level := sump.level
+	await _hold_on_d1(room, 60)
+	var plate: WeightPlate = room.get_node("PlateD1")
+	check(plate.pressed and plant.to_c and plant.c > c and sump.level < level, "she stands on D1: the valve opens, C fills from the sump")
+	await _free(room)
+
+
+## «R → K в вагонетку»: a catcher under K takes it, the standpipe holds, the
+## furnace keeps burning, and it lights a torch in the hands.
+func test_level_12_stone_falls_into_a_catcher() -> void:
+	var room := await _load_with_catcher()
+	var plant: Plant = room.get_node("Plant")
+	var stone: HangingStone = room.get_node("StoneK")
+	check(stone.in_catcher("V") and not stone.on_joint(), "K lies in the catcher")
+	check(plant.fire and plant.pipe and plant.light == PlantRules.LIGHT_MAX, "the shop lives after the prologue")
+	var torch: Torch = room.get_node("Torch")
+	torch.held = true
+	torch.mounted = false
+	torch.lit = false
+	torch.position = plant.fire_rect().get_center()
+	torch.sense(room.get_node("RoomTime"), 1, Rect2())
+	check(torch.lit, "the burning furnace lights the torch in the hands again")
+	torch.held = false
+	await _free(room)
+
+
+## A weight plate: pressed at the head while she stands on it; stepping on it
+## where the history shows it empty is a touch of the past (apply_change).
+func test_weight_plate_takes_her_step() -> void:
+	var plate := WeightPlate.new()
+	plate.position = Vector2(500, 1000)
+	plate.width = 160
+	var log := _stub("extends RefCounted\nvar calls: Array = []\nfunc apply_change(id: String, partial: Dictionary) -> bool:\n\tcalls.append([id, partial])\n\treturn true\n")
+	var on := Rect2(480, 1000 - 92, 44, 92)
+	var off := Rect2(800, 1000 - 92, 44, 92)
+	check(plate.stands_on(on) and not plate.stands_on(off) and not plate.stands_on(Rect2(480, 700, 44, 92)), "she stands on it only with her feet on it")
+	plate.sense(log, 1, on)
+	check(log.get("calls").size() == 1, "her step on an empty plate is a change of the room")
+	plate.pressed = true
+	plate.sense(log, -1, on)
+	check(log.get("calls").size() == 1, "standing on a plate the history shows pressed changes nothing")
+	plate.simulate_tick(0)
+	check(plate.pressed, "at the head it stays pressed while she stands on it")
+	plate.sense(log, 1, off)
+	plate.simulate_tick(1)
+	check(not plate.pressed, "she steps off at the head: it rises")
+	plate.free()
+
+
+func _load_with_catcher() -> Node:
+	var room := await _load()
+	var catcher := _stub("extends Node2D\nvar object_id := \"V\"\nfunc _ready() -> void:\n\tadd_to_group(\"stone_catcher\")\nfunc catch_rect() -> Rect2:\n\treturn Rect2(position - Vector2(60, 25), Vector2(120, 50))\nfunc stone_point() -> Vector2:\n\treturn position - Vector2(0, 30)\n") as Node2D
+	catcher.position = Vector2(17.5, 30.6) * CELL
+	room.add_child(catcher)
+	(room.get_node("RoomTime") as RoomTime).reset()
+	await _tree.physics_frame
+	return room
+
+
+## She stands still on D1 for `count` ticks.
+func _hold_on_d1(room: Node, count: int) -> void:
+	var player: CharacterBody2D = room.get_node("Player")
+	var plate: WeightPlate = room.get_node("PlateD1")
+	for i in count:
+		player.position = plate.position
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+
+
+func _states(room: Node) -> Dictionary:
+	var states := {}
+	for node: Node in (room.get_node("RoomTime") as RoomTime).temporal_objects():
+		states[str(node.get("object_id"))] = node.call("capture_state")
+	return states
+
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await _tree.physics_frame
+
+
+func _stub(source: String) -> Object:
+	var script := GDScript.new()
+	script.source_code = source
+	script.reload()
+	return script.new()
+
+
 func _reach_from(map: Array, starts: Array, extra: Dictionary) -> Dictionary:
 	var seen := {}
 	var queue: Array[Vector2i] = []

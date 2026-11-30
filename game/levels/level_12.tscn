@@ -1,122 +1,86 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://levels/level_room.gd" id="1_hgva4"]
-[ext_resource type="TileSet" path="res://levels/blockout/blockout_tileset.tres" id="2_ielki"]
-[ext_resource type="Script" path="res://art/world/world_back.gd" id="3_s0koc"]
-[ext_resource type="Script" path="res://art/world/world_ground.gd" id="4_vfo5m"]
-[ext_resource type="Script" path="res://art/world/world_light.gd" id="5_vav4y"]
-[ext_resource type="PackedScene" path="res://objects/exit_zone.tscn" id="6_vqrpr"]
-[ext_resource type="Script" path="res://objects/exit_zone.gd" id="7_pguqh"]
-[ext_resource type="Script" path="res://objects/exit_door.gd" id="8_5bduy"]
-[ext_resource type="PackedScene" path="res://objects/player.tscn" id="9_hojmx"]
-[ext_resource type="Script" path="res://objects/player.gd" id="10_ea1m1"]
-[ext_resource type="Script" path="res://levels/room_time.gd" id="11_f6xlm"]
+[ext_resource type="Script" path="res://levels/level_room.gd" id="1_f6xlm"]
+[ext_resource type="TileSet" path="res://levels/blockout/blockout_tileset.tres" id="2_xxm17"]
+[ext_resource type="Script" path="res://art/world/world_back.gd" id="3_gse75"]
+[ext_resource type="Script" path="res://art/world/world_ground.gd" id="4_ok5ww"]
+[ext_resource type="Script" path="res://art/world/world_light.gd" id="5_ddw7s"]
+[ext_resource type="PackedScene" path="res://objects/water.tscn" id="6_dfisy"]
+[ext_resource type="Script" path="res://objects/water.gd" id="7_bt1na"]
+[ext_resource type="Script" path="res://objects/weight_plate.gd" id="8_o0mre"]
+[ext_resource type="Script" path="res://objects/fire_rope.gd" id="9_lb5x1"]
+[ext_resource type="Script" path="res://objects/hanging_stone.gd" id="10_3xp4v"]
+[ext_resource type="PackedScene" path="res://objects/lever.tscn" id="11_b2bkc"]
+[ext_resource type="Script" path="res://objects/lever.gd" id="12_uayin"]
+[ext_resource type="Script" path="res://objects/plant.gd" id="13_e3djp"]
+[ext_resource type="Script" path="res://objects/sprinkler.gd" id="14_08mcw"]
+[ext_resource type="Script" path="res://objects/torch.gd" id="15_fd6i3"]
+[ext_resource type="PackedScene" path="res://objects/exit_zone.tscn" id="16_la2xs"]
+[ext_resource type="Script" path="res://objects/exit_zone.gd" id="17_dnw2y"]
+[ext_resource type="Script" path="res://objects/exit_door.gd" id="18_4bko0"]
+[ext_resource type="PackedScene" path="res://objects/player.tscn" id="19_3netu"]
+[ext_resource type="Script" path="res://objects/player.gd" id="20_kqxvw"]
+[ext_resource type="Script" path="res://levels/room_time.gd" id="21_8mgxg"]
 
-[node name="Level12" type="Node2D" unique_id=1610187736]
-script = ExtResource("1_hgva4")
+[node name="Level12" type="Node2D" unique_id=997260995]
+script = ExtResource("1_f6xlm")
 
-[node name="Blocks" type="TileMapLayer" parent="." unique_id=659150018]
+[node name="Blocks" type="TileMapLayer" parent="." unique_id=1563582012]
 visible = false
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAiAAAAAAAAAAAAAAAjAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAlAAAAAAAAAAAAAAAmAAAAAAAAAAAAAAAnAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAApAAAAAAAAAAAAAAAqAAAAAAAAAAAAAAArAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAAtAAAAAAAAAAAAAAAuAAAAAAAAAAAAAAAvAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAxAAAAAAAAAAAAAAAyAAAAAAAAAAAAAAAzAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAPAAEAAAAAAAAAAAAQAAEAAAAAAAAAAAARAAEAAAAAAAAAAAASAAEAAAAAAAAAAAATAAEAAAAAAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAAAAAAAAAAWAAEAAAAAAAAAAAAXAAEAAAAAAAAAAAAYAAEAAAAAAAAAAAAZAAEAAAAAAAAAAAAaAAEAAAAAAAAAAAAbAAEAAAAAAAAAAAAcAAEAAAAAAAAAAAAdAAEAAAAAAAAAAAAeAAEAAAAAAAAAAAAfAAEAAAAAAAAAAAAgAAEAAAAAAAAAAAAhAAEAAAAAAAAAAAAiAAEAAAAAAAAAAAAjAAEAAAAAAAAAAAAkAAEAAAAAAAAAAAAlAAEAAAAAAAAAAAAmAAEAAAAAAAAAAAAnAAEAAAAAAAAAAAAoAAEAAAAAAAAAAAApAAEAAAAAAAAAAAAqAAEAAAAAAAAAAAArAAEAAAAAAAAAAAAsAAEAAAAAAAAAAAAtAAEAAAAAAAAAAAAuAAEAAAAAAAAAAAAvAAEAAAAAAAAAAAAwAAEAAAAAAAAAAAAxAAEAAAAAAAAAAAAyAAEAAAAAAAAAAAAzAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAArAAIAAAAAAAAAAAAsAAIAAAAAAAAAAAAzAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAArAAMAAAAAAAAAAAAsAAMAAAAAAAAAAAAzAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAArAAQAAAAAAAAAAAAsAAQAAAAAAAAAAAAzAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAArAAUAAAAAAAAAAAAsAAUAAAAAAAAAAAAzAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAArAAYAAAAAAAAAAAAsAAYAAAAAAAAAAAAzAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAArAAcAAAAAAAAAAAAsAAcAAAAAAAAAAAAzAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAArAAgAAAAAAAAAAAAsAAgAAAAAAAAAAAAzAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAArAAkAAAAAAAAAAAAsAAkAAAAAAAAAAAAzAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAArAAoAAAAAAAAAAAAsAAoAAAAAAAAAAAAzAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAArAAsAAAAAAAAAAAAsAAsAAAAAAAAAAAAzAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAArAAwAAAAAAAAAAAAsAAwAAAAAAAAAAAAzAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAArAA0AAAAAAAAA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")
-tile_set = ExtResource("2_ielki")
+tile_set = ExtResource("2_xxm17")
 
-[node name="SpawnPoint" type="Marker2D" parent="." unique_id=1506705399]
+[node name="SpawnPoint" type="Marker2D" parent="." unique_id=75631281]
 position = Vector2(2976, 1984)
 
-[node name="WorldBack" type="Node2D" parent="." unique_id=1729847206]
-script = ExtResource("3_s0koc")
+[node name="WorldBack" type="Node2D" parent="." unique_id=724653493]
+script = ExtResource("3_gse75")
 level_id = "level_12"
 
-[node name="WorldGround" type="Node2D" parent="." unique_id=2138838645]
-script = ExtResource("4_vfo5m")
+[node name="WorldGround" type="Node2D" parent="." unique_id=2085308398]
+script = ExtResource("4_ok5ww")
 level_id = "level_12"
 
-[node name="WorldLight" type="Node2D" parent="." unique_id=1999187710]
-script = ExtResource("5_vav4y")
+[node name="WorldLight" type="Node2D" parent="." unique_id=505235534]
+script = ExtResource("5_ddw7s")
 level_id = "level_12"
 
-[node name="Markers" type="Node2D" parent="." unique_id=1756413884]
+[node name="Markers" type="Node2D" parent="." unique_id=883406625]
 
-[node name="Rail_hall_dead_end" type="Line2D" parent="Markers" unique_id=553033667]
+[node name="Rail_hall_dead_end" type="Line2D" parent="Markers" unique_id=1086005999]
 points = PackedVector2Array(140.8, 960, 768, 960)
 width = 6.0
 default_color = Color(0.75, 0.7, 0.6, 0.8)
 
-[node name="Rail_hall_to_pan" type="Line2D" parent="Markers" unique_id=184853958]
+[node name="Rail_hall_to_pan" type="Line2D" parent="Markers" unique_id=465866163]
 points = PackedVector2Array(1024, 960, 2496, 979.2)
 width = 6.0
 default_color = Color(0.75, 0.7, 0.6, 0.8)
 
-[node name="Rail_boiler" type="Line2D" parent="Markers" unique_id=1290516894]
+[node name="Rail_boiler" type="Line2D" parent="Markers" unique_id=781953685]
 points = PackedVector2Array(768, 1984, 1216, 1984, 2432, 1932.8)
 width = 6.0
 default_color = Color(0.75, 0.7, 0.6, 0.8)
 
-[node name="Standpipe" type="Line2D" parent="Markers" unique_id=1601819693]
-points = PackedVector2Array(512, 1958.4, 1120, 1958.4, 1356.8, 1958.4, 1356.8, 684.8)
-width = 4.0
-default_color = Color(0.35, 0.55, 0.75, 0.8)
-
-[node name="PipeToC" type="Line2D" parent="Markers" unique_id=1054246336]
-points = PackedVector2Array(1318.4, 640, 217.6, 640, 217.6, 576)
-width = 4.0
-default_color = Color(0.35, 0.55, 0.75, 0.8)
-
-[node name="PipeZ" type="Line2D" parent="Markers" unique_id=311886283]
-points = PackedVector2Array(1395.2, 640, 1504, 640, 1504, 294.4)
-width = 4.0
-default_color = Color(0.35, 0.55, 0.75, 0.8)
-
-[node name="PipeZDown" type="Line2D" parent="Markers" unique_id=1119564060]
-points = PackedVector2Array(1504, 640, 1504, 1126.4, 1164.8, 1126.4)
-width = 4.0
-default_color = Color(0.35, 0.55, 0.75, 0.8)
-
-[node name="Cable" type="Line2D" parent="Markers" unique_id=1320367061]
-points = PackedVector2Array(742.4, 1792, 2790.4, 1792, 2790.4, 1894.4)
-width = 4.0
-default_color = Color(0.85, 0.7, 0.2, 0.8)
-
-[node name="RodU" type="Line2D" parent="Markers" unique_id=1756191468]
+[node name="RodU" type="Line2D" parent="Markers" unique_id=1817852635]
 points = PackedVector2Array(1619.2, 960, 1619.2, 1075.2, 1014.4, 1075.2, 1014.4, 1952)
 width = 4.0
 default_color = Color(0.6, 0.6, 0.6, 0.8)
 
-[node name="Hall_C" type="Node2D" parent="Markers" unique_id=1440317488]
-position = Vector2(76.8, 320)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_C" unique_id=1187180269]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 140.8, 0, 140.8, 256, 0, 256)
-
-[node name="Edge" type="Line2D" parent="Markers/Hall_C" unique_id=1404073873]
-points = PackedVector2Array(0, 0, 140.8, 0, 140.8, 256, 0, 256)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Hall_C" unique_id=1704674895]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "C"
-
-[node name="Hall_cab" type="Node2D" parent="Markers" unique_id=995641947]
+[node name="Hall_cab" type="Node2D" parent="Markers" unique_id=298023520]
 position = Vector2(64, 704)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_cab" unique_id=1622006006]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_cab" unique_id=328664317]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 166.4, 0, 166.4, 256, 0, 256)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_cab" unique_id=1223376759]
+[node name="Edge" type="Line2D" parent="Markers/Hall_cab" unique_id=86614713]
 points = PackedVector2Array(0, 0, 166.4, 0, 166.4, 256, 0, 256)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_cab" unique_id=2145059053]
+[node name="Letter" type="Label" parent="Markers/Hall_cab" unique_id=459283986]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -124,20 +88,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "cab"
 
-[node name="Hall_T" type="Node2D" parent="Markers" unique_id=922811693]
+[node name="Hall_T" type="Node2D" parent="Markers" unique_id=1673417447]
 position = Vector2(211.2, 896)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_T" unique_id=804684822]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_T" unique_id=754813230]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 38.4, 0, 38.4, 64, 0, 64)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_T" unique_id=1513354541]
+[node name="Edge" type="Line2D" parent="Markers/Hall_T" unique_id=1657335162]
 points = PackedVector2Array(0, 0, 38.4, 0, 38.4, 64, 0, 64)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_T" unique_id=2063010197]
+[node name="Letter" type="Label" parent="Markers/Hall_T" unique_id=1169236096]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -145,20 +109,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "T"
 
-[node name="Hall_G" type="Node2D" parent="Markers" unique_id=6653959]
+[node name="Hall_G" type="Node2D" parent="Markers" unique_id=833327365]
 position = Vector2(288, 908.8)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_G" unique_id=40357024]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_G" unique_id=429119613]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 115.2, 0, 115.2, 51.2, 0, 51.2)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_G" unique_id=1040910902]
+[node name="Edge" type="Line2D" parent="Markers/Hall_G" unique_id=1709289560]
 points = PackedVector2Array(0, 0, 115.2, 0, 115.2, 51.2, 0, 51.2)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_G" unique_id=490564641]
+[node name="Letter" type="Label" parent="Markers/Hall_G" unique_id=2053091950]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -166,20 +130,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "G"
 
-[node name="Hall_UP" type="Node2D" parent="Markers" unique_id=1717864357]
+[node name="Hall_UP" type="Node2D" parent="Markers" unique_id=1883381735]
 position = Vector2(768, 960)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_UP" unique_id=1101242616]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_UP" unique_id=1688311714]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 256, 0, 256, 25.6, 0, 25.6)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_UP" unique_id=1920858726]
+[node name="Edge" type="Line2D" parent="Markers/Hall_UP" unique_id=1024521979]
 points = PackedVector2Array(0, 0, 256, 0, 256, 25.6, 0, 25.6)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_UP" unique_id=1685135461]
+[node name="Letter" type="Label" parent="Markers/Hall_UP" unique_id=933273584]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -187,20 +151,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "UP"
 
-[node name="Hall_D2" type="Node2D" parent="Markers" unique_id=1941145335]
+[node name="Hall_D2" type="Node2D" parent="Markers" unique_id=1292661481]
 position = Vector2(1036.8, 950.4)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_D2" unique_id=2052458764]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_D2" unique_id=1582106889]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 115.2, 0, 115.2, 9.6, 0, 9.6)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_D2" unique_id=1906339256]
+[node name="Edge" type="Line2D" parent="Markers/Hall_D2" unique_id=1343526650]
 points = PackedVector2Array(0, 0, 115.2, 0, 115.2, 9.6, 0, 9.6)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_D2" unique_id=1178694251]
+[node name="Letter" type="Label" parent="Markers/Hall_D2" unique_id=779585811]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -208,20 +172,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "D2"
 
-[node name="Hall_H" type="Node2D" parent="Markers" unique_id=505475473]
+[node name="Hall_H" type="Node2D" parent="Markers" unique_id=971776340]
 position = Vector2(1216, 896)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_H" unique_id=989724849]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_H" unique_id=1530162011]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 38.4, 0, 38.4, 64, 0, 64)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_H" unique_id=639202744]
+[node name="Edge" type="Line2D" parent="Markers/Hall_H" unique_id=674608690]
 points = PackedVector2Array(0, 0, 38.4, 0, 38.4, 64, 0, 64)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_H" unique_id=1597541287]
+[node name="Letter" type="Label" parent="Markers/Hall_H" unique_id=1188246629]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -229,62 +193,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "H"
 
-[node name="Hall_Y" type="Node2D" parent="Markers" unique_id=533312260]
-position = Vector2(1318.4, 608)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_Y" unique_id=956120230]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 76.8, 0, 76.8, 76.8, 0, 76.8)
-
-[node name="Edge" type="Line2D" parent="Markers/Hall_Y" unique_id=92944716]
-points = PackedVector2Array(0, 0, 76.8, 0, 76.8, 76.8, 0, 76.8)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Hall_Y" unique_id=1410092398]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "Y"
-
-[node name="Hall_Z" type="Node2D" parent="Markers" unique_id=900047906]
-position = Vector2(1376, 268.8)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_Z" unique_id=1135993062]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 153.6, 0, 153.6, 25.6, 0, 25.6)
-
-[node name="Edge" type="Line2D" parent="Markers/Hall_Z" unique_id=2066531758]
-points = PackedVector2Array(0, 0, 153.6, 0, 153.6, 25.6, 0, 25.6)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Hall_Z" unique_id=715816741]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "Z"
-
-[node name="Hall_U" type="Node2D" parent="Markers" unique_id=891950527]
+[node name="Hall_U" type="Node2D" parent="Markers" unique_id=1479801286]
 position = Vector2(1600, 896)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_U" unique_id=120483839]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_U" unique_id=268719007]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 38.4, 0, 38.4, 64, 0, 64)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_U" unique_id=1497489430]
+[node name="Edge" type="Line2D" parent="Markers/Hall_U" unique_id=161015639]
 points = PackedVector2Array(0, 0, 38.4, 0, 38.4, 64, 0, 64)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_U" unique_id=1694999317]
+[node name="Letter" type="Label" parent="Markers/Hall_U" unique_id=443205521]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -292,20 +214,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "U"
 
-[node name="Hall_board" type="Node2D" parent="Markers" unique_id=667349169]
+[node name="Hall_board" type="Node2D" parent="Markers" unique_id=862462247]
 position = Vector2(1728, 256)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_board" unique_id=1961288225]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_board" unique_id=81985396]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 288, 0, 288, 128, 0, 128)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_board" unique_id=2118499980]
+[node name="Edge" type="Line2D" parent="Markers/Hall_board" unique_id=626057177]
 points = PackedVector2Array(0, 0, 288, 0, 288, 128, 0, 128)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_board" unique_id=1608813225]
+[node name="Letter" type="Label" parent="Markers/Hall_board" unique_id=2013871685]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -313,20 +235,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "board"
 
-[node name="Hall_B" type="Node2D" parent="Markers" unique_id=1124011637]
+[node name="Hall_B" type="Node2D" parent="Markers" unique_id=645909999]
 position = Vector2(1984, 832)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_B" unique_id=758840819]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_B" unique_id=1629304625]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 51.2, 0, 51.2, 128, 0, 128)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_B" unique_id=2041554034]
+[node name="Edge" type="Line2D" parent="Markers/Hall_B" unique_id=807802947]
 points = PackedVector2Array(0, 0, 51.2, 0, 51.2, 128, 0, 128)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_B" unique_id=1763433550]
+[node name="Letter" type="Label" parent="Markers/Hall_B" unique_id=347788936]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -334,20 +256,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "B"
 
-[node name="Hall_D3" type="Node2D" parent="Markers" unique_id=734217231]
+[node name="Hall_D3" type="Node2D" parent="Markers" unique_id=83241216]
 position = Vector2(2304, 950.4)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_D3" unique_id=979591005]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_D3" unique_id=1515011779]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 115.2, 0, 115.2, 9.6, 0, 9.6)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_D3" unique_id=2131026330]
+[node name="Edge" type="Line2D" parent="Markers/Hall_D3" unique_id=140506723]
 points = PackedVector2Array(0, 0, 115.2, 0, 115.2, 9.6, 0, 9.6)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_D3" unique_id=1987038338]
+[node name="Letter" type="Label" parent="Markers/Hall_D3" unique_id=266068267]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -355,20 +277,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "D3"
 
-[node name="Hall_P" type="Node2D" parent="Markers" unique_id=1690230797]
+[node name="Hall_P" type="Node2D" parent="Markers" unique_id=1258725482]
 position = Vector2(2496, 960)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_P" unique_id=1514120234]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_P" unique_id=456774101]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 256, 0, 256, 25.6, 0, 25.6)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_P" unique_id=1556816229]
+[node name="Edge" type="Line2D" parent="Markers/Hall_P" unique_id=1161585772]
 points = PackedVector2Array(0, 0, 256, 0, 256, 25.6, 0, 25.6)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_P" unique_id=850156031]
+[node name="Letter" type="Label" parent="Markers/Hall_P" unique_id=2140267239]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -376,20 +298,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "P"
 
-[node name="Hall_pulley" type="Node2D" parent="Markers" unique_id=82264421]
+[node name="Hall_pulley" type="Node2D" parent="Markers" unique_id=1974517947]
 position = Vector2(2752, 128)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_pulley" unique_id=2100514860]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_pulley" unique_id=1844524714]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 128, 0, 128, 64, 0, 64)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_pulley" unique_id=1110791335]
+[node name="Edge" type="Line2D" parent="Markers/Hall_pulley" unique_id=1677064743]
 points = PackedVector2Array(0, 0, 128, 0, 128, 64, 0, 64)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_pulley" unique_id=198354437]
+[node name="Letter" type="Label" parent="Markers/Hall_pulley" unique_id=688955509]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -397,20 +319,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "pulley"
 
-[node name="Hall_E" type="Node2D" parent="Markers" unique_id=321415962]
+[node name="Hall_E" type="Node2D" parent="Markers" unique_id=2072619614]
 position = Vector2(3161.6, 806.4)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Hall_E" unique_id=1267188780]
+[node name="Fill" type="Polygon2D" parent="Markers/Hall_E" unique_id=145512732]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 89.6, 0, 89.6, 153.6, 0, 153.6)
 
-[node name="Edge" type="Line2D" parent="Markers/Hall_E" unique_id=1312380575]
+[node name="Edge" type="Line2D" parent="Markers/Hall_E" unique_id=1881895643]
 points = PackedVector2Array(0, 0, 89.6, 0, 89.6, 153.6, 0, 153.6)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Hall_E" unique_id=127214983]
+[node name="Letter" type="Label" parent="Markers/Hall_E" unique_id=433645847]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -418,83 +340,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "E"
 
-[node name="Boiler_A" type="Node2D" parent="Markers" unique_id=1046099062]
-position = Vector2(64, 1958.4)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_A" unique_id=1035910001]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 384, 0, 384, 89.6, 0, 89.6)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_A" unique_id=261941324]
-points = PackedVector2Array(0, 0, 384, 0, 384, 89.6, 0, 89.6)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_A" unique_id=813184166]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "A"
-
-[node name="Boiler_M" type="Node2D" parent="Markers" unique_id=448190442]
-position = Vector2(409.6, 1881.6)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_M" unique_id=1097733862]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 102.4, 0, 102.4, 102.4, 0, 102.4)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_M" unique_id=513239656]
-points = PackedVector2Array(0, 0, 102.4, 0, 102.4, 102.4, 0, 102.4)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_M" unique_id=2140731119]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "M"
-
-[node name="Boiler_F" type="Node2D" parent="Markers" unique_id=655401099]
-position = Vector2(537.6, 1760)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_F" unique_id=473493546]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 204.8, 0, 204.8, 224, 0, 224)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_F" unique_id=617306962]
-points = PackedVector2Array(0, 0, 204.8, 0, 204.8, 224, 0, 224)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_F" unique_id=597663410]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "F"
-
-[node name="Boiler_DOWN" type="Node2D" parent="Markers" unique_id=898895825]
+[node name="Boiler_DOWN" type="Node2D" parent="Markers" unique_id=1426387486]
 position = Vector2(768, 1984)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_DOWN" unique_id=395683738]
+[node name="Fill" type="Polygon2D" parent="Markers/Boiler_DOWN" unique_id=701684942]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 256, 0, 256, 25.6, 0, 25.6)
 
-[node name="Edge" type="Line2D" parent="Markers/Boiler_DOWN" unique_id=2122061352]
+[node name="Edge" type="Line2D" parent="Markers/Boiler_DOWN" unique_id=838951181]
 points = PackedVector2Array(0, 0, 256, 0, 256, 25.6, 0, 25.6)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Boiler_DOWN" unique_id=798697063]
+[node name="Letter" type="Label" parent="Markers/Boiler_DOWN" unique_id=1744220323]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -502,20 +361,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "DOWN"
 
-[node name="Boiler_W2" type="Node2D" parent="Markers" unique_id=459036965]
+[node name="Boiler_W2" type="Node2D" parent="Markers" unique_id=155500876]
 position = Vector2(793.6, 1932.8)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_W2" unique_id=750878903]
+[node name="Fill" type="Polygon2D" parent="Markers/Boiler_W2" unique_id=756381993]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 115.2, 0, 115.2, 51.2, 0, 51.2)
 
-[node name="Edge" type="Line2D" parent="Markers/Boiler_W2" unique_id=850041233]
+[node name="Edge" type="Line2D" parent="Markers/Boiler_W2" unique_id=713611930]
 points = PackedVector2Array(0, 0, 115.2, 0, 115.2, 51.2, 0, 51.2)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Boiler_W2" unique_id=676948835]
+[node name="Letter" type="Label" parent="Markers/Boiler_W2" unique_id=2041181665]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -523,20 +382,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "W2"
 
-[node name="Boiler_stop_U" type="Node2D" parent="Markers" unique_id=743044756]
+[node name="Boiler_stop_U" type="Node2D" parent="Markers" unique_id=375430523]
 position = Vector2(1004.8, 1952)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_stop_U" unique_id=1085452627]
+[node name="Fill" type="Polygon2D" parent="Markers/Boiler_stop_U" unique_id=1856759265]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 19.2, 0, 19.2, 32, 0, 32)
 
-[node name="Edge" type="Line2D" parent="Markers/Boiler_stop_U" unique_id=278876715]
+[node name="Edge" type="Line2D" parent="Markers/Boiler_stop_U" unique_id=977198776]
 points = PackedVector2Array(0, 0, 19.2, 0, 19.2, 32, 0, 32)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Boiler_stop_U" unique_id=1911814220]
+[node name="Letter" type="Label" parent="Markers/Boiler_stop_U" unique_id=1163583082]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -544,104 +403,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "stop_U"
 
-[node name="Boiler_D1" type="Node2D" parent="Markers" unique_id=1487974012]
-position = Vector2(1036.8, 1974.4)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_D1" unique_id=1313009443]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 166.4, 0, 166.4, 9.6, 0, 9.6)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_D1" unique_id=1281071539]
-points = PackedVector2Array(0, 0, 166.4, 0, 166.4, 9.6, 0, 9.6)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_D1" unique_id=1501992350]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "D1"
-
-[node name="Boiler_R" type="Node2D" parent="Markers" unique_id=1710845878]
-position = Vector2(1116.8, 1088)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_R" unique_id=538806337]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 6.4, 0, 6.4, 384, 0, 384)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_R" unique_id=1704042614]
-points = PackedVector2Array(0, 0, 6.4, 0, 6.4, 384, 0, 384)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_R" unique_id=1600665886]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "R"
-
-[node name="Boiler_K" type="Node2D" parent="Markers" unique_id=704401756]
-position = Vector2(1081.6, 1472)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_K" unique_id=990262268]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 76.8, 0, 76.8, 64, 0, 64)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_K" unique_id=1250918701]
-points = PackedVector2Array(0, 0, 76.8, 0, 76.8, 64, 0, 64)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_K" unique_id=1237683590]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "K"
-
-[node name="Boiler_joint" type="Node2D" parent="Markers" unique_id=660074952]
-position = Vector2(1088, 1932.8)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_joint" unique_id=752958412]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 64, 0, 64, 38.4, 0, 38.4)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_joint" unique_id=1778989864]
-points = PackedVector2Array(0, 0, 64, 0, 64, 38.4, 0, 38.4)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_joint" unique_id=1296706865]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "joint"
-
-[node name="Boiler_V" type="Node2D" parent="Markers" unique_id=3319708]
+[node name="Boiler_V" type="Node2D" parent="Markers" unique_id=2092331666]
 position = Vector2(2137.6, 1881.6)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_V" unique_id=1890729383]
+[node name="Fill" type="Polygon2D" parent="Markers/Boiler_V" unique_id=1063117054]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 115.2, 0, 115.2, 51.2, 0, 51.2)
 
-[node name="Edge" type="Line2D" parent="Markers/Boiler_V" unique_id=424611226]
+[node name="Edge" type="Line2D" parent="Markers/Boiler_V" unique_id=1257243302]
 points = PackedVector2Array(0, 0, 115.2, 0, 115.2, 51.2, 0, 51.2)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Boiler_V" unique_id=1417023114]
+[node name="Letter" type="Label" parent="Markers/Boiler_V" unique_id=1943063327]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -649,41 +424,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "V"
 
-[node name="Boiler_torch" type="Node2D" parent="Markers" unique_id=108787139]
-position = Vector2(2419.2, 1830.4)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_torch" unique_id=1054312315]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 25.6, 0, 25.6, 89.6, 0, 89.6)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_torch" unique_id=1527090006]
-points = PackedVector2Array(0, 0, 25.6, 0, 25.6, 89.6, 0, 89.6)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_torch" unique_id=1220589613]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "torch"
-
-[node name="Boiler_board" type="Node2D" parent="Markers" unique_id=185812941]
+[node name="Boiler_board" type="Node2D" parent="Markers" unique_id=540251016]
 position = Vector2(1728, 1280)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_board" unique_id=1526903774]
+[node name="Fill" type="Polygon2D" parent="Markers/Boiler_board" unique_id=677416316]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 288, 0, 288, 128, 0, 128)
 
-[node name="Edge" type="Line2D" parent="Markers/Boiler_board" unique_id=1036763548]
+[node name="Edge" type="Line2D" parent="Markers/Boiler_board" unique_id=860910959]
 points = PackedVector2Array(0, 0, 288, 0, 288, 128, 0, 128)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Boiler_board" unique_id=920033581]
+[node name="Letter" type="Label" parent="Markers/Boiler_board" unique_id=1679544387]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -691,41 +445,20 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "board"
 
-[node name="Boiler_S" type="Node2D" parent="Markers" unique_id=728350887]
-position = Vector2(2771.2, 1894.4)
-
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_S" unique_id=1862208458]
-color = Color(0.55, 0.57, 0.6, 0.35)
-polygon = PackedVector2Array(0, 0, 38.4, 0, 38.4, 89.6, 0, 89.6)
-
-[node name="Edge" type="Line2D" parent="Markers/Boiler_S" unique_id=1959574485]
-points = PackedVector2Array(0, 0, 38.4, 0, 38.4, 89.6, 0, 89.6)
-closed = true
-width = 2.0
-default_color = Color(0.8, 0.82, 0.86, 0.8)
-
-[node name="Letter" type="Label" parent="Markers/Boiler_S" unique_id=1369051637]
-offset_left = 4.0
-offset_top = -22.0
-offset_right = 4.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
-text = "S"
-
-[node name="Boiler_L" type="Node2D" parent="Markers" unique_id=1627158346]
+[node name="Boiler_L" type="Node2D" parent="Markers" unique_id=639115831]
 position = Vector2(2880, 1804.8)
 
-[node name="Fill" type="Polygon2D" parent="Markers/Boiler_L" unique_id=1427956913]
+[node name="Fill" type="Polygon2D" parent="Markers/Boiler_L" unique_id=1145660999]
 color = Color(0.55, 0.57, 0.6, 0.35)
 polygon = PackedVector2Array(0, 0, 256, 0, 256, 179.2, 0, 179.2)
 
-[node name="Edge" type="Line2D" parent="Markers/Boiler_L" unique_id=184894080]
+[node name="Edge" type="Line2D" parent="Markers/Boiler_L" unique_id=1344726852]
 points = PackedVector2Array(0, 0, 256, 0, 256, 179.2, 0, 179.2)
 closed = true
 width = 2.0
 default_color = Color(0.8, 0.82, 0.86, 0.8)
 
-[node name="Letter" type="Label" parent="Markers/Boiler_L" unique_id=1843687352]
+[node name="Letter" type="Label" parent="Markers/Boiler_L" unique_id=885262244]
 offset_left = 4.0
 offset_top = -22.0
 offset_right = 4.0
@@ -733,24 +466,121 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.8, 0.82, 0.86, 0.8)
 text = "L"
 
-[node name="Exit" type="Area2D" parent="." unique_id=474994512 instance=ExtResource("6_vqrpr")]
+[node name="WaterA" type="Node2D" parent="." unique_id=1132685175 instance=ExtResource("6_dfisy")]
+process_physics_priority = -40
+z_index = -1
+position = Vector2(256, 2048)
+script = ExtResource("7_bt1na")
+object_id = "A"
+size = Vector2(384, 64)
+level = 8000
+inlet_stub = false
+
+[node name="WaterFlood" type="Node2D" parent="." unique_id=88957744 instance=ExtResource("6_dfisy")]
+process_physics_priority = -40
+z_index = -1
+position = Vector2(1440, 1984)
+script = ExtResource("7_bt1na")
+object_id = "flood"
+size = Vector2(2752, 160)
+level = 0
+inlet_stub = false
+
+[node name="PlateD1" type="Node2D" parent="." unique_id=621920284]
+position = Vector2(1120, 1984)
+script = ExtResource("8_o0mre")
+object_id = "D1"
+width = 166.4
+
+[node name="RopeR" type="Node2D" parent="." unique_id=673668393]
+script = ExtResource("9_lb5x1")
+object_id = "R"
+points = PackedVector2Array(1292.8, 1907.2, 1292.8, 1107.2, 1116.8, 1107.2, 1116.8, 1472)
+ember_from = Vector2(716.8, 1894.4)
+post_bottom_y = 1984.0
+
+[node name="StoneK" type="Node2D" parent="." unique_id=1385705757]
+position = Vector2(1120, 1504)
+script = ExtResource("10_3xp4v")
+size = Vector2(69.12, 57.6)
+land_y = 1904.0000007629394
+
+[node name="LeverS" type="Area2D" parent="." unique_id=1555160359 groups=["temporal"] instance=ExtResource("11_b2bkc")]
+position = Vector2(2790.4, 1984)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("12_uayin")
+object_id = "S"
+target_id = "plant"
+target_ids = PackedStringArray()
+power_key = "s_door"
+
+[node name="LeverY" type="Area2D" parent="." unique_id=1807864034 groups=["temporal"] instance=ExtResource("11_b2bkc")]
+position = Vector2(1446.4, 960)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("12_uayin")
+object_id = "Y"
+target_id = "plant"
+target_ids = PackedStringArray()
+power_key = "y_z"
+
+[node name="Plant" type="Node2D" parent="." unique_id=526419468]
+script = ExtResource("13_e3djp")
+z_ids = PackedStringArray("z_hall", "z_boiler")
+furnace_rect = Rect2(537.6, 1760, 204.8, 224)
+pump_rect = Rect2(409.6, 1881.6, 102.4, 102.4)
+tank_rect = Rect2(76.8, 320, 140.8, 256)
+joint_rect = Rect2(1088, 1932.8, 64, 38.4)
+standpipe = PackedVector2Array(512, 1958.4, 1120, 1958.4, 1356.8, 1958.4, 1356.8, 684.8)
+pipe_to_c = PackedVector2Array(1318.4, 640, 217.6, 640, 217.6, 576)
+pipe_z = PackedVector2Array(1395.2, 640, 1504, 640, 1504, 294.4)
+pipe_z_down = PackedVector2Array(1504, 640, 1504, 1126.4, 1331.2, 1126.4)
+cable = PackedVector2Array(742.4, 1792, 2790.4, 1792, 2790.4, 1894.4)
+
+[node name="ZHall" type="Node2D" parent="." unique_id=1544446668]
+position = Vector2(1452.8, 294.4)
+script = ExtResource("14_08mcw")
+object_id = "z_hall"
+size = Vector2(153.6, 665.6)
+rope_sensor_ids = PackedStringArray()
+
+[node name="ZBoiler" type="Node2D" parent="." unique_id=1188914616]
+position = Vector2(1203.2, 1126.4)
+script = ExtResource("14_08mcw")
+object_id = "z_boiler"
+size = Vector2(256, 857.6)
+rope_sensor_ids = PackedStringArray()
+
+[node name="Torch" type="CharacterBody2D" parent="." unique_id=124357666]
+process_physics_priority = 10
+position = Vector2(2432, 1892)
+collision_layer = 4
+script = ExtResource("15_fd6i3")
+floor_offset_px = 28.0
+
+[node name="Exit" type="Area2D" parent="." unique_id=1725965536 instance=ExtResource("16_la2xs")]
 position = Vector2(3200, 896)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("7_pguqh")
+script = ExtResource("17_dnw2y")
 size = Vector2(128, 128)
 
-[node name="ExitDoor" type="Node2D" parent="Exit" unique_id=1372966347]
+[node name="ExitDoor" type="Node2D" parent="Exit" unique_id=680807065]
 position = Vector2(0, 64)
-script = ExtResource("8_5bduy")
+script = ExtResource("18_4bko0")
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=26795063 instance=ExtResource("9_hojmx")]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1204804199 instance=ExtResource("19_3netu")]
 z_index = 2
 collision_layer = 2
-script = ExtResource("10_ea1m1")
+script = ExtResource("20_kqxvw")
 
-[node name="RoomTime" type="Node" parent="." unique_id=2146649472]
+[node name="RoomTime" type="Node" parent="." unique_id=459524828]
 process_physics_priority = -50
-script = ExtResource("11_f6xlm")
+script = ExtResource("21_8mgxg")
 player_path = NodePath("../Player")

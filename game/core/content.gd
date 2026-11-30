@@ -101,6 +101,9 @@ const STEAM_KEYS: Array[String] = ["seconds", "puffs", "rise_px", "radius_px"]
 const RAMP_KEYS: Array[String] = ["fall_seconds", "thickness_px"]
 const TORCH_KEYS: Array[String] = ["stand_px", "reach_px", "follow_px"]
 const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
+## The shop's current and water of level 10 v3 (`PlantRules`) and its stone K.
+const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction"]
+const STONE_KEYS: Array[String] = ["fall_seconds"]
 const WINCH_RAMP_KEYS: Array[String] = ["thickness_px"]
 const CAGE_KEYS: Array[String] = ["rise_seconds", "floor_px", "bars_px"]
 ## The poses of a winch ramp's schedule (`objects.<id>.keys`, level 03).
@@ -689,7 +692,7 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 	# 10000 is Water.LEVEL_MAX (core/ does not refer to objects/).
 	if 10000.0 / (float(data["water"]["full_seconds"]) * ticks) > max_step:
 		errors.append("objects.json: 'water.full_seconds' is too short: the level would jump more than max_state_step per tick")
-	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS]]:
+	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS]]:
 		var isec := interact_section as Array
 		var isec_name: String = isec[0]
 		var ientry: Variant = data.get(isec_name)
@@ -744,6 +747,17 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			errors.append("objects.json: 'torch.follow_px' must move at most max_state_step per tick")
 		if float(data["rope"]["burn_seconds"]) < MIN_WINDOW_SECONDS:
 			errors.append("objects.json: 'rope.burn_seconds' is a window to act and must be at least %d s" % MIN_WINDOW_SECONDS)
+		var plant: Dictionary = data["plant"]
+		if 1000.0 / (float(plant["light_seconds"]) * ticks) > max_step:
+			errors.append("objects.json: 'plant.light_seconds' is too short: the lamps would jump more than max_state_step per tick")
+		if 10000.0 / (float(plant["division_seconds"]) * ticks) > 10.0 * max_step:
+			errors.append("objects.json: 'plant.division_seconds' is too short: tank C would jump more than max_state_step per tick")
+		if float(plant["c_start_divisions"]) > float(plant["c_divisions"]):
+			errors.append("objects.json: 'plant.c_start_divisions' must be at most 'c_divisions'")
+		if float(plant["division_sump"]) * float(plant["c_divisions"]) > 1.0:
+			errors.append("objects.json: 'plant.division_sump' times 'c_divisions' must be at most the whole sump (1)")
+		if float(plant["drown_fraction"]) > 1.0:
+			errors.append("objects.json: 'plant.drown_fraction' must be at most 1")
 		var dark: Variant = data.get("darkness")
 		if not dark is Dictionary:
 			errors.append("objects.json: missing object 'darkness'")
