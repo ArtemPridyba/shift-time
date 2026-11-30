@@ -37,9 +37,9 @@ func test_level_10_is_two_screens_with_the_crane_up_and_the_pumps_down() -> void
 	check(room.get_node_or_null("WorldBack") != null and room.get_node_or_null("WorldLight") != null and room.get_node_or_null("WorldGround") != null,
 		"the room wears the Night shop kit")
 	check(not (room.get_node("Blocks") as TileMapLayer).visible, "the blockout tiles stay the collision and are hidden")
-	var levels := Content.levels()
+	var levels := Content.listed_levels()
 	var last: Dictionary = levels[levels.size() - 1]
-	check(str(last.get("id")) == "level_10" and str(last.get("title")) == "10 Partner", "level 10 «10 Partner» is the last entry of levels.json")
+	check(str(last.get("id")) == "level_10" and str(last.get("title")) == "10 Partner", "level 10 «10 Partner» is the last level of the list")
 	var crane: PartnerCrane = room.get_node("Crane")
 	var lever_h: Lever = room.get_node("LeverH")
 	var lever_t: Lever = room.get_node("LeverT")
