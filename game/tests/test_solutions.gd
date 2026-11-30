@@ -43,7 +43,10 @@ func test_solution_files_are_valid() -> void:
 
 ## Levels being built over several sessions, out of the list until their
 ## solution is in (task С8: level 10 v3 in `level_12`, solution in session 5).
-const UNDER_CONSTRUCTION: Array[String] = ["level_12"]
+const UNDER_CONSTRUCTION: Array[String] = []
+## Wrong attempts another suite plays and checks for their reason (and that
+## they miss the exit): not played twice. Name prefix -> that suite.
+const PLAYED_ELSEWHERE := {"level_12_": "tests/test_level_12_attempts.gd"}
 
 
 func test_every_level_has_a_solution_and_a_no_shift_test() -> void:
@@ -71,7 +74,7 @@ func test_every_level_has_a_solution_and_a_no_shift_test() -> void:
 func test_solutions_end_as_expected() -> void:
 	for path in solution_files():
 		var data: Variant = Content.load_json(path)
-		if not solution_problems(data).is_empty():
+		if not solution_problems(data).is_empty() or _played_elsewhere(path, data):
 			continue
 		var reached := await play(data)
 		if str(data["expect"]) == EXPECT_EXIT:
@@ -215,6 +218,15 @@ func play(data: Dictionary) -> bool:
 	await _tree.process_frame
 	_reset_time()
 	return reached
+
+
+static func _played_elsewhere(path: String, data: Dictionary) -> bool:
+	if str(data["expect"]) != EXPECT_NO_EXIT:
+		return false
+	for prefix: String in PLAYED_ELSEWHERE:
+		if path.get_file().begins_with(prefix):
+			return true
+	return false
 
 
 static func _level_scene(id: String) -> String:
