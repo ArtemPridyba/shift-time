@@ -249,7 +249,7 @@ func _listen_ahead(timeline: Timeline, cursor: int) -> void:
 			var k: int = mini(int(_lead_next.get(slot, lowest)), cursor)
 			while k >= lowest:
 				if k - 1 >= first and sound_name in SoundRules.frame_edge_sounds(entry.rule, value_at, k, _still, entry.at):
-					var player := _play(entry.node, sound_name, true, 0.0, float(entry.rule.get("pitch", 1.0)))
+					var player := _play_rule(entry, sound_name, true, 0.0)
 					if player != null:
 						_early.append([player, Time.get_ticks_msec() + int(1000.0 * seconds)])
 					(_ahead.get_or_add(entry.key, []) as Array).append(k)
@@ -261,7 +261,7 @@ func _shots(entry: Dictionary, sounds: Array[String], reversed: bool, cursor: in
 	for sound_name in sounds:
 		if not reversed:
 			_forward_tick[entry.key] = ticks
-			_play(entry.node, sound_name, false, 0.0, float(entry.rule.get("pitch", 1.0)))
+			_play_rule(entry, sound_name, false, 0.0)
 			continue
 		if _take_ahead(entry.key, cursor, speed):
 			continue   # it started early; its hit is landing now
@@ -269,7 +269,7 @@ func _shots(entry: Dictionary, sounds: Array[String], reversed: bool, cursor: in
 			continue   # an act under Shift just changed it; the rewind passing it again stays quiet
 		var length: float = _sound.call("length", sound_name, true)
 		var offset := SoundRules.reversed_offset(length, SoundRules.climax(_config, sound_name), FALLBACK_SECONDS)
-		_play(entry.node, sound_name, true, offset, float(entry.rule.get("pitch", 1.0)))
+		_play_rule(entry, sound_name, true, offset)
 
 
 ## True (and forgets it) when an edge of this entry, just crossed, had its
@@ -348,12 +348,21 @@ func _loop(entry: Dictionary, active: bool, reversed: bool, speed: float, counts
 	counts[sound_name] = int(counts.get(sound_name, 0)) + 1
 	# Many loops of one sound (a row of burning zones) share one loudness.
 	var many := maxi(int(_loop_counts.get(sound_name, 1)), 1)
-	player.volume_db = SoundRules.volume_db(_config, sound_name) + linear_to_db(level) - 10.0 * log(float(many)) / log(10.0)
+	player.volume_db = SoundRules.volume_db(_config, sound_name) + float(entry.rule.get("db", 0.0)) + linear_to_db(level) - 10.0 * log(float(many)) / log(10.0)
 	player.pitch_scale = float(entry.rule.get("pitch", 1.0)) * (SoundRules.rewind_pitch(_config, speed) if reversed else 1.0)
 	player.global_position = _where(entry.node)
 
 
 # --- one-shots ------------------------------------------------------------------
+
+## Plays a sound of a rule at its object: the rule's pitch and its db on top
+## of the sound's own volume.
+func _play_rule(entry: Dictionary, sound_name: String, reversed: bool, offset: float) -> AudioStreamPlayer2D:
+	var player := _play(entry.node, sound_name, reversed, offset, float(entry.rule.get("pitch", 1.0)))
+	if player != null:
+		player.volume_db += float(entry.rule.get("db", 0.0))
+	return player
+
 
 ## Plays a sound at a node; returns the player, or null without a file.
 func _play(node: Variant, sound_name: String, reversed: bool, offset: float, pitch := 1.0, at := Vector2.INF) -> AudioStreamPlayer2D:

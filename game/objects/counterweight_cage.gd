@@ -131,7 +131,7 @@ func rope_broken() -> bool:
 func blocks_player_at(state: Dictionary, player_rect: Rect2) -> bool:
 	if not player_rect.has_area():
 		return false
-	var step := travel_px * 1.5 / float(_rise_ticks)
+	var step := absf(travel_px) * 1.5 / float(_rise_ticks)
 	var body := Rect2(player_rect.position, Vector2(player_rect.size.x, maxf(player_rect.size.y - _carry_margin - ceilf(step), 1.0)))
 	return floor_rect_at(int(state["rise"])).intersects(body)
 

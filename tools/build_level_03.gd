@@ -1,20 +1,32 @@
 extends SceneTree
 ## Builds level 03 «Нить» `levels/level_03.tscn` (card docs/levels/03.md,
-## D177, D178, scheme v3 D193): one screen, 30x17 cells.
+## D177, D178, scheme v3 D193, scheme v4 D236): one screen, 30x17 cells.
 ##
 ## The hero walks out of a doorway onto the left floor. Beyond it a pit too
 ## wide to jump; a board on a hinge at its edge, raised and lowered by a winch
 ## under the roof: lying, it is a bridge to the lower floor on the right;
 ## upright, it closes the way. Right of the pit the lift: a second cage with a
-## counterweight, tied down at the floor by a rope to a cleat deep under the
-## steel mezzanine, by the wall. The torch burns at a gas burner on the lower
-## floor between them. The lit rope burns through fast and the weight pulls
-## the lift up to the mezzanine, empty: she is too far from it. On the
-## mezzanine a second gas burner, then the fire detector over its sprinklers:
-## a burning torch under it starts the rain. Past the rain the cleat of the
-## shaft cage's stop rope; the cage waits at the bottom of the shaft and its
-## weight pulls it up to the gallery and the exit once the rope has burnt
-## through. The floor under the mezzanine ends at a wall before the shaft.
+## counterweight, tied down at the floor by a rope that hangs across the pit
+## under the bridge to a cleat on a bollard on the entrance floor, at the
+## height of a torch in her hands (D236): the torch is taken right of the
+## pit, so it reaches the cleat only over the bridge, that is in the past,
+## and she must come back over it to the lift before she lets go. The torch
+## burns at the only gas burner, on the lower floor under the steel
+## mezzanine; it lights a torch that went out again. The lit rope burns
+## through fast and the weight pulls the lift up to the mezzanine. Over the
+## mezzanine the fire detector and its sprinklers guard a stock of wooden
+## crates: fire under it, a torch or a burning rope, starts the rain while
+## time runs forward; under Shift it sees nothing. Past the rain, by the
+## sprinklers' riser, a switch turns the detector off (E); it is recorded, so
+## rewinding past the frame it was thrown turns the detector on again: to
+## fetch fire from below and come back up by the lift (Shift), it must be
+## thrown in the past. Among the crates the cleat of the shaft cage's stop
+## rope (D236): lit under an armed
+## detector, the rain puts it out; one rain empties the tank and the detector
+## lets fire pass until it has filled again. The cage waits at the bottom of
+## the shaft and its weight pulls it up to the gallery and the exit once the
+## rope has burnt through. The floor under the mezzanine ends at a wall
+## before the shaft.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_03.gd
@@ -63,30 +75,39 @@ const MEZZANINE := Rect2(17 * 64, 10 * 64, 8 * 64, 24)
 const LIFT_AT := Vector2(16 * 64, 13 * 64)
 const LIFT_TRAVEL := 3 * 64
 const LIFT_PULLEY_Y := 2.6 * 64
-## The lift's rope: from its cleat deep under the mezzanine (its lit end at
-## the height of a torch in her hands) down to the floor and along it to the
-## lift's floor. Lit there, the fire runs to the lift and the lift goes.
-const LIFT_ROPE := [Vector2(23.45 * 64, 11.8 * 64), Vector2(23.45 * 64, 12.88 * 64),
-	Vector2(16.9 * 64, 12.94 * 64)]
-## The torch's gas burner on the lower floor, between the lift and the cleat;
-## it gives the torch and does not light it again (D220).
+## The lift's rope (D236): from its cleat on a bollard on the entrance floor
+## near the pit (its lit end at the height of a torch in her hands), down to
+## the pit's edge, hanging across the pit under the bridge, and over the far
+## bank to the lift's floor: in sight all the way, the bridge lying or
+## upright. Lit there, the fire runs to the lift and the lift goes.
+const LIFT_CLEAT := Vector2(8.0 * 64, 11.8 * 64)
+## How deep the rope hangs under the floor in the middle of the pit, pixels.
+const LIFT_ROPE_SAG := 70.0
+## The torch's gas burner on the lower floor under the mezzanine, the only
+## one (D236): it gives the torch and lights a torch that went out again.
 const LOW_BURNER_X := 19.5 * 64
 ## The winch under the roof: the chain's pulley over the pit and the drum
 ## over the entrance floor.
 const PULLEY := Vector2(11.25 * 64, 2.6 * 64)
 const DRUM := Vector2(4.5 * 64, 6 * 64)
-## The cage's stop rope: from its cleat on the mezzanine over the edge down to
-## the cage's floor.
-const STOP_ROPE := [Vector2(24.2 * 64, 8.75 * 64), Vector2(24.7 * 64, 9.4 * 64),
-	Vector2(24.95 * 64, 10.0 * 64), Vector2(25.35 * 64, 12.9 * 64)]
-## The second gas burner on the mezzanine (no torch of its own); a torch's
-## foot stands this high over the floor at a burner.
-const STAND_X := 17.6 * 64
-const STAND_PX := 56.0
+## The cage's stop rope (D236): from its cleat on a post inside the rain, along
+## the deck, over the edge down to the cage's floor; lit under an armed
+## detector, the rain reaches the fire while it is still on the deck.
+const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.9 * 64),
+	Vector2(24.97 * 64, 9.9 * 64), Vector2(25.13 * 64, 10.15 * 64), Vector2(25.2 * 64, 12.9 * 64)]
+## A torch's foot stands this high over the floor at a burner.
+const STAND_PX := 28.0
+## The stock the detector guards (decoration, D236): crates on pallets on the
+## mezzanine either side of the cage rope's cleat, in cells.
+const STOCK_PILES := [Vector2(19.2, 20.9), Vector2(22.2, 23.6)]
+## The detector's switch past the rain on the mezzanine, by the riser (cells).
+const ALARM_SWITCH := Vector2(24.35, 10.0)
+## The sprinklers' feed: a riser from the pipe's right end up into the roof.
+const RISER_X := 23.85 * 64
 ## The fire detector and its sprinklers over the mezzanine: the pipe's height
-## and the span it watches and rains on (columns 18.5-22).
+## and the span it watches and rains on (columns 18.5-24, over the cleat).
 const PIPE_Y := 4.7 * 64
-const RAIN_SPAN := Vector2(18.5 * 64, 22.0 * 64)
+const RAIN_SPAN := Vector2(18.5 * 64, 24.0 * 64)
 ## The cage: the middle of the shaft (columns 25-26), its floor on row 13, up
 ## to the gallery's floor on row 7.
 const CAGE_AT := Vector2(26 * 64, 13 * 64)
@@ -95,7 +116,6 @@ const CAGE_TRAVEL := 6 * 64
 const BEACON_FROM_DOOR := Vector2(-66.0, -118.0)
 const MEZZANINE_COLOR := Color("#3a3f46")
 const MEZZANINE_EDGE := Color("#5a616b")
-const CLEAT_POST_COLOR := Color("#3a3c40")
 
 
 func _initialize() -> void:
@@ -159,15 +179,15 @@ func _initialize() -> void:
 	var lift_rope := FireRope.new()
 	lift_rope.name = "LiftRope"
 	lift_rope.object_id = "lift_rope"
-	lift_rope.points = PackedVector2Array(LIFT_ROPE)
+	lift_rope.points = _lift_rope_points(floor_y)
+	lift_rope.post_bottom_y = floor_y
 	_own(root, lift_rope)
-	_post(root, "LiftCleatPost", LIFT_ROPE[0], floor_y)
 	var stop := FireRope.new()
 	stop.name = "StopRope"
 	stop.object_id = "stop_rope"
 	stop.points = PackedVector2Array(STOP_ROPE)
+	stop.post_bottom_y = MEZZANINE.position.y
 	_own(root, stop)
-	_post(root, "StopCleatPost", STOP_ROPE[0], MEZZANINE.position.y)
 
 	var ramp := WinchRamp.new()
 	ramp.name = "Ramp"
@@ -194,18 +214,31 @@ func _initialize() -> void:
 	torch.mounted = true
 	torch.lit = true
 	torch.burner = true
-	# It only gives the torch: a torch out stays out past it (D220).
-	torch.relights = false
+	# The only burner: it lights a torch that went out again (D236; D220 kept
+	# it from that while it stood between the lift and the cleat).
+	torch.relights = true
 	torch.position = Vector2(LOW_BURNER_X, floor_y - STAND_PX)
 	torch.floor_offset_px = STAND_PX
 	_own(root, torch)
 
 	var deck_y := MEZZANINE.position.y
-	var burner := GasBurner.new()
-	burner.name = "Burner"
-	burner.position = Vector2(STAND_X, deck_y - STAND_PX)
-	burner.floor_offset_px = STAND_PX
-	_own(root, burner)
+	for i in STOCK_PILES.size():
+		var span: Vector2 = STOCK_PILES[i]
+		var store := StockPile.new()
+		store.name = "StockPile%d" % (i + 1)
+		store.position = Vector2(span.x * CELL, deck_y)
+		store.width_px = (span.y - span.x) * CELL
+		store.warning_sign = i == 0
+		_own(root, store)
+	var switch: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
+	switch.name = "AlarmSwitch"
+	switch.object_id = "alarm_switch"
+	switch.target_id = "sprinkler"
+	switch.power_key = "armed"
+	switch.on = true
+	switch.position = ALARM_SWITCH * CELL
+	_own(root, switch)
+	_box(root, "SprinklerRiser", Rect2(RISER_X - 4.0, 2.0 * CELL, 8.0, PIPE_Y - 2.0 * CELL), Color("#5a6068"))
 
 	var sprinkler := Sprinkler.new()
 	sprinkler.name = "Sprinkler"
@@ -263,10 +296,19 @@ func _initialize() -> void:
 	quit()
 
 
-## Decoration: the post of a rope's cleat, from the rope's end down to the
-## floor it stands on.
-func _post(root: Node, node_name: String, top: Vector2, floor_y: float) -> void:
-	_box(root, node_name, Rect2(top + Vector2(-3.0, 2.0), Vector2(6.0, floor_y - top.y - 2.0)), CLEAT_POST_COLOR)
+## The lift's rope: from the cleat down to the pit's near edge, a sagging
+## curve across the pit to its far edge, and along the floor to the lift.
+func _lift_rope_points(floor_y: float) -> PackedVector2Array:
+	var rope := PackedVector2Array([LIFT_CLEAT])
+	var from := HINGE.x
+	var to := 14.0 * CELL
+	var lip := floor_y - 3.0
+	for i in 9:
+		var x := lerpf(from, to, float(i) / 8.0)
+		var u := (x - (from + to) / 2.0) / ((to - from) / 2.0)
+		rope.append(Vector2(x, lip + LIFT_ROPE_SAG * (1.0 - u * u)))
+	rope.append(Vector2(15.25 * CELL, lip))
+	return rope
 
 
 ## Decoration: a plain rectangle, never recorded.

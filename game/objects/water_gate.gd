@@ -64,7 +64,7 @@ func _watched() -> Water:
 
 
 ## The steel shutter of the kit, like any door; without the kit picture a
-## plain slab: no cyan accent and no gauge, it is a water gate, not a
+## plain slab: no time-colour accent and no gauge, it is a water gate, not a
 ## mechanism of time.
 func _draw() -> void:
 	var size := _size()

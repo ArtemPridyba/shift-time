@@ -4,7 +4,6 @@ extends Node2D
 ## draws nothing. Decoration, not a temporal object: it is never recorded and
 ## affects nothing.
 
-const GLOW_COLOR := Color("#7FE8FF")
 const BODY_COLOR := Color("#3a4048")
 const SIZE := 18.0
 
@@ -27,7 +26,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, SIZE, BODY_COLOR)
 	var sources := _sources()
 	if LightField.is_lit(position, sources):
-		var glow := Color(GLOW_COLOR, clampf(LightField.brightness(position, sources) * 1.4, 0.0, 1.0))
+		var glow := Color(Content.time_colour(), clampf(LightField.brightness(position, sources) * 1.4, 0.0, 1.0))
 		draw_circle(Vector2.ZERO, SIZE * 0.6, glow)
 		draw_arc(Vector2.ZERO, SIZE * 1.4, 0.0, TAU, 32, glow, 2.0)
 

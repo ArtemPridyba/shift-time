@@ -1,38 +1,65 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://levels/level_room.gd" id="1_nkw3h"]
-[ext_resource type="TileSet" path="res://levels/blockout/blockout_tileset.tres" id="2_kf744"]
-[ext_resource type="Script" path="res://objects/entrance_frame.gd" id="3_e7ppy"]
-[ext_resource type="Script" path="res://objects/rails.gd" id="4_hdakc"]
-[ext_resource type="Script" path="res://objects/rail_switch.gd" id="5_7qqq0"]
-[ext_resource type="Script" path="res://objects/time_plate.gd" id="6_7ehwn"]
-[ext_resource type="Script" path="res://objects/shutter.gd" id="7_7l03k"]
-[ext_resource type="PackedScene" path="res://objects/door.tscn" id="8_srcxc"]
-[ext_resource type="Script" path="res://objects/door.gd" id="9_3uq77"]
-[ext_resource type="Script" path="res://objects/minecart.gd" id="10_folie"]
-[ext_resource type="PackedScene" path="res://objects/exit_zone.tscn" id="11_s5m8x"]
-[ext_resource type="Script" path="res://objects/exit_zone.gd" id="12_1tvcb"]
-[ext_resource type="PackedScene" path="res://objects/player.tscn" id="13_h7bjr"]
-[ext_resource type="Script" path="res://objects/player.gd" id="14_5vvk3"]
-[ext_resource type="Script" path="res://levels/room_time.gd" id="15_egyev"]
+[ext_resource type="Script" path="res://levels/level_room.gd" id="1_7l03k"]
+[ext_resource type="TileSet" path="res://levels/blockout/blockout_tileset.tres" id="2_srcxc"]
+[ext_resource type="Script" path="res://art/world/world_back.gd" id="3_3uq77"]
+[ext_resource type="Script" path="res://objects/entrance_frame.gd" id="4_folie"]
+[ext_resource type="Script" path="res://objects/shutter.gd" id="5_s5m8x"]
+[ext_resource type="Script" path="res://art/world/world_ground.gd" id="6_1tvcb"]
+[ext_resource type="Script" path="res://art/world/world_light.gd" id="7_h7bjr"]
+[ext_resource type="Script" path="res://objects/rails.gd" id="8_5vvk3"]
+[ext_resource type="Script" path="res://objects/rail_switch.gd" id="9_egyev"]
+[ext_resource type="Script" path="res://objects/time_plate.gd" id="10_nymxa"]
+[ext_resource type="PackedScene" path="res://objects/door.tscn" id="11_jjwoc"]
+[ext_resource type="Script" path="res://objects/metronome.gd" id="12_meivy"]
+[ext_resource type="Script" path="res://objects/wall_clock.gd" id="13_3h2w2"]
+[ext_resource type="Script" path="res://objects/minecart.gd" id="14_5ikr7"]
+[ext_resource type="PackedScene" path="res://objects/exit_zone.tscn" id="15_u2b6j"]
+[ext_resource type="Script" path="res://objects/exit_zone.gd" id="16_8gwkn"]
+[ext_resource type="Script" path="res://objects/exit_door.gd" id="17_jnp2t"]
+[ext_resource type="Script" path="res://objects/beacon.gd" id="18_42ls0"]
+[ext_resource type="PackedScene" path="res://objects/player.tscn" id="19_l67ps"]
+[ext_resource type="Script" path="res://objects/player.gd" id="20_3tudn"]
+[ext_resource type="Script" path="res://levels/room_time.gd" id="21_dv5ba"]
 
-[node name="Level04" type="Node2D" unique_id=1102449619]
-script = ExtResource("1_nkw3h")
+[node name="Level04" type="Node2D" unique_id=1128366428]
+script = ExtResource("1_7l03k")
 
-[node name="Blocks" type="TileMapLayer" parent="." unique_id=1240525542]
+[node name="Blocks" type="TileMapLayer" parent="." unique_id=1554501261]
+visible = false
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAPAAEAAAAAAAAAAAAQAAEAAAAAAAAAAAARAAEAAAAAAAAAAAASAAEAAAAAAAAAAAATAAEAAAAAAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAAAAAAAAAAWAAEAAAAAAAAAAAAXAAEAAAAAAAAAAAAYAAEAAAAAAAAAAAAZAAEAAAAAAAAAAAAaAAEAAAAAAAAAAAAbAAEAAAAAAAAAAAAcAAEAAAAAAAAAAAAdAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAAAAAAAAAAcAAIAAAAAAAAAAAAdAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAAAAAAAAAAcAAMAAAAAAAAAAAAdAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAcAAQAAAAAAAAAAAAdAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAcAAUAAAAAAAAAAAAdAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAcAAYAAAAAAAAAAAAdAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAAcAAAAAAAAAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAAAAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAAAAAAAAAALAAcAAAAAAAAAAAAMAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAPAAcAAAAAAAAAAAAQAAcAAAAAAAAAAAARAAcAAAAAAAAAAAASAAcAAAAAAAAAAAATAAcAAAAAAAAAAAAUAAcAAAAAAAAAAAAVAAcAAAAAAAAAAAAWAAcAAAAAAAAAAAAXAAcAAAAAAAAAAAAYAAcAAAAAAAAAAAAZAAcAAAAAAAAAAAAcAAcAAAAAAAAAAAAdAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAAAAAAAAAAcAAgAAAAAAAAAAAAdAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAcAAkAAAAAAAAAAAAdAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAcAAoAAAAAAAAAAAAdAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAcAAsAAAAAAAAAAAAdAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAcAAwAAAAAAAAAAAAdAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAABAA0AAAAAAAAAAAACAA0AAAAAAAAAAAADAA0AAAAAAAAAAAAEAA0AAAAAAAAAAAAFAA0AAAAAAAAAAAAGAA0AAAAAAAAAAAAcAA0AAAAAAAAAAAAdAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAABAA8AAAAAAAAAAAACAA8AAAAAAAAAAAADAA8AAAAAAAAAAAAEAA8AAAAAAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAAAAAAAAAAcAA8AAAAAAAAAAAAdAA8AAAAAAAAAAAAAABAAAAAAAAAAAAABABAAAAAAAAAAAAACABAAAAAAAAAAAAADABAAAAAAAAAAAAAEABAAAAAAAAAAAAAFABAAAAAAAAAAAAAGABAAAAAAAAAAAAAcABAAAAAAAAAAAAAdABAAAAAAAAAAAAA=")
-tile_set = ExtResource("2_kf744")
+tile_set = ExtResource("2_srcxc")
 
-[node name="SpawnPoint" type="Marker2D" parent="." unique_id=171446443]
+[node name="SpawnPoint" type="Marker2D" parent="." unique_id=559279145]
 position = Vector2(96, 448)
 
-[node name="Entrance" type="Node2D" parent="." unique_id=1077137672]
+[node name="WorldBack" type="Node2D" parent="." unique_id=1776975431]
+script = ExtResource("3_3uq77")
+level_id = "level_04"
+
+[node name="Entrance" type="Node2D" parent="." unique_id=46237502]
 position = Vector2(64, 320)
-script = ExtResource("3_e7ppy")
+script = ExtResource("4_folie")
 size = Vector2(64, 128)
 
-[node name="Rails" type="Node2D" parent="." unique_id=724975617]
-script = ExtResource("4_hdakc")
+[node name="ShutterA" type="AnimatableBody2D" parent="." unique_id=322111632]
+z_index = -1
+position = Vector2(720, 384)
+collision_mask = 0
+script = ExtResource("5_s5m8x")
+object_id = "shutter_a"
+label = "A"
+
+[node name="WorldGround" type="Node2D" parent="." unique_id=1547771824]
+script = ExtResource("6_1tvcb")
+level_id = "level_04"
+
+[node name="WorldLight" type="Node2D" parent="." unique_id=1748820396]
+script = ExtResource("7_h7bjr")
+level_id = "level_04"
+
+[node name="Rails" type="Node2D" parent="." unique_id=1747449748]
+script = ExtResource("8_5vvk3")
 segments = [{
 "end": {
 "kind": "switch",
@@ -41,7 +68,7 @@ segments = [{
 "switch": "switch_1"
 },
 "id": "ramp",
-"points": PackedVector2Array(1656, 536, 1576, 536, 1376, 832)
+"points": PackedVector2Array(1740.8, 624, 1576, 624, 1376, 832)
 }, {
 "end": {
 "kind": "stop",
@@ -64,7 +91,7 @@ segments = [{
 "stop": "dead_end"
 },
 "id": "spur_2",
-"points": PackedVector2Array(1120, 832, 992, 960, 928, 960)
+"points": PackedVector2Array(1120, 832, 992, 960, 960, 960)
 }, {
 "end": {
 "kind": "switch",
@@ -73,120 +100,126 @@ segments = [{
 "switch": "switch_3"
 },
 "id": "main_2",
-"points": PackedVector2Array(1120, 832, 832, 832)
+"points": PackedVector2Array(1120, 832, 896, 832)
 }, {
 "end": {
 "kind": "stop",
 "stop": "dead_end"
 },
 "id": "spur_3",
-"points": PackedVector2Array(832, 832, 704, 960, 550.4, 960)
+"points": PackedVector2Array(896, 832, 768, 960, 550.4, 960)
 }, {
 "end": {
 "kind": "stop",
 "stop": "station"
 },
 "id": "main_3",
-"points": PackedVector2Array(832, 832, 288, 832)
+"points": PackedVector2Array(896, 832, 288, 832)
 }]
 hoist_y = 680.0
 hoist_rail_y = 520.0
 hoist_from_x = 448.0
-hoist_to_x = 1656.0
+hoist_to_x = 1740.8
 ground_y = 1088.0
 
-[node name="Switch1" type="Node2D" parent="." unique_id=169080740]
+[node name="Switch1" type="Node2D" parent="." unique_id=1355913421]
 position = Vector2(1376, 832)
-script = ExtResource("5_7qqq0")
+script = ExtResource("9_egyev")
 object_id = "switch_1"
 side_direction = Vector2(-0.70710677, 0.70710677)
 label = "1"
 
-[node name="Switch2" type="Node2D" parent="." unique_id=996117271]
+[node name="Switch2" type="Node2D" parent="." unique_id=1010198445]
 position = Vector2(1120, 832)
-script = ExtResource("5_7qqq0")
+script = ExtResource("9_egyev")
 object_id = "switch_2"
 main_when = "up"
 side_direction = Vector2(-0.70710677, 0.70710677)
 label = "2"
 
-[node name="Switch3" type="Node2D" parent="." unique_id=251882252]
-position = Vector2(832, 832)
-script = ExtResource("5_7qqq0")
+[node name="Switch3" type="Node2D" parent="." unique_id=1956988770]
+position = Vector2(896, 832)
+script = ExtResource("9_egyev")
 object_id = "switch_3"
 main_when = "up"
 side_direction = Vector2(-0.70710677, 0.70710677)
-rod_top = Vector2(-160, 128)
+rod_top = Vector2(-288, 128)
 label = "3"
 
-[node name="PlateA" type="Node2D" parent="." unique_id=1610891031]
-position = Vector2(416, 448)
-script = ExtResource("6_7ehwn")
+[node name="PlateA" type="Node2D" parent="." unique_id=1730966280]
+position = Vector2(544, 448)
+script = ExtResource("10_nymxa")
 object_id = "plate_a"
 target_ids = PackedStringArray("shutter_a")
 label = "A"
 
-[node name="Plate2" type="Node2D" parent="." unique_id=367513000]
+[node name="Plate2" type="Node2D" parent="." unique_id=1552087885]
 position = Vector2(1120, 448)
-script = ExtResource("6_7ehwn")
+script = ExtResource("10_nymxa")
 object_id = "plate_2"
 target_ids = PackedStringArray("switch_2")
 label = "2"
 
-[node name="Plate1" type="Node2D" parent="." unique_id=1646249989]
+[node name="Plate1" type="Node2D" parent="." unique_id=1946571893]
 position = Vector2(1376, 448)
-script = ExtResource("6_7ehwn")
+script = ExtResource("10_nymxa")
 object_id = "plate_1"
 target_ids = PackedStringArray("switch_1")
 label = "1"
 
-[node name="PlateB" type="Node2D" parent="." unique_id=416967435]
-position = Vector2(672, 960)
-script = ExtResource("6_7ehwn")
+[node name="PlateB" type="Node2D" parent="." unique_id=678738675]
+position = Vector2(608, 960)
+script = ExtResource("10_nymxa")
 object_id = "plate_b"
 target_ids = PackedStringArray("switch_3")
 label = "B"
 
-[node name="ShutterA" type="AnimatableBody2D" parent="." unique_id=1637996]
-z_index = -1
-position = Vector2(592, 384)
+[node name="Metronome" type="AnimatableBody2D" parent="." unique_id=1224112291 groups=["temporal"] instance=ExtResource("11_jjwoc")]
+position = Vector2(864, 48)
 collision_mask = 0
-script = ExtResource("7_7l03k")
-object_id = "shutter_a"
-label = "A"
-
-[node name="Press" type="AnimatableBody2D" parent="." unique_id=1850796894 groups=["temporal"] instance=ExtResource("8_srcxc")]
-position = Vector2(864, 224)
-collision_mask = 0
-script = ExtResource("9_3uq77")
-object_id = "press"
-travel = 80.0
+script = ExtResource("12_meivy")
+object_id = "metronome"
+travel = 32.0
 height = 96.0
 width = 64.0
 
-[node name="Minecart" type="Node2D" parent="." unique_id=2151137]
+[node name="Clock" type="Node2D" parent="." unique_id=340614348]
+position = Vector2(864, 236.8)
+scale = Vector2(1.6, 1.6)
+script = ExtResource("13_3h2w2")
+
+[node name="Minecart" type="Node2D" parent="." unique_id=856217829]
 process_physics_priority = -40
 z_index = -1
-position = Vector2(1656, 536)
-script = ExtResource("10_folie")
+position = Vector2(1740.8, 624)
+script = ExtResource("14_5ikr7")
 rails_path = NodePath("../Rails")
 gate_rect = Rect2(1638.4, 288, 25.6, 160)
-starts_on_launch = PackedStringArray("press")
+step_rect = Rect2(1750.4, 518.4, 41.6, 12.8)
+starts_on_launch = PackedStringArray("metronome")
 
-[node name="Exit" type="Area2D" parent="." unique_id=1432778970 instance=ExtResource("11_s5m8x")]
+[node name="Exit" type="Area2D" parent="." unique_id=697774653 instance=ExtResource("15_u2b6j")]
 position = Vector2(128, 768)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("12_1tvcb")
+script = ExtResource("16_8gwkn")
 size = Vector2(128, 128)
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=739044537 instance=ExtResource("13_h7bjr")]
+[node name="ExitDoor" type="Node2D" parent="Exit" unique_id=1142525939]
+position = Vector2(0, 64)
+script = ExtResource("17_jnp2t")
+
+[node name="Beacon" type="Node2D" parent="Exit" unique_id=1655320289]
+position = Vector2(66, -54)
+script = ExtResource("18_42ls0")
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1172713615 instance=ExtResource("19_l67ps")]
 z_index = 2
 collision_layer = 2
-script = ExtResource("14_5vvk3")
+script = ExtResource("20_3tudn")
 
-[node name="RoomTime" type="Node" parent="." unique_id=1216476270]
+[node name="RoomTime" type="Node" parent="." unique_id=41069565]
 process_physics_priority = -50
-script = ExtResource("15_egyev")
+script = ExtResource("21_dv5ba")
 player_path = NodePath("../Player")

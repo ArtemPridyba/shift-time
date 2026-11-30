@@ -284,7 +284,12 @@ func test_level_has_the_plates_the_switches_the_press_and_the_cart() -> void:
 			check(objects.has(id), "%s drives %s, which is in the level" % [(plate as TimePlate).object_id, id])
 	check(objects.has("plate_b") and (objects["plate_b"] as TimePlate).position.y == 15.0 * 64.0,
 		"plate B lies on the rail of dead end 3, out of her reach")
-	check(objects.has("press") and objects["press"] is Door, "the press pounds under the roof")
+	check(objects.has("metronome") and objects["metronome"] is Metronome and not (objects["metronome"] as Node2D).visible,
+		"the metronome keeps the history moving, unseen")
+	check(room.get_node_or_null("Clock") is WallClock, "the factory clock on the wall shows the world time")
+	check(not ControlsData.stencils_for(ControlsData.load_data(), "level_04").is_empty(), "a stencil in the corridor tells how a plate works")
+	check(room.get_node_or_null("WorldGround") != null and not (room.get_node("Blocks") as TileMapLayer).visible,
+		"level 04 is drawn in the Night shop, the blockout tiles are hidden")
 	var rails := room.get_node_or_null("Rails") as Rails
 	check(rails != null and rails.track().problems().is_empty(), "the rails of level 04 are whole: %s" % ("" if rails == null else ", ".join(rails.track().problems())))
 	var cart := room.get_node_or_null("Minecart") as Minecart
@@ -305,12 +310,12 @@ func test_cart_rolls_on_under_shift_while_the_world_rewinds() -> void:
 	for i in 120:
 		await _tree.physics_frame
 	await _intro_done(cart)
-	# She lands on the platform: put her just above it.
-	var deck := cart.platform_rect()
+	# She lands in the tub: put her just above her seat.
+	var deck := cart.seat_rect()
 	player.respawn(Vector2(deck.get_center().x, deck.position.y - 2.0))
 	for i in 30:
 		await _tree.physics_frame
-	check(player.is_riding() and cart.has_rider(), "landing on the platform she rides")
+	check(player.is_riding() and cart.has_rider(), "landing in the tub she rides")
 	# Switch 1 is thrown while she rides: the world has a past to rewind.
 	var switch := room.get_node("Switch1") as RailSwitch
 	room_time.apply_change("switch_1", {"target": RailSwitch.DOWN})
@@ -327,7 +332,7 @@ func test_cart_rolls_on_under_shift_while_the_world_rewinds() -> void:
 	await _tree.physics_frame
 	check(blade_after < RailSwitch.DOWN, "Shift turns the switch back (blade %d)" % blade_after)
 	check(x_after < x_before - 50.0, "the cart rolls on forward under Shift (x %.0f -> %.0f)" % [x_before, x_after])
-	check(player.body_rect().end.y <= cart.position.y and absf(player.position.x - cart.seat_position().x) < 1.0, "she rides on its platform")
+	check(player.body_rect().end.y <= cart.position.y and absf(player.position.x - cart.seat_position().x) < 1.0, "she rides in its tub")
 	var manager := _tree.root.get_node_or_null("TimeManager")
 	if manager != null:
 		manager.call("reset")
@@ -358,7 +363,7 @@ func _ride_level(press: int, release: int, after_end := 0, ago := 120) -> Dictio
 	for i in ago:
 		await _tree.physics_frame
 	var player := room.get_node("Player") as Player
-	var deck := cart.platform_rect()
+	var deck := cart.seat_rect()
 	player.respawn(Vector2(deck.get_center().x, deck.position.y - 2.0))
 	var t := 0
 	var boarded := -1
@@ -456,32 +461,171 @@ func test_shift_held_too_long_turns_the_walkway_back() -> void:
 	# A little later, past the walkway: the rewind reaches the still time before
 	# the launch, skips it at once, and the wheels on plate B under Shift cut
 	# the branch before her steps (rule A).
-	var erased: Dictionary = await _ride_level(230, 520, 240)
+	var erased: Dictionary = await _ride_level(160, 520, 240)
 	check(str(erased["segment"]) == "spur_3" and bool(erased["switch_3"]), "the cart reaches plate B and throws switch 3 (%s)" % erased)
 	check(not bool(erased["switch_1"]) and not bool(erased["switch_2"]),
 		"but the branch cut her steps: the walkway's switches lead to dead ends again")
 
 
-func test_press_waits_for_the_launch_then_keeps_the_history_moving() -> void:
+## Her picture as she sits, in room pixels (the rig's box around every part).
+func _seated_box(player: Player) -> Rect2:
+	var rig := player.get_node("Heroine") as HeroineRig
+	return rig.global_transform * rig.body_rect()
+
+
+## What her seated picture touches: a wall or floor of the room, or the I-beam
+## of the hoist under the walkway; "" for nothing.
+func _head_hits(room: Node2D, player: Player, rails: Rails) -> String:
+	var box := _seated_box(player).grow(-1.0)
+	var beam := Rect2(Vector2(rails.hoist_from_x, rails.hoist_rail_y - 6.0), Vector2(rails.hoist_to_x - rails.hoist_from_x, 12.0))
+	if box.intersects(beam):
+		return "the hoist's beam"
+	var shape := RectangleShape2D.new()
+	shape.size = box.size
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, box.get_center())
+	query.collision_mask = 1
+	query.exclude = [player.get_rid()]
+	for hit in room.get_world_2d().direct_space_state.intersect_shape(query, 4):
+		var body := hit["collider"] as Node
+		if body != null and body.get_parent() is Minecart:
+			continue
+		return str(body.name) if body != null else "something"
+	return ""
+
+
+func test_seated_she_never_touches_the_walkway_or_the_walls() -> void:
+	# D237: she sits in the tub and looks ahead; her head stays clear of the
+	# walkway at the park, on the ramp and on the hoist, on a ride into a dead
+	# end and back and on a ride to the station.
+	var room: Node2D = (load(LEVEL_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(room)
+	await _tree.physics_frame
+	var cart := room.get_node("Minecart") as Minecart
+	var player := room.get_node("Player") as Player
+	var rails := room.get_node("Rails") as Rails
+	var room_time := room.get_node("RoomTime") as RoomTime
+	await _intro_done(cart)
+	var deck := cart.seat_rect()
+	player.respawn(Vector2(deck.get_center().x, deck.position.y - 2.0))
+	var hits := PackedStringArray()
+	var faced_ahead := true
+	var hoisted := false
+	var t := 0
+	# The first ride: switch 1 leads to dead end 1; the hoist brings her back.
+	while t < 1500 and not (hoisted and cart.ride.mode == CartRide.Mode.PARKED):
+		await _tree.physics_frame
+		t += 1
+		hoisted = hoisted or cart.ride.mode == CartRide.Mode.HOISTED
+		# While the stopper drops she still sits down, in the open shaft.
+		if player.is_riding() and cart.ride.mode != CartRide.Mode.LAUNCHING:
+			var hit := _head_hits(room, player, rails)
+			if hit != "" and hits.size() < 3:
+				hits.append("%s at tick %d (%s)" % [hit, t, _seated_box(player)])
+			faced_ahead = faced_ahead and player.facing() == cart.rider_facing()
+	check(player.is_riding() and hoisted and cart.ride.mode == CartRide.Mode.PARKED, "she rides into dead end 1 and the hoist brings her back")
+	# The second ride: every switch to the main line, back in the tub from the bracket.
+	room_time.apply_change("switch_1", {"target": RailSwitch.DOWN})
+	room_time.apply_change("switch_2", {"target": 0})
+	room_time.apply_change("switch_3", {"target": 0})
+	for i in 60:
+		await _tree.physics_frame
+	# A jump up lands on the bracket; a step left off it drops her back in
+	# the tub, which starts the ride.
+	Input.action_press("jump")
+	for i in 6:
+		await _tree.physics_frame
+	Input.action_release("jump")
+	for i in 50:
+		await _tree.physics_frame
+	Input.action_press("move_left")
+	var guard := 0
+	while not player.is_riding() and guard < 120:
+		await _tree.physics_frame
+		guard += 1
+	Input.action_release("move_left")
+	t = 0
+	while t < 1500 and cart.ride.mode != CartRide.Mode.STOPPED:
+		await _tree.physics_frame
+		t += 1
+		if player.is_riding() and cart.ride.mode != CartRide.Mode.LAUNCHING:
+			var hit := _head_hits(room, player, rails)
+			if hit != "" and hits.size() < 3:
+				hits.append("%s at tick %d of the 2nd ride (%s)" % [hit, t, _seated_box(player)])
+			faced_ahead = faced_ahead and player.facing() == cart.rider_facing()
+	check(cart.ride.mode == CartRide.Mode.STOPPED and player.is_riding(), "the second ride takes her to the station")
+	check(hits.is_empty(), "sitting, she touches nothing: %s" % ", ".join(hits))
+	check(faced_ahead, "she always looks to the front of the cart")
+	var manager := _tree.root.get_node_or_null("TimeManager")
+	if manager != null:
+		manager.call("reset")
+	room.queue_free()
+	await _tree.process_frame
+
+
+func test_tub_turns_smoothly_at_a_bend() -> void:
+	# D237: each wheel follows its own piece of the rails, the tub lies on the
+	# chord between them: at a bend it turns a little every tick and both
+	# wheels stay on the rails.
+	var ride := CartRide.new(_track(), Content.objects()["minecart"], "ramp", 400.0)
+	var leads_main := func(_id: String) -> bool: return true
+	ride.board()
+	var half := float(Content.objects()["minecart"]["wheelbase_px"]) / 2.0
+	var last_angle := NAN
+	var max_turn := 0.0
+	var off_rails := 0.0
+	for i in 600:
+		ride.step(1.0 / 60.0, leads_main)
+		if ride.mode == CartRide.Mode.STOPPED:
+			break
+		var wheels := ride.wheel_points(leads_main)
+		check(is_equal_approx(wheels[0].distance_to(wheels[1]), 2.0 * half) or wheels[0].distance_to(wheels[1]) < 2.0 * half,
+			"the wheels never part")
+		var angle := (wheels[1] - wheels[0]).angle()
+		if not is_nan(last_angle):
+			max_turn = maxf(max_turn, absf(angle_difference(last_angle, angle)))
+		last_angle = angle
+		if ride.segment != "ramp" or ride.distance >= half:
+			off_rails = maxf(off_rails, _off_rails(ride.track, wheels[1]))
+		if ride.segment != "main" or ride.distance + half <= ride.track.length("main"):
+			# Past the station's buffer the front wheel goes on straight.
+			off_rails = maxf(off_rails, _off_rails(ride.track, wheels[0]))
+	check(ride.mode == CartRide.Mode.STOPPED, "the test ride reaches the station")
+	check(max_turn < deg_to_rad(6.0), "the tub turns at most %.1f° a tick (largest %.1f°)" % [6.0, rad_to_deg(max_turn)])
+	check(off_rails < 1.0, "both wheels stay on the rails (off by %.1f px)" % off_rails)
+
+
+## How far a point is from the nearest rail of the track, in pixels.
+func _off_rails(track: RailTrack, point: Vector2) -> float:
+	var best := INF
+	for id: String in track.ids():
+		var pts := track.points(id)
+		for i in pts.size() - 1:
+			best = minf(best, point.distance_to(Geometry2D.get_closest_point_to_segment(point, pts[i], pts[i + 1])))
+	return best
+
+
+func test_metronome_waits_for_the_launch_then_keeps_the_history_moving() -> void:
 	var room: Node = (load(LEVEL_PATH) as PackedScene).instantiate()
 	_tree.root.add_child(room)
 	await _tree.physics_frame
 	var room_time := room.get_node("RoomTime") as RoomTime
-	var press := room.get_node("Press") as Door
+	var press := room.get_node("Metronome") as Door
 	var cart := room.get_node("Minecart") as Minecart
-	check(press.locked, "the press stands still until the launch")
+	check(press.locked, "the metronome stands still until the launch")
 	await _intro_done(cart)
 	var player := room.get_node("Player") as Player
-	var deck := cart.platform_rect()
+	var deck := cart.seat_rect()
 	player.respawn(Vector2(deck.get_center().x, deck.position.y - 2.0))
 	for i in 30:
 		await _tree.physics_frame
-	check(cart.has_rider() and not press.locked, "the launch starts the press by the same pull")
+	check(cart.has_rider() and not press.locked, "the launch starts the metronome by the same pull")
 	var before := room_time.world.timeline.size()
 	for i in 120:
 		await _tree.physics_frame
 	var grown := room_time.world.timeline.size() - before
-	check(grown >= 100, "the pounding press writes a frame nearly every tick (%d of 120)" % grown)
+	check(grown >= 100, "the running metronome writes a frame nearly every tick (%d of 120)" % grown)
 	var manager := _tree.root.get_node_or_null("TimeManager")
 	if manager != null:
 		manager.call("reset")
@@ -493,8 +637,60 @@ func test_data_check_knows_the_intro_from_the_hoist() -> void:
 	var good := {"minecart": {"intro_ride": {"segment": "main_2", "distance_px": 32, "hoist_after_seconds": 0.5}}}
 	check(Content._object_settings_problems(good, "x").is_empty(), "the intro from the hoist is valid level data")
 	check(Content._object_settings_problems({"minecart": {"intro_ride": true}}, "x").is_empty(), "the intro from the park still is")
-	check(not Content._object_settings_problems({"press": {"locked": 1}}, "x").is_empty(), "'locked' must be true or false")
+	check(not Content._object_settings_problems({"metronome": {"locked": 1}}, "x").is_empty(), "'locked' must be true or false")
 	for broken: Dictionary in [{"segment": "", "distance_px": 0, "hoist_after_seconds": 1},
 			{"segment": "a", "distance_px": -1, "hoist_after_seconds": 1}, {"segment": "a", "distance_px": 0}]:
 		check(not Content._object_settings_problems({"minecart": {"intro_ride": broken}}, "x").is_empty(),
 			"a broken intro from the hoist is reported: %s" % broken)
+
+
+
+func test_from_the_parked_cart_the_step_leads_to_the_walkway() -> void:
+	# Artem 29.11: back at the park she was stuck in the tub (only R). A jump
+	# up lands her on the bracket over the tub, a jump left from it on the
+	# walkway.
+	var room: Node2D = (load(LEVEL_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(room)
+	await _tree.physics_frame
+	var cart := room.get_node("Minecart") as Minecart
+	var player := room.get_node("Player") as Player
+	var step := cart.get_node("Step") as Node2D
+	await _intro_done(cart)
+	check(not cart.step_out(), "the step is folded while she is on foot: a jump into the shaft lands in the tub")
+	var deck := cart.seat_rect()
+	player.respawn(Vector2(deck.get_center().x, deck.position.y - 2.0))
+	var hoisted := false
+	var t := 0
+	while t < 1500 and not (hoisted and cart.ride.mode == CartRide.Mode.PARKED):
+		await _tree.physics_frame
+		t += 1
+		hoisted = hoisted or cart.ride.mode == CartRide.Mode.HOISTED
+	check(player.is_riding() and cart.ride.mode == CartRide.Mode.PARKED, "the hoist brings her back to the park in the tub")
+	for i in 30:
+		await _tree.physics_frame
+	check(cart.step_out(), "back at the park the step swings out")
+	Input.action_press("jump")
+	for i in 6:
+		await _tree.physics_frame
+	Input.action_release("jump")
+	for i in 60:
+		await _tree.physics_frame
+	var step_top := step.global_position.y - 6.4
+	check(not player.is_riding() and absf(player.global_position.y - step_top) < 3.0,
+		"a jump up from the parked tub lands on the bracket (feet at %s, its top %.0f)" % [player.global_position, step_top])
+	check(cart.ride.mode == CartRide.Mode.PARKED, "and starts no ride")
+	Input.action_press("move_left")
+	Input.action_press("jump")
+	for i in 8:
+		await _tree.physics_frame
+	Input.action_release("jump")
+	for i in 50:
+		await _tree.physics_frame
+	Input.action_release("move_left")
+	for i in 30:
+		await _tree.physics_frame
+	check(player.is_on_floor() and absf(player.global_position.y - 7.0 * 64.0) < 3.0 and player.global_position.x < 26.0 * 64.0,
+		"a jump left from the bracket reaches the walkway (feet at %s)" % player.global_position)
+	check(not cart.step_out(), "on the walkway the step folds again")
+	room.queue_free()
+	await _tree.process_frame

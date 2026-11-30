@@ -3,16 +3,19 @@
 	"expect": "exit",
 	"segments": [
 		{ "actions": [], "ticks": 40 },
+		{ "actions": ["move_right"], "ticks": 30 },
 		{ "actions": ["move_right", "rewind"], "ticks": 70 },
 		{ "actions": [], "ticks": 320 },
-		{ "actions": ["move_right"], "ticks": 100 },
+		{ "actions": ["move_right"], "ticks": 70 },
 		{ "actions": ["move_right", "rewind"], "ticks": 25 },
 		{ "actions": ["move_right"], "ticks": 265 },
+		{ "actions": [], "ticks": 227 },
+		{ "actions": ["rewind"], "ticks": 140 },
 		{ "actions": [], "ticks": 280 },
-		{ "actions": ["rewind"], "ticks": 200 },
-		{ "actions": [], "ticks": 330 },
 		{ "actions": ["jump"], "ticks": 6 },
-		{ "actions": [], "ticks": 720 },
+		{ "actions": [], "ticks": 50 },
+		{ "actions": ["move_left"], "ticks": 15 },
+		{ "actions": [], "ticks": 560 },
 		{ "actions": ["jump", "move_left"], "ticks": 40 },
 		{ "actions": ["move_left"], "ticks": 90 }
 	]

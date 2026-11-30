@@ -24,7 +24,7 @@ extends Node2D
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
 const WATER_COLOR := Color(0.32, 0.42, 0.5, 0.45)
-## Not cyan: cyan belongs only to the mechanisms of time.
+## Not the time colour (`Content.time_colour()`): it belongs only to time.
 const SURFACE_COLOR := Color(0.74, 0.82, 0.86, 0.85)
 const SPRAY_COLOR := Color(0.78, 0.85, 0.9, 0.9)
 const PIPE_COLOR := Color("#5a6068")

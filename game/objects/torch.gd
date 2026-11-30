@@ -41,6 +41,10 @@ const WRAP_COLOR := Color("#3a2a20")
 const HOLDER_COLOR := Color("#4a5058")
 const FLAME_COLOR := Color("#ff9a3a")
 const FLAME_CORE_COLOR := Color("#ffe08a")
+## The burner's valve: signal yellow, as everything the player uses (D65).
+const BURNER_YELLOW := Color("#d9b400")
+## The root of a gas flame.
+const GAS_BLUE := Color("#5a8cff")
 const LENGTH := 40.0
 ## Where the torch's foot sits in the hands, from the player's feet (facing right).
 const HAND := Vector2(22, -30)
@@ -274,20 +278,39 @@ func _draw() -> void:
 
 
 ## A gas burner on `canvas` at `at` (the torch's foot on it, in the canvas's
-## pixels), `floor_px` above the floor: a pipe up from the floor, a nozzle and
-## a small flame that flickers by the live clock `t` (none when `flame` is
-## off). Also drawn by `GasBurner`.
+## pixels), `floor_px` above the floor (D236): a gas pipe up from a floor
+## plate with a signal-yellow valve (the player uses it, D65), a hook that
+## holds the torch, and at the pipe's top a nozzle with a big gas flame (blue
+## at its root) right by the torch's head, so it reads as where a torch is lit;
+## the flame flickers by the live clock `t` (none when `flame` is off). Also
+## drawn by `GasBurner`.
 static func draw_burner(canvas: CanvasItem, at: Vector2, floor_px: float, t: float, flame := true) -> void:
 	var floor_at := at + Vector2(0.0, floor_px)
-	canvas.draw_rect(Rect2(floor_at + Vector2(-4.0, -floor_px - 4.0), Vector2(8.0, floor_px + 4.0)), HOLDER_COLOR)
-	canvas.draw_rect(Rect2(floor_at + Vector2(-12.0, -6.0), Vector2(24.0, 6.0)), HOLDER_COLOR.darkened(0.3))
-	var nozzle := at + Vector2(14.0, -18.0)
-	canvas.draw_rect(Rect2(at + Vector2(2.0, -14.0), Vector2(12.0, 5.0)), HOLDER_COLOR)
-	canvas.draw_rect(Rect2(nozzle + Vector2(-2.0, 0.0), Vector2(6.0, 6.0)), HOLDER_COLOR.darkened(0.2))
+	var pipe_x := at.x + 22.0
+	# The nozzle's cup at the torch's head: the flame licks it where it hangs.
+	var top := at.y - 34.0
+	canvas.draw_rect(Rect2(Vector2(at.x - 14.0, floor_at.y - 6.0), Vector2(50.0, 6.0)), HOLDER_COLOR.darkened(0.3))
+	canvas.draw_rect(Rect2(Vector2(pipe_x - 4.0, top), Vector2(8.0, floor_at.y - top)), HOLDER_COLOR)
+	# The hook the torch hangs on.
+	canvas.draw_rect(Rect2(Vector2(at.x - 2.0, at.y - 4.0), Vector2(pipe_x - at.x + 2.0, 5.0)), HOLDER_COLOR)
+	# The valve: a yellow wheel on the pipe.
+	var valve := Vector2(pipe_x, floor_at.y - 22.0)
+	canvas.draw_arc(valve, 8.0, 0.0, TAU, 16, BURNER_YELLOW, 3.0)
+	canvas.draw_line(valve + Vector2(-8.0, 0.0), valve + Vector2(8.0, 0.0), BURNER_YELLOW, 2.0)
+	canvas.draw_line(valve + Vector2(0.0, -8.0), valve + Vector2(0.0, 8.0), BURNER_YELLOW, 2.0)
+	# The nozzle: a cup opening up.
+	canvas.draw_colored_polygon(PackedVector2Array([
+		Vector2(pipe_x - 4.0, top), Vector2(pipe_x - 11.0, top - 10.0),
+		Vector2(pipe_x + 11.0, top - 10.0), Vector2(pipe_x + 4.0, top)]), HOLDER_COLOR.lightened(0.15))
 	if not flame:
 		return
-	var tip := nozzle + Vector2(1.0 + sin(t * 11.0) * 1.5, -12.0 - sin(t * 17.0) * 2.0)
+	var root := Vector2(pipe_x, top - 10.0)
+	canvas.draw_circle(root + Vector2(0.0, -14.0), 34.0, Color(FLAME_COLOR, 0.10))
+	var tip := root + Vector2(sin(t * 7.0) * 3.0, -34.0 - sin(t * 13.0) * 4.0)
 	canvas.draw_colored_polygon(PackedVector2Array([
-		nozzle + Vector2(-3.0, 1.0), tip, nozzle + Vector2(5.0, 1.0)]), FLAME_COLOR)
+		root + Vector2(-10.0, 0.0), root + Vector2(-9.0, -12.0), tip, root + Vector2(9.0, -12.0),
+		root + Vector2(10.0, 0.0)]), FLAME_COLOR)
 	canvas.draw_colored_polygon(PackedVector2Array([
-		nozzle + Vector2(-1.0, 1.0), tip + Vector2(0.0, 5.0), nozzle + Vector2(3.0, 1.0)]), FLAME_CORE_COLOR)
+		root + Vector2(-5.0, 0.0), root + Vector2(sin(t * 11.0) * 2.0, -20.0), root + Vector2(5.0, 0.0)]), FLAME_CORE_COLOR)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		root + Vector2(-7.0, 0.0), root + Vector2(0.0, -6.0), root + Vector2(7.0, 0.0)]), GAS_BLUE)
