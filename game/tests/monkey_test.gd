@@ -139,6 +139,9 @@ func _play(id: String, seed_value: int, ticks: int) -> void:
 		if keys.take_esc():
 			_press_pause()
 			pauses += 1
+		# Only the game's frame is timed, not the monkey's own checks (its scan
+		# of the whole history every FULL_SCAN_TICKS grows with the history).
+		last_usec = Time.get_ticks_usec()
 		await physics_frame
 		if _verbose and tick % 600 == 0:
 			print("  tick %d, %.1f s, paused %s" % [tick, (Time.get_ticks_msec() - start_ms) / 1000.0, paused])
@@ -275,6 +278,11 @@ func _connect_deaths(room: Node, deaths: Array) -> void:
 	var count := func() -> void: deaths[0] += 1
 	player.drowned.connect(count)
 	player.burned.connect(count)
+	# Any reset of the room (a fatal fall too, D235) runs its prologue again
+	# inside its tick: that tick is a load, not judged for its wall time.
+	var clock := room.get_node_or_null("RoomTime") as RoomTime
+	if clock != null:
+		clock.was_reset.connect(count)
 
 
 func _press_pause() -> void:
@@ -324,7 +332,7 @@ static func _inside(bounds: Rect2, pos: Vector2) -> bool:
 
 
 ## True when the heroine's shape, made smaller by WALL_INSET_PX, overlaps a
-## solid body.
+## solid body (one-way floors are not walls).
 static func _in_wall(player: Player) -> bool:
 	return not _wall_hits(player).is_empty()
 
@@ -353,7 +361,18 @@ static func _wall_hits(player: Player) -> Array:
 	query.collision_mask = player.collision_mask
 	query.collide_with_areas = false
 	query.exclude = [player.get_rid()]
-	return player.get_world_2d().direct_space_state.intersect_shape(query, 4)
+	# A one-way floor (a cart's deck) is something she may pass through.
+	return player.get_world_2d().direct_space_state.intersect_shape(query, 4).filter(
+		func(hit: Dictionary) -> bool: return not _one_way(hit))
+
+
+static func _one_way(hit: Dictionary) -> bool:
+	var body := hit.get("collider") as CollisionObject2D
+	if body == null:
+		return false
+	var owner_id := body.shape_find_owner(int(hit.get("shape", 0)))
+	var shape := body.shape_owner_get_owner(owner_id) as CollisionShape2D
+	return shape != null and shape.one_way_collision
 
 
 # --- checks on states, usable by the rule tests -----------------------------

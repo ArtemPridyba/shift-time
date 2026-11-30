@@ -77,3 +77,16 @@ func test_level_spin_up_obeys_max_state_step() -> void:
 	var fast := good.duplicate(true)
 	fast["objects"]["sprinkler"]["spin_up_seconds"] = 0.3
 	check(not Content.validate_levels([fast], 20.0).is_empty(), "a spin-up that jumps more than max_state_step must be reported")
+
+
+## A one-way floor (the deck of a recorded cart, level 10 v3) is no wall: she
+## walks in front of the cart and lands in it from above.
+func test_wall_check_lets_one_way_floors_through() -> void:
+	for one_way: bool in [true, false]:
+		var body := StaticBody2D.new()
+		var shape := CollisionShape2D.new()
+		shape.shape = RectangleShape2D.new()
+		shape.one_way_collision = one_way
+		body.add_child(shape)
+		check(Monkey._one_way({"collider": body, "shape": 0}) == one_way, "one-way %s is %s" % [one_way, "passed" if one_way else "a wall"])
+		body.free()
