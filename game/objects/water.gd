@@ -63,6 +63,10 @@ var lifts_player := true
 ## world clock the flow turns the other way (a draining tank starts to fill).
 ## -1: the flow never turns. From `turn_after_seconds` in the level's data.
 var turn_after_ticks := -1
+## A source that opens by itself (level 05 В1: the main bursts in the quake):
+## a powered tank holds its flow until this world frame, in every branch the
+## same. 0: from the first frame. From `start_seconds` in the level's data.
+var start_ticks := 0
 ## Ticks the source has run, recorded only when the flow can turn.
 var run := 0
 
@@ -116,6 +120,8 @@ func apply_settings(settings: Dictionary) -> void:
 	lifts_player = bool(settings.get("lifts_player", true))
 	if settings.has("turn_after_seconds"):
 		turn_after_ticks = int(round(float(settings["turn_after_seconds"]) * _ticks))
+	if settings.has("start_seconds"):
+		start_ticks = int(round(float(settings["start_seconds"]) * _ticks))
 
 
 func _ready() -> void:
@@ -211,10 +217,10 @@ func restore_state(state: Dictionary) -> void:
 	_apply()
 
 
-func simulate_tick(_tick: int) -> void:
+func simulate_tick(tick: int) -> void:
 	flow = 0
 	_moved = 0
-	if powered:
+	if powered and tick >= start_ticks:
 		var direction := open_flow
 		if turn_after_ticks >= 0:
 			# It keeps counting after the turn: the breakdown's smoke and

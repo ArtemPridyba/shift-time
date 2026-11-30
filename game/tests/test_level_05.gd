@@ -1,10 +1,10 @@
 extends RefCounted
-## Tests of level 05 «Crane» (card docs/levels/05.md, D238), one screen: the
-## explosion of the crane throws burning scraps onto two ropes, rope A of the
-## slab over the exit door and rope B of the bridge over the pit; the fire
-## sensor's rain goes where the two-way valve points. Also the rules of the
-## ropes, the valve and the slab, and of `CollapsePlan` and `Collapse` (only
-## on data of their own: the level keeps just the crane and its explosion).
+## Tests of level 05 «Crane» (card docs/levels/05.md, scheme В1 «her own
+## blaster»), one screen: the tank with the valve of the rain on its bottom,
+## the chunks that fly up under Shift into a stair to the ledge, the fuse that
+## holds the crane, and the explosion that opens the exit door. Also the rules
+## of the ropes, the valve and the shutter, and of `CollapsePlan` and
+## `Collapse` (on data of their own).
 ## The solutions in tests/solutions/level_05*.json play the level and its
 ## wrong tries.
 
@@ -297,55 +297,127 @@ func test_level_05_is_one_screen() -> void:
 
 
 func test_level_05_the_effect_plays_before_her_eyes() -> void:
-	# D238: the prelude is short and the crane sets off a moment after she
-	# comes in. Before she can reach the valve, the rain has put rope A out
-	# short of the gate and rope B has burnt through: the bridge is gone.
+	# В1: as she comes in the main bursts and the chunks fall, on screen.
 	var room := await _load()
-	var rope_a := room.get_node("RopeA") as FireRope
-	var rope_b := room.get_node("RopeB") as FireRope
-	var bridge := room.get_node("Bridge") as RopeBridge
-	check(rope_a.is_whole() and rope_a.char_ticks == 0 and not bridge.rope_broken(), "at the start nothing has burnt yet")
+	var tank := room.get_node("Tank") as Water
+	var collapse := room.get_node("Collapse") as Collapse
+	check(tank.level < Water.LEVEL_MAX / 10, "the tank is all but empty when she comes in: %d" % tank.level)
+	for k in 3:
+		check(collapse.piece_hangs(k), "chunk %d still hangs when she comes in" % k)
+	await _ticks(3 * TICKS_PER_SECOND)
+	check(tank.level == Water.LEVEL_MAX, "three seconds later the tank is full")
+	for k in 3:
+		check(collapse.piece_lies(k), "chunk %d has fallen" % k)
+	check(collapse.rests[0].position.y > 17.0 * CELL and collapse.rests[1].position.y > 17.0 * CELL,
+		"the upper chunk and the step are lost in the pit")
+	check(collapse.ride < 0, "the crane waits on its brake")
+	check(not (room.get_node("Shutter") as RopeSlab).is_open(), "the shutter bars the door")
+	await _free(room)
+
+
+func test_level_05_the_chunks_make_a_stair_only_while_they_hang() -> void:
+	var room := await _load()
+	var collapse := room.get_node("Collapse") as Collapse
+	var top: Rect2 = collapse.pieces[0]
+	var step: Rect2 = collapse.pieces[1]
+	var lift: Rect2 = collapse.pieces[2]
+	var ledge_y := 6.0 * CELL
+	var ledge_end := 9.0 * CELL
+	var floor_y := 12.0 * CELL
+	for pair: Array in [[lift, step, "lift to step"], [step, top, "step to top"]]:
+		var low: Rect2 = pair[0]
+		var high: Rect2 = pair[1]
+		check(low.position.y - high.position.y <= JUMP_UP and low.position.x - high.end.x <= JUMP_ACROSS,
+			"%s is one easy jump" % pair[2])
+	check(top.position.y - ledge_y <= JUMP_UP and top.position.x - ledge_end <= JUMP_ACROSS, "from the top chunk onto the ledge")
+	check(floor_y - lift.position.y > OUT_UP, "the hanging lift is out of reach from the floor")
+	check(lift.position.y - top.position.y > OUT_UP and step.position.y - ledge_y > OUT_UP,
+		"no chunk can be skipped")
+	check(collapse.rests[2].position.y - ledge_y > OUT_UP, "lying, the lift reaches nothing")
+	check(collapse.rests[2].position.y < floor_y and collapse.rests[2].end.y <= floor_y + 1.0, "it lies on the floor by the tank")
+	await _free(room)
+
+
+func test_level_05_the_rain_covers_the_fuse_and_its_cleat_is_far_from_the_stair() -> void:
+	var room := await _load()
+	var fuse := room.get_node("Fuse") as FireRope
+	var shutter_rope := room.get_node("ShutterRope") as FireRope
+	var rain := _rain(room.get_node("Sprinkler") as Sprinkler)
+	check(rain.has_point(fuse.to_global(fuse.point_at(0.0))) and rain.has_point(fuse.to_global(fuse.point_at(0.2))),
+		"the rain covers the fuse from its lit end")
+	check(not rain.has_point(fuse.to_global(fuse.point_at(1.0))), "but not where it holds the crane")
+	check(not rain.has_point(shutter_rope.to_global(shutter_rope.point_at(0.5))), "nor the shutter's rope")
+	check(shutter_rope.torch_change().is_empty() and not fuse.torch_change().is_empty(),
+		"a torch lights the fuse, never the shutter's rope: only the explosion opens the door")
+	# The valve can be turned only while the water over it is lower than her;
+	# after the climb she lets go at the start of the history and walks to the
+	# cleat. The walk must take longer than that window, or the fuse lit on the
+	# way would cut the replay before the valve shuts (the rain would come).
+	var tank := room.get_node("Tank") as Water
+	var entry := WorldData.entry("level_05")
+	var full_seconds := float(((entry["objects"] as Dictionary)["tank"] as Dictionary)["full_seconds"])
+	var window := float(tank.start_ticks) + HEIGHT / tank.size.y * full_seconds * Content.world_ticks_per_second(Content.time())
+	var player: Dictionary = Content.load_json("res://data/player.json")
+	var walk := (9.0 * CELL - fuse.points[0].x) / float(player["walk_speed"]) * TICKS_PER_SECOND
+	check(walk > window * 1.5, "from the stair to the cleat takes %.0f ticks, the valve window %.0f" % [walk, window])
+	await _free(room)
+
+
+func test_level_05_the_fuse_holds_the_crane_and_the_blast_opens_the_door() -> void:
+	var room := await _load()
+	var fuse := room.get_node("Fuse") as FireRope
+	var collapse := room.get_node("Collapse") as Collapse
+	var shutter := room.get_node("Shutter") as RopeSlab
+	var door := room.get_node("Exit/ExitDoor") as ExitDoor
 	await _ticks(TICKS_PER_SECOND)
-	check(rope_a.char_ticks == 0, "a second in, the ropes are still whole: she sees the crane set off")
-	await _ticks(4 * TICKS_PER_SECOND)
-	check(rope_a.is_whole() and rope_a.charred_fraction() > 0.5 and rope_a.charred_fraction() < 1.0,
-		"rope A was put out more than halfway, %.2f" % rope_a.charred_fraction())
-	check(rope_b.is_broken(), "rope B burnt through")
-	check(bridge.is_up(), "the bridge has dropped into the pit")
-	check(not (room.get_node("Slab") as RopeSlab).is_open(), "the gate stays shut")
+	var fake := FakeRoom.new()
+	collapse.sense(fake, 1, _standing_on(collapse.crane_load_rect()))
+	check(fake.changes.is_empty(), "a step onto the crane starts nothing: only the fuse does")
+	check(collapse.ride < 0 and not shutter.is_open() and not door.is_open(), "the crane waits, the door is shut")
+	fuse.burn = fuse.burn_ticks
+	for i in 8 * TICKS_PER_SECOND:
+		await _tree.physics_frame
+		if door.is_open():
+			break
+	check(collapse.ride >= 0, "the burnt fuse lets the crane go")
+	check(collapse.blast_ticks() >= 0, "the explosion has flared up")
+	check((room.get_node("ShutterRope") as FireRope).is_broken(), "its scrap burnt the shutter's rope through")
+	check(shutter.is_open() and door.is_open(), "the shutter has flown up and the door opened")
 	await _free(room)
 
 
-func test_level_05_the_pit_needs_the_bridge_and_the_gate_bars_the_door() -> void:
-	var room := await _load()
-	var bridge := room.get_node("Bridge") as RopeBridge
-	var gap := 15.0 * CELL - 6.0 * CELL
-	check(gap > OUT_ACROSS, "the pit between the ledge and the gallery is far too wide to jump: %.0f px" % gap)
-	check(is_equal_approx(bridge.width, gap), "the bridge spans it")
-	var gate := (room.get_node("Slab") as RopeSlab).gate_rect
-	var exit := room.get_node("Exit") as ExitZone
-	check(room.has_node("Exit/ExitDoor") and room.has_node("Exit/Beacon"), "the exit is a pressure door with its beacon")
-	check(gate.end.y == 9.0 * CELL and gate.size.y > OUT_UP and gate.position.x > exit.rect().end.x
-		and gate.end.x < 6.0 * CELL, "the gate stands on the ledge between the pit and the door, too high to jump")
-	await _free(room)
+func test_tank_with_start_seconds_holds_its_flow_until_then() -> void:
+	var tank: Water = (load("res://objects/water.tscn") as PackedScene).instantiate()
+	tank.size = Vector2(128, 256)
+	tank.powered = true
+	tank.open_flow = 1
+	tank.level = 0
+	_tree.root.add_child(tank)
+	tank.apply_settings({"start_seconds": 1.0, "full_seconds": 2.0})
+	check(tank.start_ticks > 0, "the start is counted in world ticks")
+	for k in tank.start_ticks:
+		tank.simulate_tick(k)
+	check(tank.level == 0, "the main is shut until its start")
+	tank.simulate_tick(tank.start_ticks)
+	check(tank.level > 0, "then the water comes, in every branch on the same frame")
+	tank.free()
 
 
-func test_level_05_the_rains_cover_their_ropes() -> void:
-	# Rope A runs along the roof over the pipes, dry, and goes down through
-	# rain A to the slab; rope B hangs in rain B; rain B never touches A.
-	var room := await _load()
-	var rope_a := room.get_node("RopeA") as FireRope
-	var rope_b := room.get_node("RopeB") as FireRope
-	var rain_a := _rain(room.get_node("SprinklerA") as Sprinkler)
-	var rain_b := _rain(room.get_node("SprinklerB") as Sprinkler)
-	check(not rain_a.has_point(rope_a.to_global(rope_a.point_at(0.5))), "rain A misses rope A halfway along the roof")
-	check(rain_a.has_point(rope_a.to_global(rope_a.point_at(0.9))), "rain A covers rope A just before the slab")
-	for k in 11:
-		var f := float(k) / 10.0
-		check(not rain_b.has_point(rope_a.to_global(rope_a.point_at(f))), "rain B never touches rope A (%.1f)" % f)
-		check(not rain_a.has_point(rope_b.to_global(rope_b.point_at(f))), "rain A never touches rope B (%.1f)" % f)
-	check(rain_b.has_point(rope_b.to_global(rope_b.point_at(0.3))), "rain B covers rope B")
-	await _free(room)
+func test_shutter_on_the_wall_has_no_body_and_leads_the_door() -> void:
+	var room := Node2D.new()
+	_tree.root.add_child(room)
+	var shutter := RopeSlab.new()
+	shutter.solid = false
+	shutter.gate_rect = Rect2(0, 0, 120, 160)
+	shutter.rise_px = 170.0
+	room.add_child(shutter)
+	var her := Rect2(10, 40, 44, 90)
+	check(shutter.find_children("*", "StaticBody2D", true, false).is_empty(), "a shutter on the wall has no body")
+	check(not shutter.blocks_player_at({"fall": -1}, her), "and never holds the world back")
+	check(shutter.door_fraction() == 0.0, "shut, the door behind it is shut")
+	shutter.restore_state({"fall": 1000})
+	check(shutter.door_fraction() == 1.0, "flown up, the door is open")
+	room.free()
 
 
 func test_rope_lit_by_an_explosion_burns_once_and_stays_black_where_it_burnt() -> void:
