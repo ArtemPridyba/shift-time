@@ -462,49 +462,50 @@
 	{
 		"id": "level_11",
 		"scene": "res://levels/level_11.tscn",
-		"prelude_seconds": 2.5,
+		"prelude_seconds": 2.0,
 		"intro_seconds": 0.6,
 		"camera_zoom": 1.0,
 		"objects": {
-			"tank_m": { "outlet_inset_px": 24, "lifts_player": false },
-			"tank_n": { "outlet_inset_px": 24, "lifts_player": false },
+			"tank_r": { "outlet_inset_px": 40, "lifts_player": false },
 			"tank_t": { "outlet_inset_px": 20, "lifts_player": false },
-			"pump_2": { "full_seconds": 4 },
-			"pump_3": { "full_seconds": 4 }
+			"pump_main": { "full_seconds": 3 },
+			"pump_drain": { "full_seconds": 2.5 },
+			"gear": { "knock_level": 4000, "flight_seconds": 1.0 }
 		},
 		"world": {
-			"_about": "Level 09 «Wave» (scene level_11, D247, scheme docs/levels/09_wave.png): a playtest variant of level 02 «Dive» (scene level_09) in the free slot 09 that develops its idea. One screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-5, top on row 8) with both levers: V2 routes tank M down the drain or into tank N (pump_2), V3 runs N into T (pump_3). Tank M (columns 6-11, water rows 8-10) with the bridge FM starts full and drains down the drain in front of her; the pier (columns 12-13); tank N (columns 14-19) with the bridge FN; the ledge (columns 20-21); the deep tank T (columns 22-24, water rows 8-14) with the lift F; the tower (columns 25-29, top on row 7) with the exit. Lamps: 0 over the levers, 1 over M, 2 over the pier and N, 3 over the ledge, T and the exit. full_seconds: how long a whole tank takes, in world seconds; FN stays in its upper half for (pump_2 + pump_3) / 2. lifts_player false: the water never carries her, only the floats do.",
+			"_about": "Level 09 «Gear» (scene level_11, D248): a playtest variant of level 02 «Dive» (scene level_09) in the free slot 09. One screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-3, top on row 8); tank R (columns 4-10, water rows 8-10) with the float FR over its width but for a slot of 40 px at its left wall, where the gear sinks; the long floor (columns 11-22) with the drain lever V1 (pump_drain, R down the drain) and the lift pump P on its right end (pump_main, R into T, needs the gear); the deep tank T (columns 23-25, water rows 8-14) with the lift F; the tower (columns 26-29, top on row 7) with the exit. gear: knock_level is T's level (0..10000) at which the pressure knocks the loose gear out, flight_seconds the world seconds of its arc into the slot. Lamps: 0 over the entrance, 1 over R, 2 over V1, 3 over the pump, 4 over T and the exit. lifts_player false: the water never carries her, only the floats do.",
 			"ceiling": 2,
 			"back": [
 				{ "kind": "truss", "rect": [1, 2, 28, 0.5] },
 				{ "kind": "window", "rect": [3.4, 3.4, 1.15, 2.6] },
-				{ "kind": "window", "rect": [8.4, 3.0, 1.15, 2.6] },
+				{ "kind": "window", "rect": [9.4, 3.0, 1.15, 2.6] },
 				{ "kind": "window", "rect": [16.4, 3.0, 1.15, 2.6] },
 				{ "kind": "window", "rect": [22.4, 3.4, 1.15, 2.6] },
-				{ "kind": "column", "rect": [12.85, 2, 0.3, 6] },
-				{ "kind": "column", "rect": [20.85, 2, 0.3, 6] },
-				{ "kind": "pipe", "rect": [5.6, 2, 0.18, 6] },
-				{ "kind": "rust", "rect": [10.2, 4.6, 1.3, 0.8] },
+				{ "kind": "column", "rect": [13.85, 2, 0.3, 6] },
+				{ "kind": "column", "rect": [19.85, 2, 0.3, 6] },
+				{ "kind": "pipe", "rect": [12.6, 2, 0.18, 6] },
+				{ "kind": "rust", "rect": [15.2, 4.6, 1.3, 0.8] },
 				{ "kind": "soot", "rect": [1.6, 3.6, 1.4, 0.8] },
 				{ "kind": "cracks", "rect": [18.6, 6.4, 1.1, 0.8] },
 				{ "kind": "plaster", "rect": [27.2, 3.2, 1.0, 0.7] }
 			],
 			"front": [
-				{ "kind": "bricks", "rect": [4.2, 7.78, 1.2, 0.22] },
+				{ "kind": "bricks", "rect": [2.4, 7.78, 1.2, 0.22] },
 				{ "kind": "bricks", "rect": [28.2, 6.78, 1.0, 0.22] }
 			],
 			"lamps": [
-				{ "x": 3.6, "drop": 3.0, "radius_px": 340 },
-				{ "x": 9.0, "drop": 4.0, "radius_px": 380 },
-				{ "x": 15.8, "drop": 4.0, "radius_px": 400 },
-				{ "x": 23.0, "drop": 2.8, "radius_px": 440 }
+				{ "x": 2.6, "drop": 3.0, "radius_px": 360 },
+				{ "x": 7.5, "drop": 4.2, "radius_px": 400 },
+				{ "x": 11.6, "drop": 3.4, "radius_px": 320 },
+				{ "x": 21.6, "drop": 3.6, "radius_px": 360 },
+				{ "x": 25.4, "drop": 2.6, "radius_px": 420 }
 			],
 			"ground": {
-				"concrete": [[0, 8, 6, 9], [12, 8, 2, 9], [20, 8, 2, 9], [25, 7, 5, 10]],
+				"concrete": [[0, 8, 4, 9], [4, 11, 19, 6], [11, 8, 12, 3], [23, 15, 3, 2], [26, 7, 4, 10]],
 				"roof": [[0, 0, 30, 2]]
 			}
 		},
-		"title": "09 Wave"
+		"title": "09 Gear"
 	},
 	{
 		"id": "level_10",

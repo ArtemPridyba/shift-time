@@ -1,0 +1,16 @@
+{
+	"level": "level_11",
+	"expect": "no_exit",
+	"segments": [
+		{ "actions": [], "ticks": 20 },
+		{ "actions": ["rewind"], "ticks": 120 },
+		{ "actions": ["rewind", "move_right"], "ticks": 290 },
+		{ "actions": ["rewind", "interact"], "ticks": 2 },
+		{ "actions": ["rewind"], "ticks": 10 },
+		{ "actions": [], "ticks": 200 },
+		{ "actions": ["move_right"], "ticks": 34 },
+		{ "actions": ["move_right", "jump"], "ticks": 10 },
+		{ "actions": ["move_right"], "ticks": 56 },
+		{ "actions": [], "ticks": 60 }
+	]
+}

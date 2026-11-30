@@ -1,17 +1,17 @@
 extends RefCounted
-## Tests of level 11 «Wave» (card docs/levels/09_wave.md, scheme
-## docs/levels/09_wave.png, D247): a playtest variant of level 02 «Dive»
-## (scene level_09) in the free slot 09 that develops its idea. The water is
-## one; both levers stand at the entrance; the bridge FM is crossed in the
-## past, the bridge FN and the lift F come in the future she records with V2
-## (M into N) and V3 (N into T).
+## Tests of level 11 «Gear» (card docs/levels/09_gear.md, D248): a playtest
+## variant of level 02 «Dive» (scene level_09) in the free slot 09. Shift has
+## three jobs: show the cause (the gear flies back into the pump), bring the
+## water back to lift her off the drained tank's bottom, carry the gear into
+## the past, where she puts it in firmly before the pressure knocks it out.
 
 const LEVEL_PATH := "res://levels/level_11.tscn"
 const LEVEL_09_PATH := "res://levels/level_09.tscn"
-## M has run dry well before this many ticks after the room loads.
-const AFTER_DRAIN := 200
-## A whole tank moves in 4 world seconds (192 ticks).
-const AFTER_TANK := 210
+## The prelude's water is back in R and the gear lies well before this.
+const SETTLE := 120
+## R drains in 2.5 world seconds (120 ticks); P fills T in 3 (144).
+const AFTER_DRAIN := 140
+const AFTER_FILL := 170
 const CELL := 64.0
 
 var failures: Array[String] = []
@@ -27,7 +27,7 @@ func check(condition: bool, message: String) -> void:
 		failures.append(message)
 
 
-func test_level_11_is_one_screen_with_three_tanks() -> void:
+func test_level_11_is_one_screen_with_a_pump_and_its_gear() -> void:
 	var room := await _load(LEVEL_PATH)
 	var dive := await _load(LEVEL_09_PATH)
 	check(_room_size(room) == _room_size(dive), "level 11 is one screen like level 09")
@@ -35,14 +35,9 @@ func test_level_11_is_one_screen_with_three_tanks() -> void:
 	check(room.get_node_or_null("WorldBack") != null and room.get_node_or_null("WorldLight") != null and room.get_node_or_null("WorldGround") != null,
 		"the room wears the Night shop kit")
 	check(not (room.get_node("Blocks") as TileMapLayer).visible, "the blockout tiles stay the collision and are hidden")
-	var p2: WaterPump = room.get_node("Pump2")
-	var p3: WaterPump = room.get_node("Pump3")
-	check(p2.powered and p2.route_id == "v2" and p2.target_id == "tank_n", "P2 runs from the start: M down the drain, or into N with V2")
-	check(not p3.powered and p3.target_id == "tank_t" and (room.get_node("LeverV3") as Lever).target_id == "pump_3", "V3 runs P3, N into T")
-	var m: Water = room.get_node("TankM")
-	var left_of_m := m.global_position.x - m.size.x / 2.0
-	for lever_name in ["LeverV2", "LeverV3"]:
-		check((room.get_node(lever_name) as Node2D).global_position.x < left_of_m, "%s stands at the entrance, left of M" % lever_name)
+	var lift_pump: WaterPump = room.get_node("PumpMain")
+	check(lift_pump.gear_id == "gear" and lift_pump.powered and lift_pump.target_id == "tank_t", "P drives R into T with its gear")
+	check((room.get_node("LeverV1") as Lever).target_id == "pump_drain" and (room.get_node("PumpDrain") as WaterPump).target_id == "", "V1 drains R")
 	var order := (room.get_node("RoomTime") as RoomTime).temporal_objects()
 	var last_tank := -1
 	var first_pump := order.size()
@@ -55,138 +50,108 @@ func test_level_11_is_one_screen_with_three_tanks() -> void:
 	await _free(room)
 
 
-## The heights and gaps the solution stands on.
+## The geometry: FR leaves only a slot she cannot fall into; drained, its
+## bottom is beyond a jump of the brim; F full is a jump below the threshold.
 func test_level_11_geometry() -> void:
 	var room := await _load(LEVEL_PATH)
-	var m: Water = room.get_node("TankM")
-	var n: Water = room.get_node("TankN")
+	var r: Water = room.get_node("TankR")
 	var t: Water = room.get_node("TankT")
-	var jump_up := _jump_up()
-	var brim := _brim()
-	for tank: Water in [m, n]:
-		var name := str(tank.name)
-		var full := _float_rect(tank, tank.floats()[0].name, Water.LEVEL_MAX)
-		var empty := _float_rect(tank, tank.floats()[0].name, 0)
-		var left := tank.global_position.x - tank.size.x / 2.0
-		check(absf(full.position.y - brim) < 1.0, "%s full: its bridge is flush with the brim" % name)
-		check(empty.position.y - brim > jump_up, "%s empty: its bridge lies beyond a jump below the brim" % name)
-		check(absf(full.position.x - left - 1.5 * CELL) < 0.5 and absf(tank.global_position.x + tank.size.x / 2.0 - full.end.x - 1.5 * CELL) < 0.5,
-			"%s: 1.5 cells between the bridge and each wall" % name)
-	check(is_equal_approx(_column_top(room, 12), brim) and is_equal_approx(_column_top(room, 21), brim), "the pier and the ledge stand at the brim")
-	var threshold := _column_top(room, 26)
-	var lift_full := _float_rect(t, "Lift", Water.LEVEL_MAX)
-	check(lift_full.position.y - threshold < jump_up - 20.0, "from F on a full T the threshold is a jump up")
-	check(_float_rect(t, "Lift", Water.LEVEL_MAX / 2).position.y - threshold > jump_up + CELL, "half full, F is far below the threshold")
-	check(t.size.y - jump_up > 4.0 * CELL, "T is too deep to climb out of")
-	var data := Content.player()
-	var v := float(data["jump_velocity"])
-	var g := float(data["gravity"])
-	var rise := brim - threshold
-	var reach := float(data["walk_speed"]) * (v + sqrt(v * v - 2.0 * g * rise)) / g + 44.0
-	check(t.size.x > reach + 16.0, "from the ledge the tower is out of a jump over T")
+	var player: Player = room.get_node("Player")
+	var her := player.body_rect().size.x
+	var full := _float_rect(r, "Riser", Water.LEVEL_MAX)
+	var left := r.global_position.x - r.size.x / 2.0
+	var right := r.global_position.x + r.size.x / 2.0
+	var slot := full.position.x - left
+	check(slot < her and slot > 36.0, "the slot at R's left wall (%.0f px) takes the gear, not her (%.0f px)" % [slot, her])
+	check(right - full.end.x < her, "no gap she fits into at R's right wall")
+	check(absf(full.position.y - _brim()) < 1.0, "full R: FR flush with the brim")
+	check(_float_rect(r, "Riser", 0).position.y - _brim() > _jump_up(), "drained R: FR lies beyond a jump below the brim")
+	var threshold := _column_top(room, 27)
+	check(_float_rect(t, "Lift", Water.LEVEL_MAX).position.y - threshold < _jump_up() - 20.0, "from F on a full T the threshold is a jump up")
+	check(t.size.y - _jump_up() > 4.0 * CELL, "T is too deep to climb out of")
 	await _free(room)
 
 
-## The effect at the entrance: M drains down the drain (V2 off), then the
-## room stands still.
-func test_level_11_m_drains_in_front_of_her() -> void:
+## The effect: P drives R into T, the pressure knocks the loose gear out, it
+## flies into the slot, and without it the water runs back into R; then the
+## room stands still. Under Shift it flies back into the socket.
+func test_level_11_the_gear_flies_out_and_the_water_runs_back() -> void:
 	var room := await _load(LEVEL_PATH)
-	var m: Water = room.get_node("TankM")
-	var n: Water = room.get_node("TankN")
-	var p2: WaterPump = room.get_node("Pump2")
-	check(m.level > 0 and m.level < Water.LEVEL_MAX * 0.6 and p2.to_drain() and n.level == 0, "when the room appears M drains down the drain (%d)" % m.level)
-	await _ticks(AFTER_DRAIN)
-	check(m.level == 0 and p2.drained == Water.LEVEL_MAX, "M runs dry, all of it down the drain")
+	var r: Water = room.get_node("TankR")
+	var t: Water = room.get_node("TankT")
+	var gear: PumpGear = room.get_node("Gear")
+	check(not gear.seated, "when the room appears the gear is out of the pump")
+	await _ticks(SETTLE)
+	check(r.level == Water.LEVEL_MAX and t.level == 0, "without the gear the water runs back into R (R %d, T %d)" % [r.level, t.level])
+	check(gear.flight == -1 and gear.global_position.distance_to(gear.path[gear.path.size() - 1]) < 1.0, "the gear lies on R's bottom in the slot")
 	var time: RoomTime = room.get_node("RoomTime")
 	var frames := time.world.timeline.size()
-	await _ticks(120)
-	check(time.world.timeline.size() == frames, "once M is dry the history stops growing")
+	await _ticks(60)
+	check(time.world.timeline.size() == frames, "then the room stands still")
+	await _rewind_to_start(time)
+	check(gear.seated and gear.global_position.distance_to(gear.socket) < 1.0 and not gear.firm, "at frame 0 the loose gear sits in the pump")
+	check(InteractionSystem.get_nearest(gear.socket, time.interaction_candidates()) != "gear", "a gear in a running pump is not taken by hand")
+	Input.action_release("rewind")
 	await _free(room)
 
 
-## The recorded future: V2 at frame 0 sends M into N, V3 once N is full sends
-## N into T. The water is one: never two of the bridges and the lift at once.
-## Rewound to frame 0, the replay brings FN up and keeps it in its upper half
-## for 3 s or more, then lifts F.
-func test_level_11_the_recorded_future_carries_the_water_ahead() -> void:
+## Drained, FR takes her down to the gear; under Shift the water lifts her
+## back up and the gear stays in her hands; at frame 0 she puts it in firmly:
+## a new branch, P drives all of R into T, F rises to the threshold.
+func test_level_11_she_carries_the_gear_into_the_past() -> void:
 	var room := await _load(LEVEL_PATH)
-	await _ticks(AFTER_DRAIN)
-	var time: RoomTime = room.get_node("RoomTime")
-	var m: Water = room.get_node("TankM")
-	var n: Water = room.get_node("TankN")
+	await _ticks(SETTLE)
+	var r: Water = room.get_node("TankR")
 	var t: Water = room.get_node("TankT")
-	var p2: WaterPump = room.get_node("Pump2")
+	var gear: PumpGear = room.get_node("Gear")
+	var player: Player = room.get_node("Player")
+	var time: RoomTime = room.get_node("RoomTime")
+	var lying := gear.global_position
+	player.respawn(Vector2(lying.x + 60.0, _float_rect(r, "Riser", r.level).position.y))
+	await _ticks(5)
+	check(InteractionSystem.get_nearest(player.global_position, time.interaction_candidates()) != "gear", "from FR on a full R the gear is out of reach")
+	time.player_interact((room.get_node("LeverV1") as Node2D).global_position)
+	await _ticks(AFTER_DRAIN)
+	check(r.level == 0, "V1 drains R")
+	check(absf(player.global_position.y - _float_rect(r, "Riser", 0).position.y) < 2.0, "FR took her down")
+	time.player_interact(player.global_position)
+	check(gear.held, "from FR on the bottom she takes the gear")
+	var low := player.global_position.y
 	await _rewind_to_start(time)
-	time.player_interact((room.get_node("LeverV2") as Node2D).global_position)
-	check((room.get_node("LeverV2") as Lever).on and time.world.timeline.head() == time.cursor(), "V2 at frame 0: a new branch")
+	check(low - player.global_position.y > 2.0 * CELL and gear.held, "under Shift the water lifts her up, the gear in her hands (%.0f -> %.0f)" % [low, player.global_position.y])
+	player.respawn(gear.socket + Vector2(-40.0, 6.0))
+	await _ticks(3)
+	time.player_interact(player.global_position)
+	check(gear.seated and gear.firm and time.world.timeline.head() == time.cursor(), "at frame 0 she puts it in firmly: a new branch")
 	Input.action_release("rewind")
+	var drain: WaterPump = room.get_node("PumpDrain")
 	var one := true
-	var two_up := false
-	for i in AFTER_TANK:
+	for i in AFTER_FILL:
 		await _ticks(1)
-		one = one and m.level + n.level + t.level + p2.drained == Water.LEVEL_MAX
-		two_up = two_up or _up_count(room) > 1
-	check(m.level == 0 and n.level == Water.LEVEL_MAX, "V2 sends M into N (M %d, N %d)" % [m.level, n.level])
-	time.player_interact((room.get_node("LeverV3") as Node2D).global_position)
-	for i in AFTER_TANK:
-		await _ticks(1)
-		one = one and m.level + n.level + t.level + p2.drained == Water.LEVEL_MAX
-		two_up = two_up or _up_count(room) > 1
-	check(n.level == 0 and t.level == Water.LEVEL_MAX, "V3 sends N into T (N %d, T %d)" % [n.level, t.level])
-	await _rewind_to_start(time)
-	check(m.level == Water.LEVEL_MAX and n.level == 0 and t.level == 0, "at frame 0 M is full again: its bridge is in the past")
-	Input.action_release("rewind")
-	var fn_up := 0
-	for i in AFTER_TANK * 2 + 20:
-		await _ticks(1)
-		one = one and m.level + n.level + t.level + p2.drained == Water.LEVEL_MAX
-		two_up = two_up or _up_count(room) > 1
-		if _passable(n, "BridgeN"):
-			fn_up += 1
-	check(t.level == Water.LEVEL_MAX, "the replay sends the water on into T by the record (rule A)")
-	check(float(fn_up) / 60.0 >= 3.0, "in the replay FN is passable for 3 s or more (%.2f s)" % (float(fn_up) / 60.0))
-	check(one, "M + N + T + drained stays one tank on every tick")
-	check(not two_up, "never two of FM, FN (flush) and the lift up at once")
+		one = one and r.level + t.level + drain.drained == Water.LEVEL_MAX
+	check(gear.seated, "firm, the pressure never knocks it out")
+	check(r.level == 0 and t.level == Water.LEVEL_MAX, "P drives all of R into T (R %d, T %d)" % [r.level, t.level])
+	check(one and drain.drained == 0, "the drain of the cut future is gone: R + T stays one tank")
+	check(_float_rect(t, "Lift", t.level).position.y - _column_top(room, 27) < _jump_up() - 20.0, "F rises to a jump of the threshold")
 	await _free(room)
 
 
 func test_level_11_data() -> void:
 	var entry := Content.level_for_scene(LEVEL_PATH)
-	check(str(entry.get("id", "")) == "level_11" and str(entry.get("title", "")) == "09 Wave", "levels.json has level_11 «09 Wave»")
+	check(str(entry.get("id", "")) == "level_11" and str(entry.get("title", "")) == "09 Gear", "levels.json has level_11 «09 Gear»")
 	var ids: Array = []
 	for level: Variant in Content.listed_levels():
 		ids.append(str((level as Dictionary).get("id", "")))
-	check(ids.find("level_11") == ids.find("level_08") + 1 and ids.find("level_09") == 1, "Wave is listed after 08, Dive stays second: %s" % [ids])
+	check(ids.find("level_11") == ids.find("level_08") + 1 and ids.find("level_09") == 1, "Gear is listed after 08, Dive stays second: %s" % [ids])
 	var objects: Dictionary = entry["objects"]
-	var tempo := float(Content.time()["world_tempo"])
-	var p2 := float(objects["pump_2"]["full_seconds"])
-	var p3 := float(objects["pump_3"]["full_seconds"])
-	check((p2 + p3) / 2.0 / tempo >= 3.0 - 0.001, "FN stays in its upper half 3 s or more (%.2f s)" % ((p2 + p3) / 2.0 / tempo))
-	check(float(entry["prelude_seconds"]) < p2, "the prelude ends while M still drains: the effect is on screen")
-	for id in ["tank_m", "tank_n", "tank_t"]:
+	check(int(objects["gear"]["knock_level"]) > 0 and int(objects["gear"]["knock_level"]) < Water.LEVEL_MAX, "the gear flies out before T is full")
+	for id in ["tank_r", "tank_t"]:
 		check(not bool(objects[id].get("lifts_player", true)), "%s never carries her, only a float does" % id)
 	var problems := Content.validate_levels(Content.levels(), float(Content.time()["history_seconds"]))
 	check(problems.is_empty(), "levels.json is valid with level 11: %s" % [problems])
-
-
-## How many of FM, FN and F are up: a bridge flush with the brim, the lift
-## near the top (half way through a transfer both bridges are half up, as
-## the water is half here and half there).
-func _up_count(room: Node) -> int:
-	var count := 0
-	for pair: Array in [["TankM", "Bridge"], ["TankN", "BridgeN"]]:
-		var tank: Water = room.get_node(str(pair[0]))
-		if _float_rect(tank, str(pair[1]), tank.level).position.y - _brim() <= 4.0:
-			count += 1
-	var t: Water = room.get_node("TankT")
-	if _float_rect(t, "Lift", t.level).position.y - _column_top(room, 26) < 90.0:
-		count += 1
-	return count
-
-
-## A bridge she can step on from the brim: no more than 1.5 cells below it.
-func _passable(water: Water, float_name: String) -> bool:
-	return _float_rect(water, float_name, water.level).position.y - _brim() <= 1.5 * CELL
+	for broken: Dictionary in [{"knock_level": -1}, {"flight_seconds": 0}]:
+		var bad := {"id": "x", "scene": LEVEL_PATH, "prelude_seconds": 1, "title": "x", "objects": {"gear": broken}}
+		check(not Content.validate_levels([bad], 20.0).is_empty(), "a broken gear setting must be reported: %s" % [broken])
 
 
 func _jump_up() -> float:
