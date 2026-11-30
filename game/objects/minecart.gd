@@ -81,7 +81,9 @@ var _was_mode := CartRide.Mode.PARKED
 var _in_intro := false
 var _gate: StaticBody2D
 var _gate_shape: CollisionShape2D
-var _gate_bar: ColorRect
+var _gate_bar: Control
+## Pictures of sheet P-04 in a painted room (level 04), or null: drawn by code.
+var _kit := {}
 var _step: StaticBody2D
 var _step_shape: CollisionShape2D
 var _step_look: Node2D
@@ -106,6 +108,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group("minecart")
+	for name: String in ["cart_tub", "cart_wheel", "cart_step", "barrier_bar"]:
+		_kit[name] = ObjectLook.painted_picture(self, name)
 	var rails := get_node_or_null(rails_path) as Rails
 	var track := rails.track() if rails != null else RailTrack.from_data([])
 	_hoist_rail_y = rails.hoist_rail_y if rails != null else 0.0
@@ -403,6 +407,14 @@ func _draw_step() -> void:
 	var plate := PackedVector2Array()
 	for corner: Vector2 in [Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)]:
 		plate.append(hinge + (corner - hinge).rotated(-angle))
+	var picture: Texture2D = _kit.get("cart_step")
+	if picture != null:
+		# The step of sheet P-04: plate and bracket turn together about the hinge.
+		var w := step_rect.size.x + 6.0
+		_step_look.draw_set_transform(hinge, -angle, Vector2.ONE)
+		_step_look.draw_texture_rect(picture, Rect2(-w + 4.0, -half.y, w, w * float(picture.get_height()) / float(picture.get_width())), false)
+		_step_look.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	if _step_out > 0.0:
 		var tip := hinge + Vector2(-step_rect.size.x * 0.6, half.y).rotated(-angle)
 		_step_look.draw_line(hinge + Vector2(0.0, 22.0), tip, BODY_EDGE, 3.0)
@@ -424,8 +436,17 @@ func _make_gate() -> void:
 	rect.size = gate_rect.size
 	_gate_shape.shape = rect
 	_gate.add_child(_gate_shape)
-	_gate_bar = ColorRect.new()
-	_gate_bar.color = STOPPER_COLOR
+	var picture: Texture2D = _kit.get("barrier_bar")
+	if picture != null:
+		var bar := TextureRect.new()
+		bar.texture = picture
+		bar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bar.stretch_mode = TextureRect.STRETCH_SCALE
+		_gate_bar = bar
+	else:
+		var plain := ColorRect.new()
+		plain.color = STOPPER_COLOR
+		_gate_bar = plain
 	_gate_bar.position = -gate_rect.size / 2.0
 	_gate_bar.size = gate_rect.size
 	_gate_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -461,6 +482,10 @@ func _draw() -> void:
 	# Wheels, turning with the ride, on the rails at the ends of the chord.
 	for x: float in [-axle, axle]:
 		var hub := Vector2(x, -radius)
+		var wheel: Texture2D = _kit.get("cart_wheel")
+		if wheel != null:
+			ObjectLook.draw_turned(self, wheel, hub, Vector2.ONE * (radius * 2.0 + 1.0), -ride.distance / radius)
+			continue
 		draw_circle(hub, radius, WHEEL_COLOR)
 		var spoke := Vector2.RIGHT.rotated(-ride.distance / radius) * (radius - 2.0)
 		draw_line(hub - spoke, hub + spoke, RIVET_COLOR, 2.0)
@@ -477,6 +502,11 @@ func _draw_wall() -> void:
 	var body_h := _number("body_px")
 	var radius := _number("wheel_radius_px")
 	var tub := _tub(half, body_h, radius)
+	var picture: Texture2D = _kit.get("cart_tub")
+	if picture != null:
+		# The tub of sheet P-04: its rim on the body's top, its foot over the wheels' hubs.
+		_wall.draw_texture_rect(picture, Rect2(-half - 2.0, -body_h - 2.0, 2.0 * half + 4.0, body_h - radius + 4.0), false)
+		return
 	_wall.draw_colored_polygon(tub, BODY_COLOR)
 	_wall.draw_polyline(tub + PackedVector2Array([tub[0]]), BODY_EDGE, 3.0)
 	_wall.draw_rect(Rect2(Vector2(-half + 1.0, -body_h), Vector2(2.0 * half - 2.0, 7.0)), RIM_COLOR)

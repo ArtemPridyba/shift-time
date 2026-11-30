@@ -36,6 +36,9 @@ const POST_COLOR := Color("#3c4148")
 ## The letter shared with its shutters (blockout look).
 @export var label := ""
 
+## The plate picture of a painted room (level 04), or null: drawn by code.
+var _kit: Texture2D
+
 var mark := MARK_NONE
 
 ## Whether the player stood on the plate last tick. Not recorded: the step is
@@ -51,6 +54,7 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group("temporal")
 	add_to_group("plate")
+	_kit = ObjectLook.painted_picture(self, "time_plate")
 
 
 func capture_state() -> Dictionary:
@@ -117,12 +121,18 @@ func forget_step() -> void:
 
 
 func _draw() -> void:
-	var rect := Rect2(Vector2(-width / 2.0, -6.0), Vector2(width, 6.0))
-	draw_rect(rect, BODY_COLOR)
-	draw_rect(rect, EDGE_COLOR, false, 2.0)
-	for i in range(1, 6):
-		var x := -width / 2.0 + width * i / 6.0
-		draw_line(Vector2(x, -6.0), Vector2(x, 0.0), EDGE_COLOR, 2.0)
+	if _kit != null:
+		# The yellow tread plate of sheet P-04 (level 04): its top at the
+		# body's top, the rest sunk into the painted floor's top face.
+		var w := width + 4.0
+		draw_texture_rect(_kit, Rect2(-w / 2.0, -6.0, w, w * float(_kit.get_height()) / float(_kit.get_width())), false)
+	else:
+		var rect := Rect2(Vector2(-width / 2.0, -6.0), Vector2(width, 6.0))
+		draw_rect(rect, BODY_COLOR)
+		draw_rect(rect, EDGE_COLOR, false, 2.0)
+		for i in range(1, 6):
+			var x := -width / 2.0 + width * i / 6.0
+			draw_line(Vector2(x, -6.0), Vector2(x, 0.0), EDGE_COLOR, 2.0)
 	# The flag on a post at the plate's left end: down closes, up opens.
 	var post := Vector2(-width / 2.0 - 10.0, 0.0)
 	draw_line(post, post + Vector2(0.0, -48.0), POST_COLOR, 3.0)

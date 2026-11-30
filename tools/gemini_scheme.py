@@ -119,20 +119,28 @@ ITEMS = {
         ("leave", [64, 10, 1, 2]),               # 16 the tunnel's exit gate
         ("open", [66.1, 10, 1.8, 2]),            # 17 exit
     ],
-    # Level 04 on one screen (Artem, PR #122, D216-D218; session 2 adds K, Z, the wall).
+    # level 04 «Plates», card D219 with the cart of D237/D240 (Boris, 30.11).
+    # The rods from the plates to the switches are drawn by the code ("path").
     "level_04": [
         ("open", [1, 5, 1, 2]),                  # 1 entrance
-        ("leave", [16, 6.8, 3, 0.25]),           # 2 plate 2 over switch 2
-        ("leave", [20, 6.8, 3, 0.25]),           # 3 plate 1 over switch 1
-        ("leave", [25.3, 5.2, 0.6, 1.8]),        # 4 barrier at the end of the walkway
-        ("leave", [24.6, 7.7, 2.6, 1.3]),        # 5 the minecart on its hump
-        ("rails", None),                         # 6 rails, switches, dead ends
-        ("leave", [10.2, 7, 2.6, 2.5]),          # 7 the hopper with pig iron
-        ("leave", [7, 7.95, 19, 0.35]),          # 8 the hoist's line under the walkway
-        ("note", [3.5, 10.5]),                   # 9 the tunnel and the station
-        ("open", [1.1, 11, 1.8, 2]),             # 10 exit
-        ("note", [8, 11.0]),                     # 11 place of plate K, gate Z, the wall (session 2)
-        ("note", [12, 15.5]),                    # 12 the pit, open to the bottom
+        ("leave", [2.3, 5.05, 3.9, 1.0]),        # 2 the stencil the game writes on the wall
+        ("leave", [7, 6.8, 3, 0.25]),            # 3 plate A
+        ("leave", [11, 5, 0.5, 2]),              # 4 shutter A (goes up into the block)
+        ("leave", [12.95, 3.15, 1.1, 1.1]),      # 5 the factory clock
+        ("leave", [16, 6.8, 3, 0.25]),           # 6 plate 2 over switch 2
+        ("leave", [20, 6.8, 3, 0.25]),           # 7 plate 1 over switch 1
+        ("leave", [25.4, 4.5, 0.5, 2.5]),        # 8 the barrier at the end of the walkway
+        ("leave", [26.45, 8.85, 1.5, 0.9], [26.0, 10.4]),  # 9 the minecart parked in the shaft
+        ("box", [27.35, 8.1, 0.65, 0.2]),        # its folding step on the shaft wall
+        ("leave", [7, 8.0, 20.2, 0.3], [9.0, 8.9]),  # 10 the hoist's beam under the walkway
+        ("rails", None),                         # 11 rails on trestles, switches 1-3, stops
+        ("leave", [8, 14.8, 3, 0.25]),           # 12 plate B at the end of dead end 3
+        ("path", [[17.5, 7.05], [17.5, 13]]),    # rod plate 2 -> switch 2
+        ("path", [[21.5, 7.05], [21.5, 13]]),    # rod plate 1 -> switch 1
+        ("path", [[9.5, 14.8], [9.5, 13.1], [14, 12.7]]),  # rod plate B -> switch 3
+        ("note", [4.5, 10.3]),                   # 13 the tunnel and the station
+        ("open", [1.1, 11, 1.8, 2]),             # 14 exit
+        ("note", [17, 16.2]),                    # 15 the pit, open to the bottom
     ],
     # Level 05 on one screen (Artem, PR #121, D215).
     "level_05": [

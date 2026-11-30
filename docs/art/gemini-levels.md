@@ -194,46 +194,110 @@ This room: a pump hall with water basins, one long hall painted in three parts. 
   Request P-02-d: a pump room set, separate pieces: (1) a wall control panel 1 by 1.5 cells with a green and a red lamp, both unlit, a big switch and gauges; (2) an electric motor 2 cells long on a base, its cooling fan separately as a perfect circle 0.8 cells across (the game spins it); (3) a centrifugal pump 1.5 cells with pipe flanges; (4) a fat cable that can be cut at any length.
   ```
 
-### Уровень 04 «Плиты» — один экран, 30×17 клеток
+### Уровень 04 «Плиты» — один экран, 30×17 клеток (карточка D219, вагонетка D237/D240; заход по образцу «Нырка», 30.11)
 
-Артём переделал уровень на один экран (PR №122, D216–D218, сессия 1 из 2): мостки с плитами 1 и 2 над стрелками, бункер с чушками, вагонетка, тоннель со станцией. В сессии 2 добавятся плита K, заслонка Z и стена с проломом (номер 11). В уровне ещё нет `world` («Ночной цех», лампы): на схеме нет жёлтых точек и крыши. **Фон рисовать после сессии 2 и ламп:** пересобрать схему, запрос — этот, с лампами.
+- **Схема:** [gemini/level04_scheme.png](gemini/level04_scheme.png), запасная [gemini/level04_clean.png](gemini/level04_clean.png). Карточка — [levels/04.md](../levels/04.md).
+- **Картинка:** две, ровно освещённая и ночная, 16:9; в игре — `rect` `[0, 0, 30.22, 17]` (поправка по y — по столбцам яркости). Камера ×1,5 (у 04 нет `camera_zoom`: вагонетке нужен ближний вид), картинку увеличивает `tools/upscale_backdrop.py --width 4000`, как у 03.
+- **Номера:** 1 вход; 2 трафарет — код; 3 плита A — код; 4 заслонка A — код; 5 часы — код; 6 плита 2, 7 плита 1 — код; 8 шлагбаум — код; 9 вагонетка на стоянке в шахте — код; 10 балка подъёмника под мостками — код; 11 пути на эстакаде, стрелки 1–3, упоры — код; 12 плита B — код; 13 тоннель и станция — нарисовать; 14 выход; 15 яма до дна. Оранжевые линии без номеров — тяги от плит к стрелкам, их рисует код.
+- **Имена файлов:** `g04_room_v1.jpg`, `g04_room_dark_v1.jpg`; детали — `p04_sheet_v1.png`.
+- **Проверка:** `python3 tools/gemini_scheme.py level_04 --check docs/art/gemini/raw/g04_room_v1.jpg`.
 
-- **Схема:** [gemini/level04_scheme.png](gemini/level04_scheme.png), запасная [gemini/level04_clean.png](gemini/level04_clean.png) (собраны из ветки PR №122). `rect` — `[0, 0, 30.22, 17]`.
-- **Номера:** 1 вход; 2, 3 плиты 2 и 1 над стрелками — код; 4 шлагбаум в конце мостков — код; 5 вагонетка на горке — код; 6 рельсы, стрелки, тупики — код; 7 бункер с чушками — код; 8 линия подъёмника — код; 9 тоннель и станция; 10 выход; 11 место плиты K, заслонки Z и стены (сессия 2); 12 яма, открыта вниз.
-
-**Запрос Ф-04** (приложить `level04_scheme.png`): «Начало запроса Ф» из раздела 1, затем:
+**Запрос Ф-04** (новый чат, приложить только `level04_scheme.png`):
 
 ```text
-This room: an ore line in a factory, one screen: a walkway at the top, a deep pit with rails below, a low tunnel at the bottom left.
-The grey at the very top is the roof and the brickwork above the walkway.
-1: the entrance, an empty doorway in the left wall.
-2, 3, 4: the game draws pressure plates and a barrier; paint the walkway floor as it is.
-5, 7, 8: the game draws a minecart, an ore hopper and a hoist line; paint only the back wall and the dark shaft at the right.
-6: the game draws rails on trestles over the pit; paint only the pit there.
-9: a low brick tunnel with a buffer stop at its end, darker than the hall.
-10: the exit doorway at the left of the tunnel.
-11: plain back wall; the game will add a gate and a wall here.
-12: a deep pit open to the bottom: dark brick walls going down into blackness, no floor.
+Paint a finished background for a 2D side-view puzzle-platformer, 16:9, 3840x2160, over the attached layout scheme.
+
+THE MOST IMPORTANT THING: DEPTH. The picture must read as a real deep space, like a lit theatre stage or a dollhouse cut open, never as a flat wall or a facade. The camera looks from the side and very slightly from above. There are three planes:
+1. NEAR PLANE, the walkable cross-section: the floors, the walkway, the masonry blocks, the tunnel and the walls. Every floor and the walkway show their top face as a worn strip going back into depth, about a quarter of a cell deep, with a dark front edge. Where the near plane is cut open below a floor, we see the cut face of massive dark concrete and rubble, plain and in shadow. No brick facade below the floors.
+2. MIDDLE: the open pit of the hall under the walkway, going down out of the bottom of the picture into black, with dim silhouettes of old steel trestles, girders and abandoned machinery at different distances, fading into haze. Nothing here is sharp.
+3. FAR PLANE: the back wall of the hall, several metres away: sooty red brick, tall arched windows with broken panes and night outside, iron trusses and hanging cables under the roof. It is darker, hazier and smaller in detail than the near plane.
+Dust hangs in the air between the planes.
+
+THE LAYOUT IS EXACT. The scheme shows where everything is; keep every edge in the same place and the same size, only add depth to it. The cyan lines are where the heroine walks: the middle of each floor's top face lies exactly on its cyan line. Grey is solid: floors, the walkway, the masonry blocks, the walls and the foundation. The dark brown area is the open air of the hall; the darker band at the top is the roof. Magenta rectangles are empty dark doorways. Orange outlines and orange lines are where the game draws moving things, rails and rods on top of your picture: paint there only what is behind them, nothing standing in front. The small yellow dots on thin lines are lamp bulbs: paint no lamp. The white circles with numbers are notes for you, listed below. Leave no circles, numbers, text, lines or coloured marks in the picture.
+
+WHAT THIS ROOM IS. The old ore-cart hall of a night factory, two tiers. Upper tier: the heroine, 1.4 cells tall, enters at the top left through a low corridor cut through a massive masonry block, then walks out onto a long concrete walkway that crosses the high hall to a shaft at the right wall. Lower tier: under the walkway the hall drops into an open pit; a mine-cart track on steel trestles runs from the shaft at the right down a slope and to the left over the pit, with three switches and three dead-end branches, into a low tunnel at the bottom left with a small station and the exit. In the game pressure plates in the floor throw the switches and open a shutter, and the heroine rides a small cart through the switches; when the player rewinds time, the plates act in the past. This is only so you understand the room. Your picture is the building itself, still and empty: no plates, no shutter, no rails, no trestles, no switches, no cart, no hoist, no barrier, no clock, no door leaf, no signs or text. The game draws all of these on top of your picture, exactly where the scheme shows them.
+
+NUMBERS:
+1: the entrance: an empty dark doorway in a flat rusty steel frame, set straight into the back wall of the corridor and facing us, at its left end, with the corridor floor in front of it.
+2: the game writes a painted stencil sign here on the corridor's back wall. Paint there a plain, even patch of old plaster on the brick, with no marks on it.
+3: the game draws a pressure plate set in the corridor floor. Paint only the plain floor there.
+4: the game draws a steel shutter that closes the corridor and slides up into the masonry above it. Paint only the corridor's back wall there; a narrow dark slot in the underside of the masonry block above it is welcome.
+5: the game hangs a large factory clock on the far wall of the hall here. Paint only the bare wall.
+6 and 7: the game draws two more pressure plates in the walkway. Paint only the walkway's top face there.
+8: the game draws a barrier at the end of the walkway. Paint only the hall behind it.
+9: the shaft between the end of the walkway and the right wall: open air from the roof down into the pit. The game draws the cart parked here and a folding step on the right wall. Paint only the shaft's walls in shadow.
+10: under the walkway the game draws a steel beam with a hoist. Paint only the plain underside of the walkway slab and the hall behind.
+11: the game draws the whole cart track here: rails on riveted girders, steel trestle posts standing down into the pit, three switches and buffer stops. Paint only the empty pit and the far wall behind them: no rails, no trestles, no beams in front.
+12: the game draws a pressure plate on the end of the third dead-end track. Paint nothing there.
+13: the tunnel: a low brick tunnel cut into the masonry at the bottom left, its back wall facing us, its floor top on the cyan line, its mouth opening to the right into the pit. This is the station where the cart stops.
+14: the exit: an empty dark doorway in a flat rusty steel frame, set straight into the back wall of the tunnel and facing us, its threshold on the cyan line. The game draws the door leaf and a small signal lamp above it.
+15: the pit: open, going down past the bottom edge of the picture into black. No pit floor is visible.
+
+LIGHT. The picture has no light source of its own: paint no lamps, no light beams, no light cones, no glowing points and no pools of light; the yellow dots are only notes. Light the whole room evenly and softly, like a neutral reference photo: everything visible in its true colours, soft shadows only in corners, under the floors, inside the tunnel and deep in the pit. The game adds its own lamps and light on top.
+PALETTE. An old abandoned factory, decades without care, warm, dark and rusty: back wall dark red-brown brick #322121 to #945331, sooty and damp, patches of fallen plaster; floor and walkway tops worn reddish brown #512D29 to #6B3D33; steel black cast iron under heavy rust #281E1A to #553A29 with orange-brown rust streaks #8A4A26; concrete old dirty warm grey-brown #4A3A32 to #7A6250 with wet stains, cracks and rust drips, never clean light grey; foundation and deep shadows warm near-black #130E0D; roof #0A0A0B; window glass night blue-violet #1A1924; warm brown haze. No clean grey, no yellow cast. Nothing glows; no cyan, purple or magenta anywhere. No people, no text.
+DOORWAYS. Both doorways (1 and 14) face us straight on: set flat into a back wall that faces the camera, like a door seen from the front, not turned sideways and not in a side wall.
 ```
 
-**Детали 04:**
+**Ф-т-04** (тот же чат, к утверждённой картинке):
 
-- **П-04-а. Плиты** (2, 3; потом K). Код: `objects/time_plate.gd`. Плита 3 клетки. Нажимается — жёлтая; стрелку ▼▲ рисует код.
-  ```text
-  Request P-04-a: a pressure plate set into a floor, 3 cells long: (1) the steel frame in the floor; (2) separately, the plate itself, worn signal-yellow with a ribbed top, 0.25 cells thick (the game moves it down and up); (3) a vertical pull rod with a joint, cut at any length.
-  ```
-- **П-04-б. Рельсы, стрелки, шлагбаум** (4, 6). Код: `objects/rails.gd`, `objects/rail_switch.gd`.
-  ```text
-  Request P-04-b: a mine rail set, seen exactly from the side: (1) a straight rail on sleepers that can be cut at any length; (2) a riveted iron trestle under the rail, 1 cell wide, 2 cells tall, that can be stacked; (3) a rail switch lever on a small base, worn signal-yellow, its handle separately (the game turns it); (4) a buffer stop at the end of a rail, with a yellow-and-black striped beam; (5) a barrier arm 1.8 cells long, yellow-and-black stripes, on a post, the arm separately (the game turns it).
-  ```
-- **П-04-в. Вагонетка и подъёмник** (5, 8). Код: `objects/minecart.gd`. Прибор на вагонетке — в цвете времени (исключение из D60, D168): здесь он без свечения, свет добавит код.
-  ```text
-  Request P-04-c: (1) a minecart 2.5 cells long and 1.2 cells tall: a riveted steel tub with a worn signal-yellow rim and an operator's step at the back, a small dark time device bolted to the back with an unlit glass dial, no glow; (2) separately, its wheel, a perfect circle 0.5 cells across; (3) a hoist hook on a short chain; (4) a hoist trolley on an overhead beam, its two wheels separately.
-  ```
-- **П-04-г. Бункер и чушки** (7). Код: бункер `Hopper`, струя `StoneStream` (ветка PR №122).
-  ```text
-  Request P-04-d: (1) an ore hopper 2.6 cells wide and 2.5 cells tall, riveted dark steel funnel on a frame, its bottom gate separately (the game opens it); (2) eight small pig-iron ingots, dark grey cast iron with rust, each about 0.3 cells long, seen from different sides.
-  ```
+```text
+The same image, exactly the same, at night with every light out: the whole hall in deep darkness, only faint cold moonlight from the windows, details still faintly visible. Change nothing else.
+```
+
+**Если не то:** как у «Нырка» — правка по одному сообщению в том же чате, плохое — «Undo that change»; не больше двух кругов, остальное правит код (проходы — разметкой прямо на картинке).
+
+**Попытка 1 (30.11, `raw/g04_room_v1.jpg`, 2752×1536):** верх по местам (вход, коридор, пол коридора и мостков на голубой линии, пятно штукатурки под трафарет, зал с окнами), проходы лицом к нам, стиль и палитра — то, что нужно. Не так: потолок коридора на 1,4 клетки выше (низ блока на y 3,6 вместо 5 — заслонка A уезжала бы в воздух); мостки толще на 0,7 клетки (балку подъёмника из схемы он принял за часть плиты); тоннель со станцией и кладка под ним тянутся до x 12,5 вместо 7 (тупик 3 и плита B — на кладке); под концом мостков бетонный столб, шахта у правой стены — стена: прыгать в вагонетку «некуда» (Борис). Правка — одним сообщением по разметке на картинке `gemini/level04_fix_mark.png` (красное — открыть, жёлтое — сплошная кладка):
+
+```text
+Keep everything exactly: the style, the colours, the depth, the corridor, the walkway top, both doorways and the hall with its windows. In this copy I marked areas to change; change only them.
+RED areas become open space: the dark air of the hall and the open pit going down into black, with the far wall and dim trestle silhouettes in the haze behind, like the open pit in the middle of the picture. Remove every wall, pier, column, block and rubble inside the red. At the left, the red strip over the tunnel belongs to the tunnel: its brick back wall goes up to the top of that strip, so the tunnel is taller; the tunnel and its floor end where the big red area begins, and there the tunnel opens into the pit. Under the walkway the red strip makes the slab thinner: its underside is the top edge of the red. At the right, between the end of the walkway and the right wall, the red is an open vertical shaft from the roof down into the pit, nothing solid in it; the right wall stays a solid wall right of the red.
+The YELLOW area becomes solid: the massive masonry block above the corridor comes down to the bottom edge of the yellow, so the corridor is lower, with a flat concrete soffit just above the top of the entrance doorway.
+Leave no red or yellow in the picture.
+```
+
+**Попытка 2 (правка 1, `raw/g04_room_v2.jpg`):** шахта открыта, столб у конца мостков (на нём встанет шлагбаум), зал и коридор — хорошо; тёмная щель над заслонкой A на месте. Ещё не так: потолок коридора на 0,8 клетки выше (y 4,2); пол станции и кладка под ним до x 10,6 (в игре — яма с x 7, героиня упала бы там, где нарисован пол); под стоянкой вагонетки бетонная тумба (x 24–28 от y 9,3) — подъёмник везёт вагонетку на y 10,6 сквозь неё; низ мостков на 0,4 клетки ниже. Правка 2 (последняя) — по `gemini/level04_fix_mark_v2.png`:
+
+```text
+Keep everything exactly as in this picture: the style, the colours, the depth, the corridor, the walkway top, the column at the end of the walkway, both doorways, the windows and the open shaft. I marked a few areas once more; change only them.
+RED areas become open space: the dark air of the hall and the open pit going down into black, with dim trestle silhouettes in the haze behind, like the open pit in the middle of the picture. At the left, the tunnel floor, the rubble and the masonry end exactly at the left edge of the big red area: the tunnel mouth opens there into the pit, and nothing solid continues to the right of it. Under the walkway the red strip makes the slab thinner: its underside is the top edge of the red. At the right, remove the concrete block under the shaft completely: the shaft is open from the roof down into the pit; the game draws the cart and its rails there.
+The YELLOW area becomes solid: the masonry block above the corridor comes down to the bottom edge of the yellow, so the corridor is lower, its flat soffit just above the top of the entrance doorway.
+Leave no red or yellow in the picture.
+```
+
+**Детали П-04** — в чате утверждённого фона, отдельным сообщением: «Начало запроса П» из раздела 1, сразу под ним текст ниже. Код: `objects/time_plate.gd`, `rail_switch.gd`, `rails.gd`, `rail_stop.gd`, `minecart.gd`, `wall_clock.gd`. Рычаг, кнопка, лампы, гермодверь, маяк, ящик, заслонка с колесом (Н-5) уже в наборе — не заказываем.
+
+```text
+Request P-04: the pieces of the ore-cart hall. One cell is 64 game pixels.
+(1) a pressure plate: a flat tread plate 3 cells long and 0.2 cells thick, worn signal-yellow riveted steel with rust at the edges, seen strictly from the side: its front edge and a thin strip of its top;
+(2) its housing: a cast-iron frame set into a floor, 3.2 cells long and 0.25 cells tall, with a dark slot along the top that the plate sinks into;
+(3) a straight track piece: a steel rail on top of a riveted black steel girder 0.22 cells tall, 4 cells long, rusty, drawn so it can be cut and repeated at any length;
+(4) a trestle post: a vertical riveted steel post 0.16 cells wide and 4 cells tall with a foot plate at the bottom and a cap plate at the top, drawn so it can be repeated in length;
+(5) a buffer stop for the end of a track: a heavy black steel block 0.7 cells long and 0.6 cells tall with two round spring buffers facing left, worn red and white stripes on its face;
+(6) a rail switch box: a small cast-iron box 0.45 cells square, bolted at rail level;
+(7) separately, the switch blade: a worn signal-yellow steel bar 1.25 cells long and 0.1 cells thick with a round pivot at its left end (the game turns it);
+(8) the cart: a small riveted steel ore tub 1.5 cells long and 0.85 cells tall, worn signal-yellow with rust, open on top, slightly narrower at the bottom, strictly from the side, without wheels;
+(9) separately, its wheel: a black steel cart wheel with a flange, a perfect circle 0.31 cells across, seen straight on (the game turns it);
+(10) the hoist beam: a rusty black steel I-beam 0.3 cells tall and 4 cells long, drawn so it can be repeated at any length;
+(11) the hoist trolley that runs under that beam: a small steel carriage 0.8 cells wide and 0.35 cells tall; separately its two wheels, each a perfect circle 0.2 cells across;
+(12) a heavy hoist hook on a small pulley block, 0.5 cells tall;
+(13) a straight vertical strip of steel chain, 0.12 cells wide and 2 cells long, drawn so it can be repeated;
+(14) a barrier: a vertical steel bar 0.4 cells wide and 2.5 cells tall, worn signal-yellow with black diagonal hazard stripes;
+(15) a folding step for a wall: a worn signal-yellow steel step 0.65 cells wide and 0.2 cells thick with a hinge bracket at its right end;
+(16) a factory wall clock: round, 1.1 cells across, a black cast-iron rim and an old cracked pale enamel face with plain tick marks, no numbers and no hands;
+(17) separately, its two black hands: an hour hand 0.35 cells and a minute hand 0.5 cells long, each with its pivot hole at one end (the game turns them).
+```
+
+**Лист П-04, попытка 1 (`raw/p04_sheet_v1.jpg`):** Gemini подмешал за детали комнату из чата (окна, мостки, туман), зелёный не сплошной — по цвету не вырезать. Кузов, колёса, тележка, крюк, цепь, коробка и перо стрелки, часы и стрелки — хорошие. Плита, рама, рельс на балке, стойка и двутавр — в 2,5–5 раз толще тела в игре; упор и ступенька — в три четверти. Второй лист — **новый чат**, приложить только `p04_sheet_v1.jpg`:
+
+```text
+Redraw this sheet as a clean sheet of separate game pieces, in the same painting style and colours.
+1) The background is flat pure green #00FF00 everywhere, edge to edge: no room, no walls, no windows, no floor, no fog, no glow and no shadow around the pieces. Wide empty green gaps between the pieces, no green inside a piece.
+2) Strict side view for every piece, no three-quarter view: the buffer stop and the folding step are seen exactly from the side, flat.
+3) Fix the proportions, these are too thick now: the yellow plate is 15 times longer than it is thick; its cast-iron frame is 13 times longer than tall; the rail on its girder is 18 times longer than tall; the trestle post is 25 times taller than wide, with only small foot and cap plates; the hoist I-beam is 13 times longer than tall; the barrier bar is 6 times taller than wide.
+4) Keep the cart tub, all the wheels, the trolley, the hook, the chain, the switch box and its blade, the clock and its two hands as they are.
+Flat even light, no text, no numbers, no logos.
+```
+
 
 ### Уровень 05 «Кран» — один экран, 30×17 клеток
 

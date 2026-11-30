@@ -114,7 +114,7 @@ const METRONOME_TRAVEL := 0.5
 ## The factory clock on the wall of the hall over the walkway, in cells, and
 ## its size against the clock of level 01: its hands show the world time, so
 ## under Shift they run back.
-const CLOCK_CELL := Vector2(13.5, 3.7)
+const CLOCK_CELL := Vector2(16.0, 3.7)  # level 04: between the painted windows
 const CLOCK_SCALE := 1.6
 ## The barrier at the end of the walkway over the park, in cells (D192): it
 ## stands while the cart is away, so nobody steps into the empty shaft.
