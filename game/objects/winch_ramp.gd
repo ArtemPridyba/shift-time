@@ -28,6 +28,17 @@ const CHAIN_COLOR := Color("#4a4e54")
 const DRUM_COLOR := Color("#2e3136")
 const PAWL_COLOR := Color("#d9b400")
 const POSES := ["flat", "slope", "up"]
+## Sheet P-03 (D258), measured on the cut pictures in room px: the board's body
+## is BOARD_BODY_PX long from BOARD_FROM (its top face at y 0, the hinge eye
+## left of it), the whole picture BOARD_SIZE; the drum's hole is at WINCH_HOLE
+## of the winch body; a pulley's axle at FORK_AXLE down its fork.
+const BOARD_FROM := Vector2(-16.0, -1.0)
+const BOARD_SIZE := Vector2(402.0, 29.0)
+const BOARD_BODY_PX := 374.0
+const WINCH_HOLE := Vector2(0.426, 0.461)
+const DRUM_PX := 50.0
+const PULLEY_PX := 26.0
+const FORK_AXLE := 0.8
 
 @export var object_id := "ramp"
 @export var length_px := 373.0
@@ -209,14 +220,20 @@ func _apply() -> void:
 
 
 func _draw() -> void:
-	# The board: two rails and rungs, its top face on the local x axis.
-	draw_rect(Rect2(0.0, 0.0, length_px, _thickness), BOARD_COLOR)
-	draw_line(Vector2(0.0, 1.5), Vector2(length_px, 1.5), RAIL_COLOR, 3.0)
-	draw_line(Vector2(0.0, _thickness - 1.5), Vector2(length_px, _thickness - 1.5), RAIL_COLOR, 3.0)
-	for i in int(length_px / 32.0):
-		var x := 16.0 + i * 32.0
-		draw_line(Vector2(x, 2.0), Vector2(x, _thickness - 2.0), RUNG_COLOR, 4.0)
-	draw_circle(Vector2.ZERO, 7.0, RAIL_COLOR)
+	var board := ObjectLook.picture("ramp_board")
+	if board != null:
+		# Sheet P-03 (D258): the riveted board, its yellow top face on the
+		# local x axis, the hinge eye round the pivot, the chain ring at the tip.
+		draw_texture_rect(board, Rect2(BOARD_FROM, BOARD_SIZE * length_px / BOARD_BODY_PX), false)
+	else:
+		# The board: two rails and rungs, its top face on the local x axis.
+		draw_rect(Rect2(0.0, 0.0, length_px, _thickness), BOARD_COLOR)
+		draw_line(Vector2(0.0, 1.5), Vector2(length_px, 1.5), RAIL_COLOR, 3.0)
+		draw_line(Vector2(0.0, _thickness - 1.5), Vector2(length_px, _thickness - 1.5), RAIL_COLOR, 3.0)
+		for i in int(length_px / 32.0):
+			var x := 16.0 + i * 32.0
+			draw_line(Vector2(x, 2.0), Vector2(x, _thickness - 2.0), RUNG_COLOR, 4.0)
+		draw_circle(Vector2.ZERO, 7.0, RAIL_COLOR)
 	if pulley == Vector2.ZERO:
 		return
 	# The chain from the tip over the pulley to the drum, and the drum with its
@@ -224,14 +241,42 @@ func _draw() -> void:
 	var to_local := func(p: Vector2) -> Vector2: return (p - position).rotated(-rotation)
 	var wheel: Vector2 = to_local.call(pulley)
 	var barrel: Vector2 = to_local.call(drum)
+	var turn := elevation() / 30.0
+	var body := ObjectLook.picture("winch_body")
+	var drum_picture := ObjectLook.picture("winch_drum")
+	if body != null and drum_picture != null:
+		# The winch body is bolted to the wall: it never turns with the board.
+		var size := Vector2(body.get_size()) / ObjectLook.texel("winch_body")
+		draw_set_transform(barrel, -rotation, Vector2.ONE)
+		draw_texture_rect(body, Rect2(-size * WINCH_HOLE, size), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_line(Vector2(length_px, 0.0), wheel, CHAIN_COLOR, 3.0)
 	draw_line(wheel, barrel, CHAIN_COLOR, 3.0)
+	if body != null and drum_picture != null:
+		ObjectLook.draw_turned(self, drum_picture, barrel, Vector2(DRUM_PX, DRUM_PX), turn - rotation)
+		draw_pulley(self, wheel, PULLEY_PX, turn * 2.0, -rotation)
+		return
 	draw_circle(wheel, 12.0, DRUM_COLOR)
 	draw_circle(barrel, 22.0, DRUM_COLOR)
-	var turn := elevation() / 30.0
 	for k in 8:
 		var a := turn + k * TAU / 8.0
 		draw_line(barrel + Vector2.from_angle(a) * 14.0, barrel + Vector2.from_angle(a) * 24.0, CHAIN_COLOR, 3.0)
 	var pawl := barrel + Vector2(-30.0, -18.0).rotated(-rotation)
 	var tip_at := barrel + (Vector2(-18.0, -6.0) if locked else Vector2(-24.0, -30.0)).rotated(-rotation)
 	draw_line(pawl, tip_at, PAWL_COLOR, 5.0)
+
+
+## A grooved pulley of sheet P-03 (D258) on `item` at `at`, `px` across,
+## turned by `turn`, hanging in its fork from above (`upright` turns the fork
+## back to plumb in a turned canvas). False without the pictures.
+static func draw_pulley(item: CanvasItem, at: Vector2, px: float, turn: float, upright := 0.0) -> bool:
+	var wheel := ObjectLook.picture("pulley_wheel")
+	var fork := ObjectLook.picture("pulley_fork")
+	if wheel == null or fork == null:
+		return false
+	var fork_size := Vector2(fork.get_size()) / ObjectLook.texel("pulley_fork") * (px / PULLEY_PX)
+	item.draw_set_transform(at, upright, Vector2.ONE)
+	item.draw_texture_rect(fork, Rect2(Vector2(-fork_size.x / 2.0, -fork_size.y * FORK_AXLE), fork_size), false)
+	item.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	ObjectLook.draw_turned(item, wheel, at, Vector2(px, px), turn)
+	return true

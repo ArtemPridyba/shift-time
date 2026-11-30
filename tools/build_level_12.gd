@@ -14,7 +14,10 @@ extends SceneTree
 ## Session 2 puts in the current and the water (`_add_current_and_water`):
 ## sump A and the flood over the floor, plate D1, rope R and stone K, switch
 ## S, fork Y, the plant (furnace F, pump M, standpipe, tank C), the rains of
-## fire pipe Z and the torch by the cage; the rest are still markers.
+## fire pipe Z and the torch by the cage. Session 3 puts in the recorded
+## carts (`_add_carts`): the rails, carts V, G and W2, stop U with its rod and
+## lever, switch H at the cradle UP, plate D2, barrier B; the rest are still
+## markers.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_12.gd
@@ -27,8 +30,8 @@ const LAYOUT_FILE := "../tools/level_12_layout.json"
 
 ## Parts that are built (session 2: the current and the water), no markers.
 const BUILT := {
-	"hall": ["C", "Y", "Z"],
-	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S"],
+	"hall": ["C", "Y", "Z", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E"],
+	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V", "L"],
 }
 ## How high the torch's stand holds it over the floor (as in level 03).
 const TORCH_STAND_PX := 28.0
@@ -97,11 +100,6 @@ func _initialize() -> void:
 	var markers := Node2D.new()
 	markers.name = "Markers"
 	_own(root, markers)
-	var rails: Dictionary = parts_data["rails"]
-	for key: String in rails:
-		_line(root, markers, "Rail_" + key, rails[key], cell, LINE_COLOURS["rails"], 6.0)
-	for key: String in ["rod_u"]:
-		_line(root, markers, key.capitalize().replace(" ", ""), parts_data[key], cell, LINE_COLOURS[key], 4.0)
 	for floor_name: String in ["hall", "boiler"]:
 		var floor_parts: Dictionary = parts_data[floor_name]
 		for key: String in floor_parts:
@@ -113,7 +111,7 @@ func _initialize() -> void:
 	_add_current_and_water(root, parts_data, cell)
 
 	# The way out: the door in the back wall of the platform over the cage's
-	# shaft (it opens when she comes, until the door follows the current).
+	# shaft, open while current goes to it (`Plant.door_fraction`).
 	var exit: ExitZone = (load("res://objects/exit_zone.tscn") as PackedScene).instantiate()
 	exit.size = Vector2(exit_cells.size * cell)
 	exit.position = (Vector2(exit_cells.position) + Vector2(exit_cells.size) / 2.0) * cell
@@ -121,6 +119,7 @@ func _initialize() -> void:
 	var door := ExitDoor.new()
 	door.name = "ExitDoor"
 	door.position = Vector2(0.0, exit.size.y / 2.0)
+	door.follow_path = NodePath("../../Plant")
 	exit.add_child(door)
 	door.owner = root
 
@@ -147,6 +146,7 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	# Neither lifts her: she drowns in them (`lifts_player` in levels.json).
 	_water(root, "A", parts["sump"]["rect"], cell, 8000)
 	_water(root, "flood", parts["flood"]["rect"], cell, 0)
+	_add_carts(root, parts, cell)
 
 	var plate := WeightPlate.new()
 	plate.name = "PlateD1"
@@ -216,6 +216,8 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 		rain.position = Vector2((float(span[0]) + float(span[1])) / 2.0, float(span[2])) * cell
 		_own(root, rain)
 
+	_add_crane_and_pan(root, parts, cell)
+
 	var torch := Torch.new()
 	torch.name = "Torch"
 	torch.object_id = "torch"
@@ -225,6 +227,170 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	torch.position = Vector2((float(stand[0]) + float(stand[2]) / 2.0) * cell, (float(stand[1]) + float(stand[3])) * cell - TORCH_STAND_PX)
 	torch.floor_offset_px = TORCH_STAND_PX
 	_own(root, torch)
+
+
+## Session 3: the recorded carts, before plate D1 and stone K (they read the
+## carts) and after the levers, plates and barrier the carts read.
+func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
+	var hall: Dictionary = parts["hall"]
+	var boiler: Dictionary = parts["boiler"]
+	var carts: Dictionary = parts["carts"]
+	for key: String in ["U", "H"]:
+		var lever: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
+		lever.name = "Lever" + key
+		lever.object_id = key
+		lever.on = false
+		lever.position = _point(carts[key], cell)
+		_own(root, lever)
+	var d2 := WeightPlate.new()
+	d2.name = "PlateD2"
+	d2.object_id = "D2"
+	var d2_rect: Array = hall["D2"]["rect"]
+	d2.position = Vector2((float(d2_rect[0]) + float(d2_rect[2]) / 2.0) * cell, (float(d2_rect[1]) + float(d2_rect[3])) * cell)
+	d2.width = float(d2_rect[2]) * cell
+	_own(root, d2)
+	var b_rect := _rect(hall["B"]["rect"], cell)
+	var barrier: WoodZone = (load("res://objects/wood_zone.tscn") as PackedScene).instantiate()
+	barrier.name = "BarrierB"
+	barrier.object_id = "B"
+	barrier.size = b_rect.size
+	barrier.position = b_rect.get_center()
+	barrier.torch_lit = true
+	_own(root, barrier)
+
+	var segments: Array = []
+	var rails: Dictionary = parts["rails"]
+	var ends := {"hall_dead_end": RailTrack.STOP_DEAD_END, "hall_to_pan": RailTrack.STOP_STATION, "boiler": RailTrack.STOP_STATION}
+	for key: String in rails:
+		segments.append({"id": key, "points": _points(rails[key], cell), "end": {"kind": RailTrack.END_STOP, "stop": ends[key]}})
+	var track := RailTrack.from_data(segments)
+	assert(track.problems().is_empty())
+	var cart_rails := CartRails.new()
+	cart_rails.name = "Rails"
+	cart_rails.object_id = "rails"
+	cart_rails.segments = segments
+	cart_rails.fork = {"main": "hall_to_pan", "side": "hall_dead_end", "switch": "H"}
+	_own(root, cart_rails)
+
+	var half := float((Content.objects()["rail_cart"] as Dictionary)["length_px"]) / 2.0
+	var stop_x := float((boiler["stop_U"]["rect"] as Array)[0]) * cell
+	var stop_u := RailStop.new()
+	stop_u.name = "StopU"
+	stop_u.object_id = "stop_U"
+	stop_u.segments = PackedStringArray(["boiler"])
+	stop_u.distance = _d_at_x(track, "boiler", stop_x + half)
+	stop_u.follow_id = "U"
+	stop_u.follows = RailStop.FOLLOW_ON
+	stop_u.position = Vector2(stop_x, track.point_at("boiler", _d_at_x(track, "boiler", stop_x)).y)
+	var rod := PackedVector2Array()
+	for p: Vector2 in _points(parts["rod_u"], cell):
+		rod.append(p - stop_u.position)
+	stop_u.rod = rod
+	_own(root, stop_u)
+	var stop_up := RailStop.new()
+	stop_up.name = "StopUP"
+	stop_up.object_id = "stop_UP"
+	stop_up.segments = PackedStringArray(["hall_to_pan", "hall_dead_end"])
+	stop_up.distance = 0.0
+	stop_up.follow_id = "D2"
+	stop_up.follows = RailStop.FOLLOW_PRESSED
+	stop_up.drawn = false
+	stop_up.position = track.point_at("hall_to_pan", 0.0)
+	_own(root, stop_up)
+	var stop_b := RailStop.new()
+	stop_b.name = "StopB"
+	stop_b.object_id = "stop_B"
+	stop_b.segments = PackedStringArray(["hall_to_pan"])
+	stop_b.distance = _d_at_x(track, "hall_to_pan", b_rect.position.x - half)
+	stop_b.follow_id = "B"
+	stop_b.follows = RailStop.FOLLOW_BURNT
+	stop_b.drawn = false
+	stop_b.position = Vector2(b_rect.position.x, b_rect.end.y)
+	_own(root, stop_b)
+
+	var places := {
+		"V": ["boiler", _d_at_x(track, "boiler", _rect(boiler["V"]["rect"], cell).get_center().x), true],
+		"G": ["hall_dead_end", track.length("hall_dead_end"), false],
+		"W2": ["hall_to_pan", 0.0, false],
+	}
+	for key: String in places:
+		var place: Array = places[key]
+		var cart := RailCart.new()
+		cart.name = "Cart" + key
+		cart.object_id = key
+		cart.label = key
+		cart.segment = place[0]
+		cart.distance = place[1]
+		cart.braked = place[2]
+		cart.wood = key == "W2"
+		cart.drop_segment = "boiler"
+		cart.position = track.point_at(cart.segment, cart.distance)
+		_own(root, cart)
+
+
+## Session 4: the crane between UP and DOWN with lever T in the cab, plate
+## D3, pan P and cage L on one rope; after the carts and the plant (the crane
+## moves a cart and takes pressure from C last in a tick, the pan moves its
+## cart).
+func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
+	var hall: Dictionary = parts["hall"]
+	var boiler: Dictionary = parts["boiler"]
+	var rails: Dictionary = parts["rails"]
+	var crane := HoistCrane.new()
+	crane.name = "Crane"
+	crane.object_id = "crane"
+	crane.rails_id = "rails"
+	crane.plant_id = "plant"
+	crane.up_segments = PackedStringArray(["hall_to_pan", "hall_dead_end"])
+	crane.down_segment = "boiler"
+	crane.up_point = _point(rails["hall_to_pan"][0], cell)
+	var boiler_rails: Array = rails["boiler"]
+	crane.down_point = _point(boiler_rails[boiler_rails.size() - 1], cell)
+	crane.top_y = 2.6 * cell
+	var t: Array = hall["T"]["rect"]
+	crane.lever_point = Vector2((float(t[0]) + float(t[2]) / 2.0) * cell, (float(t[1]) + float(t[3])) * cell)
+	crane.cradle_width = float(hall["UP"]["rect"][2]) * cell
+	_own(root, crane)
+
+	var d3 := WeightPlate.new()
+	d3.name = "PlateD3"
+	d3.object_id = "D3"
+	var d3_rect: Array = hall["D3"]["rect"]
+	d3.position = Vector2((float(d3_rect[0]) + float(d3_rect[2]) / 2.0) * cell, (float(d3_rect[1]) + float(d3_rect[3])) * cell)
+	d3.width = float(d3_rect[2]) * cell
+	_own(root, d3)
+
+	var pan := PanLift.new()
+	pan.name = "PanLift"
+	pan.object_id = "P"
+	pan.plate_id = "D3"
+	pan.rails_id = "rails"
+	pan.pan_segment = "hall_to_pan"
+	var p_rect: Array = hall["P"]["rect"]
+	pan.pan_rect = Rect2(float(p_rect[0]) * cell, float(p_rect[1]) * cell, float(p_rect[2]) * cell, 0.0)
+	var l_rect: Array = boiler["L"]["rect"]
+	var cage_floor := float(l_rect[1]) + float(l_rect[3])
+	pan.cage_rect = Rect2(float(l_rect[0]) * cell, cage_floor * cell, float(l_rect[2]) * cell, 0.0)
+	pan.travel_px = (cage_floor - float(p_rect[1])) * cell
+	pan.pulley_rect = _rect(hall["pulley"]["rect"], cell)
+	_own(root, pan)
+
+
+## How far along `segment` its line comes to `x` (the segments run one way
+## in x).
+func _d_at_x(track: RailTrack, segment: String, x: float) -> float:
+	var length := track.length(segment)
+	var lo := 0.0
+	var hi := length
+	var start_x := track.point_at(segment, 0.0).x
+	var sign := signf(track.point_at(segment, length).x - start_x)
+	for i in 40:
+		var mid := (lo + hi) / 2.0
+		if (track.point_at(segment, mid).x - x) * sign < 0.0:
+			lo = mid
+		else:
+			hi = mid
+	return snappedf((lo + hi) / 2.0, 0.01)
 
 
 func _water(root: Node, id: String, rect: Array, cell: int, level: int) -> Water:

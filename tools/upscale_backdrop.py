@@ -12,6 +12,9 @@
         only). Needs torch and numpy; the network (RRDBNet of BasicSR,
         Apache-2.0) is written out below. Tried on level 01 (27.11): it smooths
         away the painted chain links and brick joints, so the game uses Lanczos.
+    python3 tools/upscale_backdrop.py IN.jpg OUT.jpg --width 4000
+        To this width instead of x2 (level 03: Gemini gave 2752 px, x2 would be
+        5504 px, too much video memory; every painted room is 4000 px wide).
 
 The dark and the lit picture of a room go through the same steps and stay
 pixel for pixel alike. A .jpg is saved at quality 95.
@@ -111,12 +114,15 @@ def main() -> None:
     parser.add_argument("out")
     parser.add_argument("--esrgan", metavar="WEIGHTS")
     parser.add_argument("--blend", type=float, default=1.0)
+    parser.add_argument("--width", type=int, default=0)
     args = parser.parse_args()
     img = Image.open(args.source).convert("RGB")
     size = (img.width * 2, img.height * 2)
+    if args.width:
+        size = (args.width, round(img.height * args.width / img.width))
     out = img.resize(size, Image.LANCZOS)
     if args.esrgan:
-        out = Image.blend(out, esrgan(args.esrgan, img), args.blend)
+        out = Image.blend(out, esrgan(args.esrgan, img).resize(size, Image.LANCZOS), args.blend)
     else:
         out = out.filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=1))
     out.save(args.out, quality=95, subsampling=0) if args.out.lower().endswith((".jpg", ".jpeg")) else out.save(args.out)
