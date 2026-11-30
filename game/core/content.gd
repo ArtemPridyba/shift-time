@@ -53,6 +53,9 @@ const TIME_KEYS: Array[String] = [
 	"default_prelude_seconds", "max_state_step",
 	"rewind_speed_max", "rewind_ramp_delay_seconds", "rewind_ramp_seconds", "world_tempo",
 ]
+## The longest history a level may ask for (`history_seconds` of its entry):
+## ten minutes of frames is the most the web build is trusted to hold.
+const MAX_LEVEL_HISTORY_SECONDS := 600
 const LEVEL_KEYS: Array[String] = ["id", "scene", "prelude_seconds", "title"]
 const LEVEL_DOOR_CYCLES: Array[String] = ["loop", "once", "opens_once"]
 const EXIT_ZONE_KEYS: Array[String] = ["delay_seconds"]
@@ -137,6 +140,15 @@ static func world_ticks_per_second(time_data: Dictionary) -> float:
 static func time() -> Dictionary:
 	var data: Variant = load_json(TIME_PATH)
 	return data if data is Dictionary else {}
+
+
+## `time()` for one level: a level's entry may hold its own `history_seconds`
+## (level 10 v3 keeps the whole level, D244); the rest stays as in time.json.
+static func time_for_level(entry: Dictionary) -> Dictionary:
+	var data := time().duplicate()
+	if entry.has("history_seconds") and _is_number(entry["history_seconds"]):
+		data["history_seconds"] = float(entry["history_seconds"])
+	return data
 
 
 static func objects() -> Dictionary:
@@ -469,9 +481,16 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 			seen[id] = true
 		if not entry["scene"] is String or not ResourceLoader.exists(entry["scene"]):
 			errors.append("%s: scene '%s' does not exist" % [where, entry["scene"]])
+		var own_history := history_seconds
+		if entry.has("history_seconds"):
+			if not _is_number(entry["history_seconds"]) or float(entry["history_seconds"]) <= 0.0 \
+					or float(entry["history_seconds"]) > MAX_LEVEL_HISTORY_SECONDS:
+				errors.append("%s: 'history_seconds' must be a number above 0 and at most %d" % [where, MAX_LEVEL_HISTORY_SECONDS])
+			else:
+				own_history = float(entry["history_seconds"])
 		if not _is_number(entry["prelude_seconds"]) \
 				or float(entry["prelude_seconds"]) < 0.0 \
-				or float(entry["prelude_seconds"]) > history_seconds:
+				or float(entry["prelude_seconds"]) > own_history:
 			errors.append("%s: 'prelude_seconds' must be between 0 and the history length" % where)
 		if not entry["title"] is String:
 			errors.append("%s: 'title' must be a string" % where)
