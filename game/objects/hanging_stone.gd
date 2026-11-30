@@ -93,6 +93,12 @@ func in_catcher(id: String) -> bool:
 	return has_landed() and caught == id
 
 
+## Its catcher moved (a cart on the hook or the pan): lie in it there.
+func follow() -> void:
+	if has_landed() and caught != "":
+		_place()
+
+
 ## Where the stone's middle is now, room px.
 func at() -> Vector2:
 	return position

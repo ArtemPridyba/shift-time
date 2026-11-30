@@ -1,0 +1,10 @@
+{
+	"level": "level_12",
+	"expect": "no_exit",
+	"segments": [
+		{ "actions": ["move_left"], "ticks": 122 },
+		{ "actions": [], "ticks": 1 },
+		{ "actions": ["interact"], "ticks": 2 },
+		{ "actions": [], "ticks": 152 }
+	]
+}

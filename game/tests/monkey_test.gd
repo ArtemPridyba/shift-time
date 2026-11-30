@@ -42,7 +42,12 @@ const EXAMPLES := 3
 ## player sees: they may start again from 0 (`quakes.since` when the next
 ## quake begins, `sprinkler.run` when the next rain begins) or flip at once
 ## (`shutter.target`; `closed` is the shutter).
-const COUNTER_KEYS: Array[String] = ["since", "index", "target", "run"]
+## `d` of a recorded cart (level 10 v3) is its place along its segment: it
+## jumps when the crane or the pan sets the cart on another segment; its
+## point `at` is checked instead. `fuel` of the plant counts ticks of fire
+## left: the wood of a cart pours in at once (the hopper shows only whether
+## it holds wood).
+const COUNTER_KEYS: Array[String] = ["since", "index", "target", "run", "d", "fuel"]
 ## Keys on a finer scale than the usual 0…1000, by how much: the water level
 ## and what a pump sent down the drain run 0…10000 (Water.LEVEL_MAX), and
 ## tank C of level 10 v3 (`PlantRules.DIVISION` a division).

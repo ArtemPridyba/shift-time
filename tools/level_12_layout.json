@@ -87,7 +87,7 @@
    },
    "D2": {
     "rect": [
-     16.2,
+     1.1,
      14.85,
      1.8,
      0.15
@@ -96,7 +96,7 @@
    },
    "H": {
     "rect": [
-     19,
+     11.0,
      14,
      0.6,
      1
@@ -329,7 +329,7 @@
   },
   "carts": {
    "_about": "Session 3 (D264): the rails above are lines of a cart's middle, each laid downhill from its start and ending at a buffer (CartRoll): the cradle UP (14, 15) forks into the dead end (G rests at its end) and the way to pan P; the lower rails run from V's place on the right down to the station DOWN (14, 31). Switch H on its floor point tilts the cradle into the dead end; lever U drops stop U at the left end of D1 (column stop_U) through rod_u; V stands braked at its rect; W2 on DOWN, G at the dead end.",
-   "H": [19.3, 15],
+   "H": [11.3, 15],
    "U": [25.3, 15]
   },
   "standpipe": [

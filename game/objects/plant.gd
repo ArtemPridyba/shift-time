@@ -68,6 +68,8 @@ var run := 0
 var light := PlantRules.LIGHT_MAX
 var s_door := false
 var y_z := false
+## Door E, 0 shut … `PlantRules.DOOR_MAX` open.
+var door := 0
 ## What the last tick at the head did, recorded for the look.
 var to_c := false
 var to_z := false
@@ -114,7 +116,7 @@ func _ready() -> void:
 func capture_state() -> Dictionary:
 	return {"fire": fire, "fuel": fuel, "soak": soak, "pipe": pipe, "c": c,
 		"run": run, "light": light, "s_door": s_door, "y_z": y_z,
-		"to_c": to_c, "to_z": to_z, "jet": jet}
+		"to_c": to_c, "to_z": to_z, "jet": jet, "door": door}
 
 
 func restore_state(state: Dictionary) -> void:
@@ -130,6 +132,7 @@ func restore_state(state: Dictionary) -> void:
 	to_c = bool(state.get("to_c", false))
 	to_z = bool(state.get("to_z", false))
 	jet = bool(state.get("jet", false))
+	door = int(state.get("door", 0))
 	_show()
 
 
@@ -148,7 +151,8 @@ func simulate_tick(_tick: int) -> void:
 	restore_state({"fire": out["fire"], "fuel": out["fuel"], "soak": out["soak"],
 		"pipe": out["pipe"], "c": out["c"], "run": out["run"], "light": out["light"],
 		"s_door": out["s_door"], "y_z": out["y_z"],
-		"to_c": bool(out["up"]) and not bool(out["z"]), "to_z": out["z"], "jet": out["jet"]})
+		"to_c": bool(out["up"]) and not bool(out["z"]), "to_z": out["z"], "jet": out["jet"],
+		"door": out["door"]})
 	_pour(int(out["pour"]), sump, flood)
 	for id in z_ids:
 		var rain := _find(id)
@@ -183,6 +187,26 @@ func pump_runs() -> bool:
 ## Current to door E.
 func door_powered() -> bool:
 	return PlantRules.door_powered(capture_state())
+
+
+## Door E opens as far as this, 0 … 1 (`ExitDoor.follow_path`).
+func door_fraction() -> float:
+	return float(door) / float(PlantRules.DOOR_MAX)
+
+
+## The crane takes `units` of pressure from tank C, if C holds them.
+func spend_c(units: int) -> bool:
+	if c < units:
+		return false
+	c = int(PlantRules.spend(capture_state(), units)["c"])
+	queue_redraw()
+	return true
+
+
+## The wood of a cart pours into the hopper (W2 set down at DOWN).
+func load_wood() -> void:
+	fuel = int(rules.load_wood(capture_state())["fuel"])
+	queue_redraw()
 
 
 ## Whole divisions tank C shows.

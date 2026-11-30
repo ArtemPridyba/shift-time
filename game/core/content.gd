@@ -102,9 +102,11 @@ const RAMP_KEYS: Array[String] = ["fall_seconds", "thickness_px"]
 const TORCH_KEYS: Array[String] = ["stand_px", "reach_px", "follow_px"]
 const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
 ## The shop's current and water of level 10 v3 (`PlantRules`) and its stone K.
-const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction"]
+const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
+const HOIST_KEYS: Array[String] = ["trip_seconds", "trip_divisions", "auto_seconds", "stand_off_px", "interact_radius_px", "cradle_px"]
+const PAN_LIFT_KEYS: Array[String] = ["ride_seconds", "grate_open_seconds", "grate_seconds", "floor_px", "bars_px"]
 const STONE_KEYS: Array[String] = ["fall_seconds"]
-const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px"]
+const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px", "fall_accel_px", "fall_max_px"]
 const WINCH_RAMP_KEYS: Array[String] = ["thickness_px"]
 const CAGE_KEYS: Array[String] = ["rise_seconds", "floor_px", "bars_px"]
 ## The poses of a winch ramp's schedule (`objects.<id>.keys`, level 03).
@@ -693,7 +695,7 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 	# 10000 is Water.LEVEL_MAX (core/ does not refer to objects/).
 	if 10000.0 / (float(data["water"]["full_seconds"]) * ticks) > max_step:
 		errors.append("objects.json: 'water.full_seconds' is too short: the level would jump more than max_state_step per tick")
-	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS], ["rail_cart", RAIL_CART_KEYS]]:
+	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS], ["rail_cart", RAIL_CART_KEYS], ["hoist", HOIST_KEYS], ["pan_lift", PAN_LIFT_KEYS]]:
 		var isec := interact_section as Array
 		var isec_name: String = isec[0]
 		var ientry: Variant = data.get(isec_name)
@@ -713,6 +715,12 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			errors.append("objects.json: 'rail_cart.max_speed_px' is too fast: a cart would jump more than max_state_step per tick")
 		if float(rail_cart["deck_px"]) >= float(rail_cart["body_px"]):
 			errors.append("objects.json: 'rail_cart.deck_px' must be below 'body_px': her floor is inside the tub")
+		if float(rail_cart["fall_max_px"]) / ticks > max_step:
+			errors.append("objects.json: 'rail_cart.fall_max_px' is too fast: a dropped cart would jump more than max_state_step per tick")
+		if float(data["hoist"]["trip_divisions"]) * 2.0 > float(data["plant"]["c_divisions"]):
+			errors.append("objects.json: 'hoist.trip_divisions' twice (a heavy cart) must fit in 'plant.c_divisions'")
+		if float(data["pan_lift"]["grate_open_seconds"]) + float(data["pan_lift"]["grate_seconds"]) <= 0.0:
+			errors.append("objects.json: the cage's grate must open after the start")
 		var cart: Dictionary = data["minecart"]
 		if float(cart["seat_px"]) > float(cart["length_px"]) / 2.0 - 16.0:
 			errors.append("objects.json: 'minecart.seat_px' puts her seat past the back of the tub")
