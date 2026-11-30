@@ -69,6 +69,7 @@ LAMP = (255, 210, 120)
 #   note  [x, y]         only a number on the scheme
 #   rails / pipe         a polyline of the scene's Rails or Pipe node
 #   line  [[x, y], ...]  a polyline in cells (a path the game draws)
+#   path  [[x, y], ...]  the same without a number (pipes the game draws)
 ITEMS = {
     "level_03": [
         ("open", [1, 11, 1, 2]),                 # 1 entrance
@@ -128,6 +129,28 @@ ITEMS = {
         ("leave", [22, 6.7, 2, 0.8]),            # 7 ceiling chunk 3
         ("leave", [25, 11.4, 3, 1.6]),           # 8 the crane at its end stop
         ("note", [15, 14.4]),                    # 9 the floor where the chunks lie
+    ],
+    # Level 02 «Dive», scene level_09 (D225, D229, D232; card docs/levels/02_new.md).
+    # Pipes of the two pumps are drawn by the code (flow marks, arrows): "path"
+    # lines are orange like "line" but get no number.
+    "level_09": [
+        ("open", [1, 6, 1, 2]),                  # 1 entrance
+        ("water", [4, 8, 7, 3]),                 # 2 tank R
+        ("leave", [5.0, 10.1, 1.0, 0.9]),        # 3 valve V1 on R's bottom
+        ("note", [9.7, 9.4]),                    # 4 the steps inside R
+        ("leave", [5.1, 12.5, 1.0, 1.0]),        # 5 pump P1 (to the drain or to M)
+        ("leave", [11.1, 7.1, 0.8, 0.9]),        # 6 lever V2 on the walkway
+        ("leave", [12.0, 13.25, 1.0, 1.0]),      # 7 pump P2 (M to T)
+        ("water", [14, 8, 7, 3]),                # 8 tank M
+        ("leave", [15.5, 10.6, 4, 0.4]),         # 9 float FM (the bridge)
+        ("note", [22, 7.4]),                     # 10 the ledge
+        ("water", [23, 8, 3, 7]),                # 11 tank T
+        ("leave", [23, 14.6, 3, 0.4]),           # 12 float F (the lift)
+        ("open", [27.1, 4.8, 1.8, 2.2]),         # 13 exit door on the tower
+        ("path", [[4.625, 11], [4.625, 13], [13.75, 13], [13.75, 8.23], [14.375, 8.23]]),
+        ("path", [[5.625, 13], [5.625, 17]]),
+        ("path", [[14.6, 11], [14.6, 13.75], [12.5, 13.75], [12.5, 15.5],
+                  [21.875, 15.5], [21.875, 10.1], [23.3, 10.1]]),
     ],
 }
 
@@ -213,7 +236,7 @@ def draw_room(level: str, lv: dict, numbers: bool, base: Image.Image = None) -> 
         if kind in ("rails", "pipe"):
             for line in lv[kind]:
                 d.line(line, fill=ORANGE, width=8)
-        if kind == "line":
+        if kind in ("line", "path"):
             d.line([(x * CELL, y * CELL) for x, y in geo], fill=ORANGE, width=8)
     for lamp in world.get("lamps", []):
         cx, cy = float(lamp["x"]) * CELL, (ceiling + float(lamp["drop"])) * CELL
@@ -221,7 +244,8 @@ def draw_room(level: str, lv: dict, numbers: bool, base: Image.Image = None) -> 
         d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=LAMP)
     if numbers:
         font = ImageFont.truetype(FONT, 30)
-        for n, (kind, geo) in enumerate(items, 1):
+        numbered = [it for it in items if it[0] != "path"]
+        for n, (kind, geo) in enumerate(numbered, 1):
             if kind in ("rails", "pipe"):
                 line = lv[kind][0] if lv[kind] else [(0, 0)]
                 px, py = line[len(line) // 2]

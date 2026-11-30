@@ -1,7 +1,7 @@
 class_name PumpGear
 extends CharacterBody2D
 ## The loose gear of the lift pump of level 11 «Gear» (card
-## docs/levels/09_gear.md, D248): a signal-yellow gear that sits in the
+## docs/levels/09_gear.md, D252): a signal-yellow gear that sits in the
 ## socket of its pump (`WaterPump.gear_id`). Loose, the pressure knocks it out
 ## once the pump's receiver holds `knock_level`: it flies along a recorded arc
 ## (`path`, `flight_seconds`) into the niche at the bottom of tank R, and the

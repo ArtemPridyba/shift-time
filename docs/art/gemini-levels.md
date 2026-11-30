@@ -230,9 +230,211 @@ This room: a dark crane hall, one screen, darker than the others. A high ledge a
 
 Так же, как 06 (ветка `claude/level-07-plates`): схема — после PR, `python3 tools/gemini_scheme.py level_07`. Детали — из 04: плиты (П-04-а), рельсы и стрелки (П-04-б), вагонетка и подъёмник (П-04-в); заслонки — набор (Н-5).
 
+### Уровень 02 «Нырок» (сцена `level_09`) — один экран, 30×17 клеток (С6, 29.11)
+
+- **Схема:** [gemini/level09_scheme.png](gemini/level09_scheme.png), запасная [gemini/level09_clean.png](gemini/level09_clean.png). Карточка — [levels/02_new.md](../levels/02_new.md).
+- **Картинка:** одна, 3840×2160; в игре — `rect` `[0, 0, 30.22, 17]`. Камера показывает всю комнату (D232, зум 1), так что картинка видна целиком, 2 пикселя картинки на пиксель экрана.
+- **Номера:** 1 вход; 2 бак R; 3 задвижка V1 на дне R — код; 4 ступени в R — нарисовать; 5 насос P1 — код; 6 мостки, рычаг V2 — код; 7 насос P2 — код; 8 бак M; 9 поплавок-мост FM — код; 10 уступ; 11 бак T; 12 поплавок-лифт F — код; 13 выход на башне. Оранжевые линии без номеров — трубы насосов, их рисует код (стрелки, бег воды).
+- **Почему запрос длинный** (Борис, 29.11): Gemini рисует комнату цельной, только когда понимает, что в ней происходит. Поэтому сначала — что это за зал и как в нём ходит вода, потом по номерам: что это, что тут делает игра и что рисовать ему. Вещи, которые рисует код, названы без цвета, чтобы он их не нарисовал.
+- **Имена файлов:** `g09_room_v1.jpg`, `g09_room_dark_v1.jpg` (по сцене `level_09`, чтобы не спутать со старым 02 «Поток», у которого `g02_…`).
+- **Проверка:** `python3 tools/gemini_scheme.py level_09 --check docs/art/gemini/raw/g09_room_v1.jpg`.
+
+**Запрос Ф-09** (приложить только `level09_scheme.png`):
+
+```text
+Repaint the attached scheme as a finished 2D game background for my side-view puzzle-platformer, 16:9, 3840x2160. Strict side view like the cross-section of a building, no perspective. The scheme is an exact layout: keep every shape in the same place and the same size. Grey is solid masonry: dark red brick walls and riveted steel floor plates on brick plinths with rust streaks. The cyan lines are the top faces of floors: the walking surface must be exactly on them, with a thin strip of the top face visible. Green lines are slopes or flights of worn brick steps: exactly along them. The dark brown area is the inside of a night factory hall: sooty red brick back wall, tall arched windows with broken panes, black cast-iron columns, iron trusses and hanging cables under the roof; the darker band at the top is the roof. Magenta rectangles are empty dark doorways in a flat steel frame, no door leaf. Orange outlines are where the game draws moving things: paint only the back wall there, nothing standing in front of it. Blue outlines are water basins: paint them dry and empty, concrete with dark wet stains and rust; the game draws the water. Small yellow dots on thin lines are lamp bulbs: paint no lamp, only a soft warm cone of light from each dot down the wall and floor, with dust in it, and deep shadows between the cones. Nothing else glows; no cyan, purple or magenta anywhere. The white circles with numbers are notes for you, listed below: leave no circles, numbers, text, lines or coloured marks in the picture. No people.
+
+WHAT THIS ROOM IS. The old pump hall of the same night factory. Three open water tanks are sunk into the floor in a row, and one and the same water is pumped from tank to tank by two pumps that sit in the foundation under the floor. The heroine (1.4 cells tall) enters at the top left, walks over the tanks and leaves through a door high on a brick tower at the right. In the game the water rises and falls, and it runs backwards when the player rewinds time: at the start the water of the first tank drains away down a sewer; the heroine rewinds, dives to a valve at the bottom of that tank while it is still full and turns it; then the water is pumped into the second tank, where it lifts a wide float that becomes a bridge, and then into the deep third tank, where it lifts a float lift up to the exit door. This is only so you understand the room. Your picture is the building itself, still and empty: no water, no floats, no valves, no lever, no pumps, no pipes, no door leaf; the game draws all of these on top of your picture, exactly where the scheme shows them.
+
+THE TANKS. Each tank is an open rectangular concrete tank with a worn riveted steel lip at its rim, cut open like a cross-section: we see its back wall and its flat bottom on the cyan line. Paint them dry, with dark wet stains, rust drips and a clear tide line of old water just under each rim, so the player sees that water stood here. The tank bottoms are as dark as the rest of the floor.
+
+1: the entrance, an empty dark doorway in the left wall; the floor to its right is where the heroine starts.
+2: tank R, 7 cells wide and 3 deep. Here the water drains away at the start.
+3: the game draws a valve handwheel on the bottom of R that sends the water either down the sewer or on to tank M. Paint only the bare back wall and bottom of the tank there; a dark round pipe opening low in the back wall behind it is welcome.
+4: a flight of worn concrete steps inside R exactly along the green line, from the bottom of the tank up to its right rim, built solid against the tank's right wall, so the heroine can walk down to the valve and back up.
+5: below the floor, in the foundation, the game draws pump P1 and its pipes (the orange lines): from the bottom of R down to the sewer at the bottom edge of the picture, and across to tank M. Paint plain dark foundation masonry there: no pump, no pipes.
+6: a short brick pier between R and M with a riveted steel walkway plate on top, on the cyan line. The game draws a lever here that starts the second pump. Paint only the back wall behind it.
+7: under the walkway, in the foundation, the game draws pump P2 that lifts the water from M into T. Plain dark masonry there, no machine.
+8: tank M, the same size as R. On its back wall two thin vertical iron guide rails from the bottom to the rim, at both ends of the orange outline 9, where the float rides up and down.
+9: the game draws a wide flat steel pontoon float here; it lies on the bottom of the empty tank and rises with the water up to the rim, and then it is the bridge over M. Paint nothing there, only the tank's back wall and bottom.
+10: a narrow brick ledge between M and T, at the same height as the floors.
+11: tank T, a deep narrow shaft of a tank, 3 cells wide and 7 deep, its bottom near the lower edge of the picture. Two iron guide rails run down its back wall from the rim to the bottom, for the float lift.
+12: the game draws a float lift here, a steel platform as wide as the tank, lying on its bottom; water pumped into T lifts it to the rim, and from it the heroine steps up to the exit. Paint nothing there, only the shaft.
+13: the exit: an empty dark doorway in a flat steel frame, in the wall above a tall solid brick tower at the right; its threshold is on the cyan line. The game draws a heavy door leaf and a small signal lamp in it.
+Lamps hang over the entrance, over the bottom of R, over the walkway, over M and over T and the exit: only their warm cones, as said above.
+```
+
+Дальше — общие запросы раздела 1: «стиль» (приложить `raw/f1_room_v1.jpg`), «4K», «Ф-т» (тёмная версия). Предметы этого уровня — код, П-запросы пока не нужны.
+
+**Попытка 1 (29.11, `raw/g09_room_v1.jpg`):** по местам почти точно (полы, баки, ступени, проёмы — в пределах трети клетки), но плоская, как фасад: всё в одной плоскости, кирпич стены переходит прямо в фундамент, у полов нет верхней грани, конусы света — треугольники на стене, баки — рамки в стене. У уровня 01 объём дают: два плана (ближний срез и дальняя стена за тёмным воздухом), верхние грани полов, свет пятнами на полу, чернота под полом. Отсюда запрос «объём» — в том же чате, приложить `raw/f1_room_v1.jpg`:
+
+```text
+Keep the layout of the first picture exactly: every floor edge, tank, step, doorway and the tower stay where they are, the same size. But it is too flat, like a painted facade. Repaint it with real depth, like the second image, the first room of the same game:
+- Two planes. The near plane is a cut-away cross-section: the floors, the walkway, the ledge, the tanks and the tower. The far plane is the back wall of the hall, several metres behind, darker and hazier, separated from the near plane by dark air and dust. Between them we see the dark floor of the hall going back into depth, with dim silhouettes of old machinery and columns in the gloom.
+- A slight view from above: every floor, the walkway, the ledge, the tank rims and the top of the tower show their top face as a strip going back into depth, about a quarter of a cell deep, lit by the lamps, with a darker front edge; the walking line stays where it is now. The tanks are open pits: we look into them and see their far inner wall and their bottom as a surface going back, not a frame on a wall.
+- Light with volume: each lamp throws a beam through dusty air that lands as a bright pool on the floor or on the tank bottom under it; the light falls off fast; the back wall gets only a faint glow; the corners and everything below the floors sink into near black.
+- Below the floors there is no brick facade: it is the cut face of the foundation, massive dark concrete and rubble in deep shadow, plain and darker than the hall.
+- The tower at the right is a solid block like the block at the right of the second image: a lit top face and a front face with rust streaks.
+Keep the arched windows, trusses, cables and colours. Paint no lamps, no water, no floats, no valves, no pumps, no pipes, no door leaf, no people, no text.
+```
+
+Запрос «объём» с картинкой уровня 01 не помог (Борис, 29.11): картинка 01 сбивает Gemini. Причина плоскости — в нашем же общем начале запроса: «strict side view, no perspective» и «grey is dark red brick walls» — он и нарисовал кирпичный фасад без глубины. Отсюда запрос Ф-09 v2: новый чат, приложить только `level09_scheme.png`, объём — с первой строки, без картинки 01. Файл — `g09_room_v2.jpg`.
+
+**Запрос Ф-09 v2:**
+
+```text
+Paint a finished background for a 2D side-view puzzle-platformer, 16:9, 3840x2160, over the attached layout scheme.
+
+THE MOST IMPORTANT THING: DEPTH. The picture must read as a real deep space, like a lit theatre stage or a dollhouse cut open, never as a flat wall or a facade. The camera looks from the side and very slightly from above. There are three planes:
+1. NEAR PLANE, the walkable cross-section: the floors, the tanks, the walkway, the ledge and the tower. Every floor, rim and top shows its top face as a lit strip going back into depth, about a quarter of a cell deep, with a dark front edge. Under the floors the near plane is cut open: the cut face of the foundation, massive dark concrete and rubble, plain and in deep shadow, almost black at the bottom of the picture. No brick facade below the floors.
+2. MIDDLE: the dark floor of the hall going back into the gloom behind the tanks, with dim silhouettes of old machinery, pipes and cast-iron columns at different distances, fading into haze. Nothing here is sharp or bright.
+3. FAR PLANE: the back wall of the hall, several metres away: sooty red brick, tall arched windows with broken panes and night outside, iron trusses and hanging cables under the roof. It is darker, hazier and smaller in detail than the near plane.
+Dust hangs in the air between the planes.
+
+THE LAYOUT IS EXACT. The scheme shows where everything is; keep every edge in the same place and the same size, only add depth to it. The cyan lines are where the heroine walks: the middle of each floor's top face lies exactly on its cyan line. The green line is a flight of steps: exactly along it. Grey is solid: floors, the walls of the tanks, the tower and the foundation. The dark brown area is the open air of the hall; the darker band at the top is the roof. Magenta rectangles are empty dark doorways in a flat steel frame, no door leaf. Orange outlines and orange lines are where the game draws moving things and pipes on top of your picture: paint there only what is behind them, nothing standing in front. Blue outlines are the insides of water tanks: paint them dry and empty; the game draws the water. The small yellow dots on thin lines are lamp bulbs: paint no lamp. The white circles with numbers are notes for you, listed below. Leave no circles, numbers, text, lines or coloured marks in the picture.
+
+WHAT THIS ROOM IS. The old pump hall of a night factory. Three open water tanks are sunk into the floor in a row, and one and the same water is pumped from tank to tank by two pumps hidden in the foundation. The heroine, 1.4 cells tall, enters at the top left, crosses over the tanks and leaves through a door high on a brick tower at the right. In the game the water rises and falls, and it runs backwards when the player rewinds time: at the start the water of the first tank drains away into a sewer; the heroine rewinds, dives to a valve on the bottom of that tank while it is still full and turns it; then the water is pumped into the second tank and lifts a wide float that becomes a bridge, and then into the deep third tank, where it lifts a float lift up to the exit. This is only so you understand the room. Your picture is the building itself, still and empty: no water, floats, valves, lever, pumps, pipes or door leaf. The game draws them.
+
+THE TANKS are open concrete pits with a worn riveted steel lip on the rim. We look down into them: we see their far inner wall and their bottom as a surface going back into depth; the near wall is cut away. Dry, with dark wet stains, rust drips and a clear tide line of old water just under each rim, so the player sees that water stood here.
+
+NUMBERS:
+1: the entrance, an empty dark doorway in the left wall; the floor to its right is where the heroine starts.
+2: tank R, 7 cells wide and 3 deep.
+3: the game draws a valve handwheel on the bottom of R. Paint only the tank's inner wall and bottom there; a dark round pipe opening low in the inner wall behind it is welcome.
+4: worn concrete steps inside R exactly along the green line, from the bottom of the tank up to its right rim, built solid against its right wall; each step shows its top face.
+5: in the foundation under R the game draws pump P1 and its pipes. Paint plain dark foundation there.
+6: a short pier between R and M with a riveted steel walkway on top. The game draws a lever here.
+7: in the foundation under the walkway the game draws pump P2. Plain dark foundation there.
+8: tank M, the same size as R. Two thin vertical iron guide rails on its far inner wall, at both ends of the orange outline 9, from the bottom to the rim.
+9: the game draws a wide flat float here that rises with the water and becomes the bridge. Paint nothing there.
+10: a narrow ledge between M and T, at the same height as the floors.
+11: tank T, a deep narrow shaft, 3 cells wide and 7 deep. Two iron guide rails run down its far inner wall for the float lift.
+12: the game draws the float lift here. Paint nothing there.
+13: the exit: an empty dark doorway in a flat steel frame above a tall solid brick tower at the right; the tower is a solid block with a lit top face and a front face with rust streaks. Its threshold is on the cyan line.
+
+LIGHT. Paint no lamps, only their light. From each yellow dot a soft warm beam falls through dusty air and lands as a bright pool on the top face of the floor or on the tank bottom below it; the light falls off fast. The back wall gets only a faint warm glow. Deep shadows between the beams; the corners and everything below the floors sink into near black. Nothing else glows; no cyan, purple or magenta anywhere. No people, no text.
+```
+
+**v2 тоже не то** (Борис, 29.11): объём есть, но дальняя стена теряется, баки слишком светлые, всё «свежее и новое» — ушёл стиль заброшенной ржавой фабрики, который был у v1. Новая генерация по длинному запросу меняет всё сразу. Поэтому дальше — **правка v1 по шагам** (как заслонка 22.11: одна правка — одно сообщение): новый чат, приложить только `raw/g09_room_v1.jpg`, сообщения по одному, после каждого смотреть, плохое — «Undo that change» и следующая. Удачный итог — `g09_room_v3.jpg`.
+
+Сообщение 1 (с картинкой):
+
+```text
+This is the background of my 2D side-view game. I like its style exactly as it is: an abandoned, broken, rusty night factory, soot, damp, decay, nothing new or clean. The layout is exact and must not change: every floor edge, tank, step, doorway, window and the tower stay where they are, the same size. The only problem: it looks flat, like a painted facade. I will ask for small changes one at a time; change only what I ask, keep everything else.
+First change: everything below the walking level, the brick and the stone blocks under the floors, around and under the tanks and under the tower, sinks into deep shadow, darker and darker downwards, almost black at the bottom edge. It is the cut-away foundation in the dark, not a lit wall. Keep everything above the walking level exactly as it is.
+```
+
+Сообщение 2:
+
+```text
+Next change, keep the style and the layout: the floors, the walkway, the ledge, the tank rims and the top of the tower get a visible top face, a narrow worn rusty strip going back into depth, as seen very slightly from above, catching a little of the lamp light. Do not move their edges.
+```
+
+Сообщение 3:
+
+```text
+Next change, keep the style and the layout: the three tanks become open pits we look into. Their bottom is a narrow dirty floor going back into depth, their inner back wall is in shadow, darker than the hall wall above. Keep the stains, rust drips and tide lines; nothing gets brighter or cleaner.
+```
+
+Сообщение 4:
+
+```text
+Next change, keep the style and the layout: the back wall with the windows feels further away: slightly darker and hazier, with dust in the air in front of it. The light beams hang in the air between it and us and end as dim pools of light on the floors. Keep it old, sooty and broken.
+```
+
 ## 3. Что делает Claude Code, когда картинка готова
 
 - Проверка: `python3 tools/gemini_scheme.py level_NN --check raw/…jpg [--part K]`.
 - Фон на один экран — как у 01 (D141): `world.backdrop` уровня (`lit`, `dark`, `rect`, `cone`, `painted`) в `levels.json`; узлы, чьё неподвижное уже на картинке, — в `painted`.
 - Фон из частей — сначала код: `world.backdrop` со списком картинок (каждая со своим `rect`), сжатие текстур для веба (несжатые 4K-картинки: 33 МБ видеопамяти каждая, у 02 их было бы шесть). Пока кода нет — части не вставлять (D199).
 - Деталь — строка в `PIECES` `tools/cut_kit.py` (`TEXEL = 2`), путь в `look.json`, строка в `log.md`; объект рисует картинку вместо кода.
+
+**v2 после «more depth» (29.11, `raw/g09_room_v2.jpg`) — берём её:** объём «в сотни раз лучше» (Борис), расстановка по схеме (полы, баки, ступени, проёмы — в пределах трети клетки; башня выхода на полклетки левее, тёмный проём под мостками). Плохо: цвет серый, стальной, «новая фабрика»; ламп нет — свет идёт из-под крыши, а не из точек схемы, где код вешает лампы. Правим её в том же чате, по одному сообщению (плохое — «Undo that change»):
+
+Цвет и возраст:
+
+```text
+Keep this picture exactly: the same layout, the same depth, the same composition, every edge where it is. Change only the colours and the age of the materials: this is an old abandoned factory, decades without care, not a new one. The back wall is dark red brick, sooty and damp, with patches of fallen plaster. Every steel part, the trusses, columns, the walkway plate, the tank rims, the guide rails, the door frames and the tower, is covered in heavy orange-brown rust with rust streaks running down. The concrete of the tanks and floors is old and dirty, yellow-brown, with dark wet stains, cracks, moss and rust drips, not clean grey. The haze in the air is warm amber and brown, not grey or blue. The whole picture in warm tones: deep browns, rust orange, dark brick red and black, lit by warm amber light like old tungsten bulbs.
+```
+
+Лампы:
+
+```text
+Keep everything else exactly. Fix the lamps: the light must not come from under the roof. Five lamps hang on long thin cables from the roof trusses, and each cable ends at a bulb point at its yellow dot of the scheme: 1 over the entrance floor, a little above the top of the entrance doorway; 2 over the left part of the first tank, hanging low, about the height of a person above the floor; 3 over the riveted walkway, at the height of the top of the entrance doorway; 4 over the middle of the second tank, hanging low; 5 over the deep third tank left of the tower, the highest, at the height of the top of the exit doorway. Paint no cable and no lamp body or shade, only a small soft warm glow at that point: the game draws the lamp and its cable there. From each bulb point a warm amber cone of light opens downwards through the dusty air and lands as a pool of light on the floor or on the tank bottom below it. Above the bulbs it is dark: no light under the roof.
+```
+
+Мостки (если мешает тёмный проём под ними):
+
+```text
+Keep everything else exactly. Under the riveted walkway between the first and the second tank there must be no opening: fill it with the same solid dark foundation as around it.
+```
+
+Проходы (Борис, 29.11: в v2 вход и выход стоят боком, а у нас проход — в стене лицом к нам; створку выхода код рисует плоской):
+
+```text
+Keep everything else exactly. Fix the two doorways: both must face us, flat in a wall that faces the camera, like a door seen straight from the front, not turned sideways and not in a side wall. The entrance at the left: a dark empty doorway in a flat steel frame, set straight into a brick wall that faces us, with the floor in front of it. The exit at the right: a dark empty doorway in a flat steel frame, set straight into the front of the brick wall above the tower, its threshold on the top of the tower, facing us. Both openings are plain dark rectangles of the same place and size as now, no door leaf: the game draws the door.
+```
+
+Порядок: цвет → лампы → проходы → мостки; потом «Ф-т» (тёмная версия).
+
+Лампы (Борис, 29.11: по прежнему запросу вышли чёрные полосы проводов без ламп — лампу и провод рисует код, как у уровня 01, на картинке их быть не должно; запрос «Лампы» выше поправлен):
+
+```text
+Keep everything else exactly. Remove the black lamp cables completely: the game draws each lamp and its cable on top of the picture. Leave only the light: at each bulb point a small soft warm glow, and from it the warm amber cone of light down through the dusty air to a pool of light on the floor or the tank bottom, exactly where they are now.
+```
+
+### «Нырок», заход 4 (29.11, опрос Бориса: 10 вопросов)
+
+Решено: на картинке **нет своего света** — комната освещена ровно, без конусов и точек; свет даёт игра (конусы под нашими лампами, тёмная версия — Gemini «свет выключен»). Палитра — **цвета уровня 01 словами и кодами** (сняты с `f1_room_v1.jpg`: стена #322121…#945331, верх пола #512D29…#6B3D33, ржавый блок #281E1A…#553A29, тени #130E0D, крыша #0A0A0B, окна #1A1924), картинку 01 не прикладывать. Выход — **по разметке на картинке** `gemini/level09_exit_mark.png` (жёлтое — плоская стена лицом к нам над башней, пурпурное — проём); вход не трогаем. Пробуем **оба пути**: правка v2 (чат А) и новая генерация (чат Б); берём лучшую. Трубы, насосы, V1, V2, поплавки — **детали Gemini на зелёном** (запрос П-09). Всё сразу, один PR.
+
+**Чат А — правка v2.** Новый чат, сообщение 1 — приложить `raw/g09_room_v2.jpg`:
+
+```text
+This is the background of my 2D side-view game. Keep the picture exactly: the layout, the depth, every edge, every object and the composition. Change only the light: remove all painted light. No light beams from the roof, no light cones, no glowing points, no pools of light, no bright spots. Light the whole room evenly and softly, like a neutral reference photo: everything visible in its true colours, soft shadows only in corners, under the floors and deep inside the tanks. The game adds its own lamps and light cones on top later, so the picture must have no light source of its own.
+```
+
+Сообщение 2 (палитра):
+
+```text
+Keep everything exactly, change only the colours, to the palette of the first room of the same game: an old abandoned factory, decades without care. Back wall: dark red-brown brick, from #322121 in shadow to #945331, sooty and damp, with patches of fallen plaster. Floors and the walkway top: worn reddish brown, #512D29 to #6B3D33. Steel (trusses, columns, tank rims, guide rails, door frames, the tower's iron): black cast iron under heavy rust, #281E1A to #553A29, with orange-brown rust streaks #8A4A26. Tank concrete: old dirty warm grey-brown, #4A3A32 to #7A6250, with dark wet stains, moss and rust drips, never clean light grey. Foundation and deep shadows: warm near-black #130E0D. Roof: #0A0A0B. Window glass: dark night blue-violet #1A1924. The haze is warm brown, not grey. Warm, dark and rusty: no clean grey, no yellow cast.
+```
+
+Сообщение 3 (выход) — приложить `level09_exit_mark.png`:
+
+```text
+Keep everything exactly. In this copy I marked one place. Inside the yellow area there must be a flat brick wall that faces us straight on, like the back wall: not a side wall, not seen at an angle. It stands on the top of the tower and goes up to the roof. The magenta rectangle is the exit: paint there an empty dark doorway in a flat rusty steel frame set straight into that wall, facing us, its threshold on the tower top, the same place and size as the magenta rectangle. Remove the old doorway in the side wall. Leave no yellow or magenta in the picture.
+```
+
+Сообщение 4 (тёмная версия, к последней удачной):
+
+```text
+The same image, exactly the same, at night with every light out: the whole hall in deep darkness, only faint cold moonlight from the windows, details still faintly visible. Change nothing else.
+```
+
+**Чат Б — новая генерация.** Новый чат, приложить только `level09_scheme.png`, текст — запрос Ф-09 v2 выше, но абзац LIGHT заменить на этот (и дописать два абзаца ниже); потом «More depth…» при нужде; потом сообщения 3 (выход, но разметку делает Claude по новой картинке) и 4 чата А.
+
+```text
+LIGHT. The picture has no light source of its own: paint no lamps, no light beams, no light cones, no glowing points and no pools of light; the yellow dots are only notes. Light the whole room evenly and softly, like a neutral reference photo: everything visible in its true colours, soft shadows only in corners, under the floors and deep inside the tanks. The game adds its own lamps and light on top.
+PALETTE. An old abandoned factory, decades without care, warm, dark and rusty: back wall dark red-brown brick #322121 to #945331, sooty and damp, patches of fallen plaster; floor tops worn reddish brown #512D29 to #6B3D33; steel black cast iron under heavy rust #281E1A to #553A29 with orange-brown rust streaks #8A4A26; tank concrete old dirty warm grey-brown #4A3A32 to #7A6250 with wet stains, moss and rust drips, never clean light grey; foundation and deep shadows warm near-black #130E0D; roof #0A0A0B; window glass night blue-violet #1A1924; warm brown haze. No clean grey, no yellow cast.
+EXIT. The exit doorway (13) faces us straight on: a flat brick wall facing the camera stands on the top of the tower and goes up to the roof, and the doorway is set straight into it, not in a side wall and not turned at an angle.
+```
+
+**Детали П-09** — в чате, где получился утверждённый фон (стиль), отдельным сообщением: начало «Начало запроса П» из раздела 1, сразу под ним:
+
+```text
+Request P-09: the pieces of the pump hall. One cell is 64 game pixels.
+(1) pump casing: a squat cast-iron centrifugal pump seen from the side, a round casing 1.0 cell across with a flanged inlet on the left and a flanged outlet on top, bolted to a small base; in the middle of the casing a round dark opening 0.7 cells across, empty;
+(2) separately, its impeller: a perfect circle 0.7 cells across with three curved blades, seen straight on (the game turns it);
+(3) a straight steel water pipe 0.25 cells thick and 4 cells long, rusty, with a bolted flange joint in the middle, drawn so it can be cut and repeated at any length;
+(4) a 90-degree elbow of the same pipe, with flanges at both ends;
+(5) a pipe end with a wall flange, where the pipe enters a concrete wall;
+(6) a valve body: a heavy cast-iron gate valve 1 cell wide on a short pipe, with a spindle on top and no wheel;
+(7) separately, its handwheel: a worn signal-yellow steel handwheel with four spokes, a perfect circle 0.8 cells across, seen straight on (the game turns it);
+(8) a lever stand: a small cast-iron box 0.6 cells wide with a slot on top;
+(9) separately, its handle: a worn signal-yellow steel lever 0.9 cells long with a black rubber grip;
+(10) a direction plate: a small rusty steel plate 0.5 cells wide with a painted pale arrow pointing right (the game turns it);
+(11) the bridge float: a riveted steel pontoon 4 cells long and 0.45 cells tall in worn signal-yellow paint with rust at the edges, a flat walkable top with anti-slip plates, guide shoes at both ends;
+(12) the lift float: the same pontoon 3 cells long and 0.45 cells tall.
+```
+
+Код (Claude): картинка со своим светом больше не нужна; конусы — `world.backdrop.cone` под лампами; в уровнях с толчками (01, 05) конус пока не качается вместе с лампой — доделать в коде фона (`world_backdrop.gd`, `lamp_at` из `WorldLight` каждый кадр).

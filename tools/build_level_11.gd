@@ -1,6 +1,6 @@
 extends SceneTree
 ## Builds level 11 «Gear» `levels/level_11.tscn` (card docs/levels/09_gear.md,
-## D248): a playtest variant of level 02 «Dive» (scene level_09) in the free
+## D252): a playtest variant of level 02 «Dive» (scene level_09) in the free
 ## slot 09. Shift has three jobs: show the cause, bring the water back to lift
 ## her off the bottom, carry a thing into the past.
 ##

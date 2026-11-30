@@ -86,6 +86,14 @@
 			"pump_2": { "full_seconds": 2.5 }
 		},
 		"world": {
+			"backdrop": {
+				"_about": "The painted room of level 02 Dive (D131, D141, task C6): Gemini attempt v4 (Boris, 29.11): lit is the room evenly lit with no light of its own, dark the same room at night; the lamps' cones are the game's. rect y -0.11: the picture 7 px higher, so that the middle of the painted floors' top faces is where feet stand. rect: the 16:9 picture over the 30x17 room. painted: nodes whose still parts the picture has; the exit's leaf covers the painted opening [x, y, w, h] in room px.",
+				"lit": "res://assets/art/backdrop/level_09_lit.jpg",
+				"dark": "res://assets/art/backdrop/level_09_dark.jpg",
+				"rect": [0, -0.11, 30.22, 17],
+				"cone": {"top_px": 30, "spread": 0.42, "length_px": 760, "soft": 0.35, "above_px": 60},
+				"painted": {"Entrance": {}, "Stairs": {}, "Exit/ExitDoor": {"opening": [1764, 267, 90, 169]}}
+			},
 			"_about": "Level 02 «Dive» (scene level_09; second in the list since D232, the old 02 and 06 Flow are unlisted) in the Night shop (same kit and scale as levels 01, 03 and 06, D112, D225), one screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-3, top on row 8); tank R (columns 4-10, water rows 8-10, the stairs up its right side, valve V1 on its bottom); the walkway (columns 11-13) with lever V2; tank M (columns 14-20) with the bridge float; the ledge (columns 21-22); the deep tank T (columns 23-25, water rows 8-14) with the lift float; the tower (columns 26-29, top on row 7) with the exit. Lamps: 0 over the entrance, 1 over V1 on R's bottom, 2 over V2, 3 over the bridge, 4 over T and the exit. The pumps: pump_1 R to M (or down the drain while V1 is off), pump_2 M to T (lever V2); full_seconds is how long a whole tank takes, in world seconds. lifts_player false: the water never carries her, only the floats do. camera_zoom 1 (D232): the camera shows the whole one-screen room all the time, so the lift rising in T reads from lever V2.",
 			"ceiling": 2,
 			"back": [
@@ -112,7 +120,8 @@
 				{ "x": 5.6, "drop": 4.6, "radius_px": 380 },
 				{ "x": 11.8, "drop": 3.4, "radius_px": 320 },
 				{ "x": 17.5, "drop": 4.2, "radius_px": 400 },
-				{ "x": 25.4, "drop": 2.6, "radius_px": 440 }
+				{ "x": 25.4, "drop": 2.6, "radius_px": 440 },
+				{ "x": 27.3, "drop": 1.4, "radius_px": 300 }
 			],
 			"ground": {
 				"concrete": [[0, 8, 4, 9], [11, 8, 3, 9], [21, 8, 2, 9], [26, 7, 4, 10]],
@@ -462,6 +471,7 @@
 	{
 		"id": "level_11",
 		"scene": "res://levels/level_11.tscn",
+		"listed": false,
 		"prelude_seconds": 2.0,
 		"intro_seconds": 0.6,
 		"camera_zoom": 1.0,
@@ -473,7 +483,7 @@
 			"gear": { "knock_level": 4000, "flight_seconds": 1.0 }
 		},
 		"world": {
-			"_about": "Level 09 «Gear» (scene level_11, D248): a playtest variant of level 02 «Dive» (scene level_09) in the free slot 09. One screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-3, top on row 8); tank R (columns 4-10, water rows 8-10) with the float FR over its width but for a slot of 40 px at its left wall, where the gear sinks; the long floor (columns 11-22) with the drain lever V1 (pump_drain, R down the drain) and the lift pump P on its right end (pump_main, R into T, needs the gear); the deep tank T (columns 23-25, water rows 8-14) with the lift F; the tower (columns 26-29, top on row 7) with the exit. gear: knock_level is T's level (0..10000) at which the pressure knocks the loose gear out, flight_seconds the world seconds of its arc into the slot. Lamps: 0 over the entrance, 1 over R, 2 over V1, 3 over the pump, 4 over T and the exit. lifts_player false: the water never carries her, only the floats do.",
+			"_about": "Level 09 «Gear» (scene level_11, D252): a playtest variant of level 02 «Dive» (scene level_09) in the free slot 09. One screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-3, top on row 8); tank R (columns 4-10, water rows 8-10) with the float FR over its width but for a slot of 40 px at its left wall, where the gear sinks; the long floor (columns 11-22) with the drain lever V1 (pump_drain, R down the drain) and the lift pump P on its right end (pump_main, R into T, needs the gear); the deep tank T (columns 23-25, water rows 8-14) with the lift F; the tower (columns 26-29, top on row 7) with the exit. gear: knock_level is T's level (0..10000) at which the pressure knocks the loose gear out, flight_seconds the world seconds of its arc into the slot. Lamps: 0 over the entrance, 1 over R, 2 over V1, 3 over the pump, 4 over T and the exit. lifts_player false: the water never carries her, only the floats do.",
 			"ceiling": 2,
 			"back": [
 				{ "kind": "truss", "rect": [1, 2, 28, 0.5] },

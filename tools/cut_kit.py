@@ -35,6 +35,8 @@ TEXEL = 2
 
 # N-14 v2 (D165): the source of the platform machines and its scale.
 N14 = "n14_platforms_v2.jpg"
+P09 = "p09_pieces_v1.jpg"
+P09B = "p09_pieces_v2.jpg"
 N14_SCALE = 0.19
 
 
@@ -422,6 +424,18 @@ PIECES = {
     "button_base": {"make": "piece", "src": "n12_yellow_fixed.png", "box": (0.36, 0.16, 0.60, 0.42), "fit": {"longest": 64}},
     "button_cap": {"make": "piece", "src": "n12_yellow_fixed.png", "box": (0.37, 0.58, 0.59, 0.83), "fit": {"longest": 48}},
     "crate": {"make": "piece", "src": "n12_yellow_fixed.png", "box": (0.60, 0.12, 0.99, 0.88), "fit": {"longest": 128}},
+    # Level 02 Dive (task C6, sheet P-09): pumps, pipes, the valve wheel, flow arrows.
+    "pump_casing": {"make": "piece", "src": P09, "px_box": (35, 24, 449, 406), "crop": False, "fit": {"longest": 80}},
+    "pump_impeller": {"make": "piece", "src": P09, "px_box": (495, 64, 780, 348), "fit": {"longest": 32}},
+    "pump_pipe": {"make": "strip", "src": P09, "px_box": (860, 62, 1195, 170), "axis": 1, "cross": 16,
+                  "period": (0.8, 0.95)},
+    "pump_elbow": {"make": "piece", "src": P09, "px_box": (1695, 42, 1968, 335), "crop": False, "fit": {"width": 52}},
+    "valve_wheel": {"make": "piece", "src": P09, "px_box": (838, 430, 1166, 757), "fit": {"longest": 48}},
+    "flow_arrow": {"make": "piece", "src": P09, "px_box": (1742, 544, 1936, 634), "fit": {"longest": 36}},
+    # The second P-09 sheet: flat floats, the pipe end at a wall (its concrete is on the backdrop).
+    "float_bridge": {"make": "piece", "src": P09B, "px_box": (98, 545, 1487, 706), "fit": {"width": 264}},
+    "float_lift": {"make": "piece", "src": P09B, "px_box": (98, 852, 1189, 1013), "fit": {"width": 200}},
+    "pipe_wall": {"make": "piece", "src": P09B, "px_box": (1598, 268, 1652, 430), "crop": False, "fit": {"width": 13}},
 }
 
 

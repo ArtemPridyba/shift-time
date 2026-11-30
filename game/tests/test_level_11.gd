@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 11 «Gear» (card docs/levels/09_gear.md, D248): a playtest
+## Tests of level 11 «Gear» (card docs/levels/09_gear.md, D252): a playtest
 ## variant of level 02 «Dive» (scene level_09) in the free slot 09. Shift has
 ## three jobs: show the cause (the gear flies back into the pump), bring the
 ## water back to lift her off the drained tank's bottom, carry the gear into
@@ -142,7 +142,7 @@ func test_level_11_data() -> void:
 	var ids: Array = []
 	for level: Variant in Content.listed_levels():
 		ids.append(str((level as Dictionary).get("id", "")))
-	check(ids.find("level_11") == ids.find("level_08") + 1 and ids.find("level_09") == 1, "Gear is listed after 08, Dive stays second: %s" % [ids])
+	check(not "level_11" in ids and ids.find("level_09") == 1, "Gear is out of the list (D253), Dive stays second: %s" % [ids])
 	var objects: Dictionary = entry["objects"]
 	check(int(objects["gear"]["knock_level"]) > 0 and int(objects["gear"]["knock_level"]) < Water.LEVEL_MAX, "the gear flies out before T is full")
 	for id in ["tank_r", "tank_t"]:

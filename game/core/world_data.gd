@@ -41,7 +41,10 @@ const PIECE_TEXTURES: Array[String] = ["window", "column", "truss", "crane", "cr
 	"exit_rail", "exit_stairs", "beacon", "platform", "platform_rack", "platform_chain",
 	"platform_deck_a", "platform_deck_b", "platform_trolley", "platform_lift_frame", "platform_wheel",
 	"platform_gear", "clock",
-	"clock_hand_hour", "clock_hand_minute", "lever_base", "lever_handle", "button_base", "button_cap", "crate"]
+	"clock_hand_hour", "clock_hand_minute", "lever_base", "lever_handle", "button_base", "button_cap", "crate",
+	# Level 02 Dive (task C6, sheet P-09).
+	"pump_casing", "pump_impeller", "pump_pipe", "pump_elbow", "valve_wheel", "flow_arrow",
+	"float_bridge", "float_lift", "pipe_wall"]
 
 const COLORS: Array[String] = ["brick", "mortar", "masonry", "iron", "iron_edge", "concrete",
 	"sky_top", "sky_bottom", "glass", "machine", "rust", "lamp_shade", "bulb", "darkness",

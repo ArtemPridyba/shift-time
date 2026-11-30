@@ -20,6 +20,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Drawn before its tank: the water covers the hull under the surface, so
+	# the float sits a little in the water, by the draft (C6, Boris 29.11).
+	show_behind_parent = true
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if width > 0.0 and shape != null and shape.shape is RectangleShape2D:
 		var own := RectangleShape2D.new()
@@ -39,5 +42,28 @@ func body_size() -> Vector2:
 
 func _draw() -> void:
 	var size := body_size()
+	if _draw_kit(size):
+		return
 	draw_rect(Rect2(-size / 2.0, size), BODY_COLOR)
 	draw_rect(Rect2(Vector2(-size.x / 2.0 + 8.0, -size.y / 2.0), Vector2(size.x - 16.0, 6.0)), Content.time_colour())
+
+
+## The yellow pontoon of the P-09 sheet (task C6): of the two, the one whose
+## shape is nearest the body's; its deck on the body's top, its guide shoes
+## `shoe_px` past either end. False without the pictures.
+func _draw_kit(size: Vector2) -> bool:
+	var best: Texture2D = null
+	var best_d := INF
+	for name: String in ["float_bridge", "float_lift"]:
+		var picture := ObjectLook.picture(name)
+		if picture == null:
+			return false
+		var d := absf(log(float(picture.get_width()) / float(picture.get_height())) - log(size.x / maxf(size.y, 1.0)))
+		if d < best_d:
+			best_d = d
+			best = picture
+	var shoe := ObjectLook.number(ObjectLook.of("float"), "shoe_px", 4.0)
+	var w := size.x + 2.0 * shoe
+	var h := w * float(best.get_height()) / float(best.get_width())
+	draw_texture_rect(best, Rect2(Vector2(-w / 2.0, -size.y / 2.0), Vector2(w, h)), false)
+	return true
