@@ -287,6 +287,18 @@ Request P-04: the pieces of the ore-cart hall. One cell is 64 game pixels.
 (17) separately, its two black hands: an hour hand 0.35 cells and a minute hand 0.5 cells long, each with its pivot hole at one end (the game turns them).
 ```
 
+**Лист П-04, попытка 1 (`raw/p04_sheet_v1.jpg`):** Gemini подмешал за детали комнату из чата (окна, мостки, туман), зелёный не сплошной — по цвету не вырезать. Кузов, колёса, тележка, крюк, цепь, коробка и перо стрелки, часы и стрелки — хорошие. Плита, рама, рельс на балке, стойка и двутавр — в 2,5–5 раз толще тела в игре; упор и ступенька — в три четверти. Второй лист — **новый чат**, приложить только `p04_sheet_v1.jpg`:
+
+```text
+Redraw this sheet as a clean sheet of separate game pieces, in the same painting style and colours.
+1) The background is flat pure green #00FF00 everywhere, edge to edge: no room, no walls, no windows, no floor, no fog, no glow and no shadow around the pieces. Wide empty green gaps between the pieces, no green inside a piece.
+2) Strict side view for every piece, no three-quarter view: the buffer stop and the folding step are seen exactly from the side, flat.
+3) Fix the proportions, these are too thick now: the yellow plate is 15 times longer than it is thick; its cast-iron frame is 13 times longer than tall; the rail on its girder is 18 times longer than tall; the trestle post is 25 times taller than wide, with only small foot and cap plates; the hoist I-beam is 13 times longer than tall; the barrier bar is 6 times taller than wide.
+4) Keep the cart tub, all the wheels, the trolley, the hook, the chain, the switch box and its blade, the clock and its two hands as they are.
+Flat even light, no text, no numbers, no logos.
+```
+
+
 ### Уровень 05 «Кран» — один экран, 30×17 клеток
 
 Артём переделал уровень на один экран (PR №121, D215): уступ слева вверху, кран на наклонном рельсе через весь зал, дверь у рельса за плитой на двух цепях, три куска потолка, пол без ямы. Комната темнее обычной (`world.darkness`).
