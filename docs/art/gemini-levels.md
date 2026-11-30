@@ -246,6 +246,15 @@ The same image, exactly the same, at night with every light out: the whole hall 
 
 **Если не то:** как у «Нырка» — правка по одному сообщению в том же чате, плохое — «Undo that change»; не больше двух кругов, остальное правит код (проходы — разметкой прямо на картинке).
 
+**Попытка 1 (30.11, `raw/g04_room_v1.jpg`, 2752×1536):** верх по местам (вход, коридор, пол коридора и мостков на голубой линии, пятно штукатурки под трафарет, зал с окнами), проходы лицом к нам, стиль и палитра — то, что нужно. Не так: потолок коридора на 1,4 клетки выше (низ блока на y 3,6 вместо 5 — заслонка A уезжала бы в воздух); мостки толще на 0,7 клетки (балку подъёмника из схемы он принял за часть плиты); тоннель со станцией и кладка под ним тянутся до x 12,5 вместо 7 (тупик 3 и плита B — на кладке); под концом мостков бетонный столб, шахта у правой стены — стена: прыгать в вагонетку «некуда» (Борис). Правка — одним сообщением по разметке на картинке `gemini/level04_fix_mark.png` (красное — открыть, жёлтое — сплошная кладка):
+
+```text
+Keep everything exactly: the style, the colours, the depth, the corridor, the walkway top, both doorways and the hall with its windows. In this copy I marked areas to change; change only them.
+RED areas become open space: the dark air of the hall and the open pit going down into black, with the far wall and dim trestle silhouettes in the haze behind, like the open pit in the middle of the picture. Remove every wall, pier, column, block and rubble inside the red. At the left, the red strip over the tunnel belongs to the tunnel: its brick back wall goes up to the top of that strip, so the tunnel is taller; the tunnel and its floor end where the big red area begins, and there the tunnel opens into the pit. Under the walkway the red strip makes the slab thinner: its underside is the top edge of the red. At the right, between the end of the walkway and the right wall, the red is an open vertical shaft from the roof down into the pit, nothing solid in it; the right wall stays a solid wall right of the red.
+The YELLOW area becomes solid: the massive masonry block above the corridor comes down to the bottom edge of the yellow, so the corridor is lower, with a flat concrete soffit just above the top of the entrance doorway.
+Leave no red or yellow in the picture.
+```
+
 **Детали П-04** — в чате утверждённого фона, отдельным сообщением: «Начало запроса П» из раздела 1, сразу под ним текст ниже. Код: `objects/time_plate.gd`, `rail_switch.gd`, `rails.gd`, `rail_stop.gd`, `minecart.gd`, `wall_clock.gd`. Рычаг, кнопка, лампы, гермодверь, маяк, ящик, заслонка с колесом (Н-5) уже в наборе — не заказываем.
 
 ```text
