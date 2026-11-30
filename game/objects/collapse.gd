@@ -74,6 +74,11 @@ signal opened
 @export var gate_rect := Rect2()
 ## The exit zone the gate locks.
 @export var exit_path := NodePath()
+## A rope (`FireRope` object_id) that holds the crane on its brake (level 05
+## В1): the tick it has burnt through at the head the crane sets off, and her
+## step onto the crane starts nothing. Empty: the crane sets off by
+## `crane.start_seconds` or on her step (D215).
+@export var start_rope_id := ""
 
 var clock := 0
 var ride := -1
@@ -227,7 +232,28 @@ func simulate_tick(_tick: int) -> void:
 	elif plan.ride_start >= 0 and clock >= plan.ride_start:
 		# The crane sets off by itself (D215), as if she had stepped on.
 		ride = 0
+	elif start_rope_id != "":
+		var rope := _start_rope()
+		if rope != null and rope.is_broken():
+			ride = 0
 	_show()
+
+
+## The rope that holds the crane on its brake, or null.
+func _start_rope() -> FireRope:
+	if not is_inside_tree():
+		return null
+	var room := get_parent()
+	for node in get_tree().get_nodes_in_group("torch_lightable"):
+		if node is FireRope and room.is_ancestor_of(node) and (node as FireRope).object_id == start_rope_id:
+			return node
+	return null
+
+
+## Ride ticks since the explosion flared up; -1 before it (a `FireRope` with
+## `blast_path` is lit by a scrap of it).
+func blast_ticks() -> int:
+	return ride - plan.act3_at if ride >= 0 and ride >= plan.act3_at else -1
 
 
 func on_time_direction_changed(_direction: int) -> void:
@@ -247,7 +273,7 @@ func sense(room: Object, direction: int, player_rect: Rect2) -> void:
 		if _from_piece and direction < 0 and ride >= plan.ride_delay and plan.pedal:
 			_armed = true
 		_from_piece = false
-	if direction > 0 and ride < 0 and on_crane:
+	if direction > 0 and ride < 0 and on_crane and start_rope_id == "":
 		room.call("apply_change", object_id, {"ride": 0})
 	elif direction > 0 and _armed and on_crane and plan.can_brake(ride):
 		room.call("apply_change", object_id, {"brake": ride})

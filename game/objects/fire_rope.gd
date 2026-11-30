@@ -27,6 +27,11 @@ extends Node2D
 ## Shift it flies back). Rain puts the fire out and the rope stays whole, but
 ## the charred part stays black (`char`), so a rope put out halfway reads.
 ##
+## Or from the crane's explosion (level 05 В1): `blast_path` names the
+## `Collapse`, and a scrap flies from `ember_from` for `ember_seconds` after
+## the explosion flares up and lights the rope at the head. Such a rope is out
+## of the torch's reach (it holds the exit's gate: only the explosion opens it).
+##
 ## State recorded: { "burn": int, "char": int } — burn: -1 whole, 0..burn
 ## ticks burning, at `burn_ticks` broken; char: how far it is black, ticks.
 ##
@@ -52,6 +57,8 @@ const CLEAT_YELLOW := Color("#d9b400")
 @export var ember_from := Vector2.ZERO
 ## The post's foot under the lit end, parent's pixels; 0: a plain small cleat.
 @export var post_bottom_y := 0.0
+## The `Collapse` whose explosion lights it; empty: none.
+@export var blast_path := NodePath()
 
 var burn := -1
 var char_ticks := 0
@@ -86,6 +93,10 @@ func _ready() -> void:
 	add_to_group("temporal")
 	add_to_group("world_clock")
 	add_to_group("torch_lightable")
+	# The scrap flies from the explosion itself.
+	var source := get_node_or_null(blast_path) if not blast_path.is_empty() else null
+	if source != null and source.get("plan") is CollapsePlan:
+		ember_from = (source.get("plan") as CollapsePlan).blast_at * WorldData.CELL
 
 
 ## Per-level settings: `burn_seconds` overrides objects.json for this rope.
@@ -111,6 +122,8 @@ func restore_state(state: Dictionary) -> void:
 
 func simulate_tick(tick: int) -> void:
 	if tick == ignite_tick and is_whole():
+		burn = 0
+	if not blast_path.is_empty() and is_whole() and _blast_ticks() == ember_ticks:
 		burn = 0
 	if not is_burning():
 		return
@@ -151,7 +164,23 @@ func is_broken() -> bool:
 
 ## True while the scrap that lights it is in the air (decoration).
 func is_ember_flying() -> bool:
-	return ignite_tick >= 0 and _clock >= ignite_tick - ember_ticks and _clock < ignite_tick
+	return _ember_fraction() >= 0.0
+
+
+## How far the scrap has flown, 0 … 1; -1 while none flies.
+func _ember_fraction() -> float:
+	if not blast_path.is_empty():
+		var age := _blast_ticks()
+		return float(age) / float(ember_ticks) if age >= 0 and age < ember_ticks else -1.0
+	if ignite_tick >= 0 and _clock >= ignite_tick - ember_ticks and _clock < ignite_tick:
+		return float(_clock - (ignite_tick - ember_ticks)) / float(ember_ticks)
+	return -1.0
+
+
+## Ticks since the explosion of `blast_path`; -1 before it or without one.
+func _blast_ticks() -> int:
+	var source := get_node_or_null(blast_path) if is_inside_tree() else null
+	return int(source.call("blast_ticks")) if source != null and source.has_method("blast_ticks") else -1
 
 
 ## 0 at the lit end, 1 at the far end: how far the rope is black.
@@ -202,7 +231,7 @@ func light_rect() -> Rect2:
 
 ## The state a burning torch writes; empty when the rope is not whole.
 func torch_change() -> Dictionary:
-	return {"burn": 0} if is_whole() else {}
+	return {"burn": 0} if is_whole() and blast_path.is_empty() else {}
 
 
 ## True while rain covers the fire.
@@ -271,7 +300,7 @@ func _draw() -> void:
 			draw_circle(at + Vector2(side * (6.0 + age * 22.0), -age * 30.0 + age * age * 26.0), 2.0, EMBER_COLOR)
 	if is_ember_flying():
 		# A burning scrap of the explosion on an arc to the lit end.
-		var f := float(_clock - (ignite_tick - ember_ticks)) / float(ember_ticks)
+		var f := _ember_fraction()
 		var from := ember_from
 		var to := points[0]
 		var arc := from.lerp(to, f) + Vector2(0.0, -4.0 * 90.0 * f * (1.0 - f))
