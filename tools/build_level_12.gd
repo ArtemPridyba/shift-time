@@ -349,6 +349,7 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	crane.top_y = 2.6 * cell
 	var t: Array = hall["T"]["rect"]
 	crane.lever_point = Vector2((float(t[0]) + float(t[2]) / 2.0) * cell, (float(t[1]) + float(t[3])) * cell)
+	crane.cradle_width = float(hall["UP"]["rect"][2]) * cell
 	_own(root, crane)
 
 	var d3 := WeightPlate.new()

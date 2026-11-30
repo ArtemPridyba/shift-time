@@ -159,7 +159,7 @@
     "jet_seconds": 1,
     "c_divisions": 3,
     "c_start_divisions": 2,
-    "division_seconds": 8,
+    "division_seconds": 5,
     "division_sump": 0.15,
     "z_rise_seconds": 10,
     "light_seconds": 1,
@@ -168,12 +168,13 @@
     "door_seconds": 2
   },
   "hoist": {
-    "_about": "The crane of level 10 v3 (HoistCrane, HoistRules; card docs/levels/05_new.md): the hook goes between UP and DOWN in trip_seconds and takes trip_divisions of tank C a trip (twice with a heavy cart); in the prologue it sets off down by itself at auto_seconds; a hook with a cart waits stand_off_px above a station where another cart stands; E within interact_radius_px of lever T sends it. Seconds of the world clock (D96).",
+    "_about": "The crane of level 10 v3 (HoistCrane, HoistRules; card docs/levels/05_new.md): the hook goes between UP and DOWN in trip_seconds and takes trip_divisions of tank C a trip (twice with a heavy cart); in the prologue it sets off down by itself at auto_seconds; a hook with a cart waits stand_off_px above a station where another cart stands; E within interact_radius_px of lever T sends it; the cradle UP over the shaft is a one-way grating cradle_px thick. Seconds of the world clock (D96).",
     "trip_seconds": 4,
     "trip_divisions": 1,
     "auto_seconds": 5,
     "stand_off_px": 80,
-    "interact_radius_px": 80
+    "interact_radius_px": 80,
+    "cradle_px": 12
   },
   "pan_lift": {
     "_about": "Pan P and cage L of level 10 v3 on one rope (PanLift, PanRules): one ride takes ride_seconds; the cage's emergency grate starts to open at grate_open_seconds and is open grate_seconds later; floors floor_px thick, the cage's bars bars_px high. Seconds of the world clock (D96).",

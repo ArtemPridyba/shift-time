@@ -103,7 +103,7 @@ const TORCH_KEYS: Array[String] = ["stand_px", "reach_px", "follow_px"]
 const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
 ## The shop's current and water of level 10 v3 (`PlantRules`) and its stone K.
 const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
-const HOIST_KEYS: Array[String] = ["trip_seconds", "trip_divisions", "auto_seconds", "stand_off_px", "interact_radius_px"]
+const HOIST_KEYS: Array[String] = ["trip_seconds", "trip_divisions", "auto_seconds", "stand_off_px", "interact_radius_px", "cradle_px"]
 const PAN_LIFT_KEYS: Array[String] = ["ride_seconds", "grate_open_seconds", "grate_seconds", "floor_px", "bars_px"]
 const STONE_KEYS: Array[String] = ["fall_seconds"]
 const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px", "fall_accel_px", "fall_max_px"]

@@ -136,6 +136,22 @@ func test_level_12_w2_takes_her_up_under_shift() -> void:
 	await _free(room)
 
 
+## The cradle UP is a floor over the crane's shaft (С8 session 5): with the
+## hook down at DOWN she walks across the store from the cab to the levers.
+func test_level_12_cradle_up_is_a_floor() -> void:
+	var room := await _load()
+	var player: CharacterBody2D = room.get_node("Player")
+	var crane: HoistCrane = room.get_node("Crane")
+	check(is_equal_approx(crane.y, crane.rules.travel), "the hook is down at DOWN")
+	player.position = Vector2(10.5 * CELL, 15.0 * CELL)
+	player.velocity = Vector2.ZERO
+	Input.action_press("move_right")
+	await _ticks(90)
+	Input.action_release("move_right")
+	check(player.position.x > 16.0 * CELL and absf(player.position.y - 15.0 * CELL) < 2.0, "she crossed the shaft on the cradle (%s)" % player.position)
+	await _free(room)
+
+
 ## «U раньше, чем C полон»: heavy V on DOWN, the hook takes it up with too
 ## little pressure, stops and drops it; with C full it brings V to UP (two
 ## divisions). K stays in V.
