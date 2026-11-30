@@ -259,6 +259,10 @@ static func validate_backdrop(painted: Variant, where: String) -> PackedStringAr
 		_number(errors, cone, at + ".cone", "length_px", 1.0, 5000.0)
 		_number(errors, cone, at + ".cone", "soft", 0.0, 1.0)
 		_number(errors, cone, at + ".cone", "above_px", 0.0, 1000.0)
+		if cone.has("far"):
+			_number(errors, cone, at + ".cone", "far", 0.0, 1.0)
+		if cone.has("near_band_px"):
+			_number(errors, cone, at + ".cone", "near_band_px", 0.0, 1000.0)
 	var nodes: Variant = painted.get("painted", {})
 	if not nodes is Dictionary:
 		errors.append("%s.painted must be an object of node paths" % at)

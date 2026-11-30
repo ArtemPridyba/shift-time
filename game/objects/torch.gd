@@ -39,12 +39,8 @@ extends CharacterBody2D
 const STICK_COLOR := Color("#6b4a2e")
 const WRAP_COLOR := Color("#3a2a20")
 const HOLDER_COLOR := Color("#4a5058")
-const FLAME_COLOR := Color("#ff9a3a")
-const FLAME_CORE_COLOR := Color("#ffe08a")
 ## The burner's valve: signal yellow, as everything the player uses (D65).
 const BURNER_YELLOW := Color("#d9b400")
-## The root of a gas flame.
-const GAS_BLUE := Color("#5a8cff")
 const LENGTH := 40.0
 ## Where the torch's foot sits in the hands, from the player's feet (facing right).
 const HAND := Vector2(22, -30)
@@ -57,6 +53,9 @@ const HAND := Vector2(22, -30)
 ## Pixels from its foot down to the floor the player stands on in front of
 ## the stand: the stand's reach is measured from there.
 @export var floor_offset_px := 0.0
+## The fire's own light (FlameDraw, D258): the torch's and the burner's.
+var _flame_light: PointLight2D
+var _burner_light: PointLight2D
 ## The stand is a gas burner that lights the torch again (see above).
 @export var burner := false
 ## A burner stand lights a torch in the hands again; off, it only gives it.
@@ -96,6 +95,9 @@ func _ready() -> void:
 	add_to_group("carried")
 	add_to_group("plate")
 	home = position
+	_flame_light = FlameDraw.new_light(self)
+	if burner:
+		_burner_light = FlameDraw.new_light(self)
 	if get_node_or_null("CollisionShape2D") == null:
 		var shape := CollisionShape2D.new()
 		shape.name = "CollisionShape2D"
@@ -246,6 +248,10 @@ func _process(delta: float) -> void:
 	_live_t += delta
 	if lit or burner:
 		queue_redraw()
+	FlameDraw.shine(_flame_light, Vector2(0.0, -LENGTH - 10.0), _live_t, lit)
+	if burner:
+		FlameDraw.shine(_burner_light, home - position + Vector2(22.0, -60.0), _live_t + 0.5,
+			relights or (mounted and not held))
 
 
 func _player() -> Node2D:
@@ -268,13 +274,7 @@ func _draw() -> void:
 	if not lit:
 		return
 	# A flame that flickers by its own live clock: torch fire is never recorded.
-	var t := _live_t
-	var tip := Vector2(sin(t * 9.0) * 3.0, -LENGTH - 20.0 - sin(t * 13.0) * 3.0)
-	var base := -LENGTH - 2.0
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-7.0, base), tip, Vector2(7.0, base), Vector2(0.0, base + 4.0)]), FLAME_COLOR)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-3.5, base), tip * Vector2(0.6, 1.0) + Vector2(0.0, 7.0), Vector2(3.5, base)]), FLAME_CORE_COLOR)
+	FlameDraw.draw(self, Vector2(0.0, -LENGTH + 2.0), 30.0, 16.0, _live_t)
 
 
 ## A gas burner on `canvas` at `at` (the torch's foot on it, in the canvas's
@@ -304,13 +304,4 @@ static func draw_burner(canvas: CanvasItem, at: Vector2, floor_px: float, t: flo
 		Vector2(pipe_x + 11.0, top - 10.0), Vector2(pipe_x + 4.0, top)]), HOLDER_COLOR.lightened(0.15))
 	if not flame:
 		return
-	var root := Vector2(pipe_x, top - 10.0)
-	canvas.draw_circle(root + Vector2(0.0, -14.0), 34.0, Color(FLAME_COLOR, 0.10))
-	var tip := root + Vector2(sin(t * 7.0) * 3.0, -34.0 - sin(t * 13.0) * 4.0)
-	canvas.draw_colored_polygon(PackedVector2Array([
-		root + Vector2(-10.0, 0.0), root + Vector2(-9.0, -12.0), tip, root + Vector2(9.0, -12.0),
-		root + Vector2(10.0, 0.0)]), FLAME_COLOR)
-	canvas.draw_colored_polygon(PackedVector2Array([
-		root + Vector2(-5.0, 0.0), root + Vector2(sin(t * 11.0) * 2.0, -20.0), root + Vector2(5.0, 0.0)]), FLAME_CORE_COLOR)
-	canvas.draw_colored_polygon(PackedVector2Array([
-		root + Vector2(-7.0, 0.0), root + Vector2(0.0, -6.0), root + Vector2(7.0, 0.0)]), GAS_BLUE)
+	FlameDraw.draw(canvas, Vector2(pipe_x, top - 9.0), 44.0, 22.0, t, true)

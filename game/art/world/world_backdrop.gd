@@ -15,6 +15,10 @@ extends Node2D
 ## `object_light.gdshader`, numbers `kit_objects.picture_light` of look.json):
 ## dim like the wall behind them in the dark, warm under a lamp's cone, a
 ## little soft like the picture (24.11, level 01 notes).
+## The lamps hang in the near plane (D258): with `cone.far` below 1 a cone lights
+## the far plane of the picture (the hall's air, the back wall) only that much;
+## the near plane is the level's solid cells and bodies and a band of
+## `cone.near_band_px` above every floor (`near_mask`).
 ## Decoration only: nothing is recorded, nothing collides.
 
 const MAX_LAMPS := 8
@@ -33,6 +37,10 @@ var _lit: Texture2D
 var _rect := Rect2()
 var _material: ShaderMaterial
 var _bulbs := PackedVector2Array()
+## Near plane of the room (D258): 1 on floors, walls and what stands on them,
+## 0 in the hall's air; MASK_PER_CELL texels a cell from the level's origin.
+var near_mask: Image
+const MASK_PER_CELL := 4
 ## The light of the picture for the objects drawn over it (`use_picture_light`).
 var object_material: ShaderMaterial
 
@@ -57,6 +65,14 @@ func _ready() -> void:
 		if _bulbs.size() < MAX_LAMPS and lamp is Dictionary:
 			_bulbs.append(WorldData.lamp_at(lamp, ceiling))
 	_material.set_shader_parameter("lamp_count", _bulbs.size())
+	var far := float(cone.get("far", 1.0))
+	_material.set_shader_parameter("far_light", far)
+	if far < 1.0:
+		near_mask = _build_near_mask(float(cone.get("near_band_px", 96.0)))
+		if near_mask != null:
+			_material.set_shader_parameter("near_mask", ImageTexture.create_from_image(near_mask))
+			var cell := float(WorldData.CELL) / float(MASK_PER_CELL)
+			_material.set_shader_parameter("mask_size_px", Vector2(near_mask.get_size()) * cell)
 	object_material = ShaderMaterial.new()
 	object_material.shader = OBJECT_SHADER
 	for key: String in ["top_px", "spread", "length_px", "soft", "above_px", "lamp_count"]:
@@ -177,6 +193,55 @@ func _paint_nodes() -> void:
 				node.call("use_picture_light", object_material)
 		else:
 			push_error("world.backdrop.painted: %s is not a node of the level with use_backdrop" % path)
+
+
+## 1 where the picture shows the near plane, 0 in the far plane, at a point
+## of the room in px (the level's coordinates); 1 without a mask.
+func near_at(room: Vector2) -> float:
+	if near_mask == null:
+		return 1.0
+	var at := Vector2i((room * float(MASK_PER_CELL) / float(WorldData.CELL)).floor())
+	if at.x < 0 or at.y < 0 or at.x >= near_mask.get_width() or at.y >= near_mask.get_height():
+		return 0.0
+	return near_mask.get_pixel(at.x, at.y).r
+
+
+## The near plane from the level: the cells of its `Blocks`, every rectangle
+## body that is its direct child (a mezzanine), and `band_px` above every top
+## of them, where floors show their top face and things stand. Soft by one
+## texel.
+func _build_near_mask(band_px: float) -> Image:
+	var level := get_parent().get_parent() if get_parent() != null else null
+	var blocks := level.get_node_or_null("Blocks") as TileMapLayer if level != null else null
+	if blocks == null:
+		return null
+	var used := blocks.get_used_rect()
+	var per := MASK_PER_CELL
+	var size := Vector2i(used.end.x * per, used.end.y * per)
+	if size.x <= 0 or size.y <= 0:
+		return null
+	var solid := Image.create(size.x, size.y, false, Image.FORMAT_L8)
+	for c: Vector2i in blocks.get_used_cells():
+		solid.fill_rect(Rect2i(c * per, Vector2i(per, per)), Color.WHITE)
+	var texel := float(WorldData.CELL) / float(per)
+	for child: Node in level.get_children():
+		var body := child as StaticBody2D
+		if body == null:
+			continue
+		for shape_node: Node in body.get_children():
+			var shape := shape_node as CollisionShape2D
+			if shape != null and shape.shape is RectangleShape2D:
+				var half := (shape.shape as RectangleShape2D).size / 2.0
+				var centre := body.position + shape.position
+				var r := Rect2(centre - half, half * 2.0)
+				solid.fill_rect(Rect2i(Vector2i((r.position / texel).floor()), Vector2i((r.size / texel).ceil())), Color.WHITE)
+	var mask := solid.duplicate() as Image
+	var band := int(ceil(band_px / texel))
+	for x in size.x:
+		for y in range(1, size.y):
+			if solid.get_pixel(x, y).r > 0.5 and solid.get_pixel(x, y - 1).r < 0.5:
+				mask.fill_rect(Rect2i(x, maxi(y - band, 0), 1, mini(band, y)), Color.WHITE)
+	return mask
 
 
 func _padded(points: PackedVector2Array, fill: Vector2) -> PackedVector2Array:

@@ -166,7 +166,7 @@ position = Vector2(0, 64)
 script = ExtResource("17_67065")
 
 [node name="Beacon" type="Node2D" parent="Exit" unique_id=1961453701]
-position = Vector2(-66, -54)
+position = Vector2(12, -138)
 script = ExtResource("18_4110e")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=1148967458 instance=ExtResource("19_b6mm4")]

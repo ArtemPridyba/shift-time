@@ -248,6 +248,22 @@
       "hours_per_minute_turn": 1,
       "start_minutes": 465
     },
+    "flame": {
+      "_about": "A live flame drawn by code (FlameDraw, D258): the torch's, the gas burner's and a burning rope's. tongues: how many tongues lick side by side; sparks and smoke: how many rise at once; sway_hz: how fast a tongue licks; outer, middle, core: the three layers of a tongue from the edge in; glow: the soft halo round its root (with alpha); smoke_color with alpha; gas: the blue root of a burner's flame; light, light_energy, light_radius_px: the flame's own flickering light on the heroine and the things beside it.",
+      "tongues": 4,
+      "sparks": 5,
+      "smoke": 3,
+      "sway_hz": 1.6,
+      "outer": "#d8461a",
+      "middle": "#ff9a3a",
+      "core": "#fff0b8",
+      "glow": "#ff99401f",
+      "smoke_color": "#332e2b59",
+      "gas": "#5a8cff",
+      "light": "#ffb060",
+      "light_energy": 0.7,
+      "light_radius_px": 120
+    },
     "beacon": {
       "size_px": 22,
       "color": "#ff3a24",

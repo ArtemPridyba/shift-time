@@ -937,6 +937,7 @@ const LOOK_KIT_OBJECTS := {
 		"wheel_seconds", "out_seconds", "out_px", "slide_seconds", "rail_px", "light", "light_energy", "light_radius_px"],
 	"clock": ["diameter_px", "minute_turn_seconds", "start_minutes"],
 	"beacon": ["size_px", "color", "turn_seconds", "energy", "radius_px"],
+	"flame": ["tongues", "sparks", "smoke", "sway_hz", "outer", "middle", "core", "glow", "smoke_color", "gas", "light", "light_energy", "light_radius_px"],
 	"quake": ["shake_px", "shake_seconds", "shake_hz", "swing_degrees", "fall_seconds", "shatter_seconds",
 		"dust_count", "dust_seconds", "lump_px", "lamp_shards", "lamp_bounce_px", "shard_speed_px", "shard_hop_px",
 		"gravity_px", "sparks", "spark_px", "shard_glint"],

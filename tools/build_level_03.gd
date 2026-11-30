@@ -112,8 +112,9 @@ const RAIN_SPAN := Vector2(18.5 * 64, 24.0 * 64)
 ## to the gallery's floor on row 7.
 const CAGE_AT := Vector2(26 * 64, 13 * 64)
 const CAGE_TRAVEL := 6 * 64
-## The beacon over the exit door, from the door's foot (as in level 02).
-const BEACON_FROM_DOOR := Vector2(-66.0, -118.0)
+## The beacon over the middle of the painted exit doorway (D258), from the
+## door's foot: 15 px over the top of the opening, as in level 02 «Dive».
+const BEACON_FROM_DOOR := Vector2(12.0, -202.0)
 const MEZZANINE_COLOR := Color("#3a3f46")
 const MEZZANINE_EDGE := Color("#5a616b")
 

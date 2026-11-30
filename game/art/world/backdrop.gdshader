@@ -6,6 +6,11 @@ shader_type canvas_item;
 #include "res://art/world/picture_light.gdshaderinc"
 
 uniform sampler2D dark_picture : filter_linear_mipmap, repeat_disable;
+// The near plane (D258): 1 on floors, walls and what stands on them, 0 in the
+// hall's air; a cone lights the far plane only `far_light` as much.
+uniform sampler2D near_mask : hint_default_white, filter_linear, repeat_disable;
+uniform vec2 mask_size_px = vec2(1.0);
+uniform float far_light = 1.0;
 
 varying vec2 room;
 
@@ -16,5 +21,6 @@ void vertex() {
 void fragment() {
 	vec4 lit = texture(TEXTURE, UV);
 	vec4 dark = texture(dark_picture, UV);
-	COLOR = mix(dark, lit, picture_light(room));
+	float near = texture(near_mask, room / mask_size_px).r;
+	COLOR = mix(dark, lit, picture_light(room) * mix(far_light, 1.0, near));
 }

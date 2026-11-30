@@ -70,6 +70,8 @@ var _reach := 24.0
 var _per_second := 60.0
 var _clock := 0
 var _post: Node2D
+## The fire's own light while the rope burns (FlameDraw, D258).
+var _flame_light: PointLight2D
 
 
 func _init() -> void:
@@ -93,6 +95,7 @@ func _ready() -> void:
 	add_to_group("temporal")
 	add_to_group("world_clock")
 	add_to_group("torch_lightable")
+	_flame_light = FlameDraw.new_light(self)
 	# The scrap flies from the explosion itself.
 	var source := get_node_or_null(blast_path) if not blast_path.is_empty() else null
 	if source != null and source.get("plan") is CollapsePlan:
@@ -118,6 +121,7 @@ func restore_state(state: Dictionary) -> void:
 	burn = int(state["burn"])
 	char_ticks = int(state.get("char", maxi(burn, 0)))
 	queue_redraw()
+	_shine()
 
 
 func simulate_tick(tick: int) -> void:
@@ -148,6 +152,14 @@ func on_world_tick(tick: int, _recorded: bool) -> void:
 		_clock = tick
 		if is_burning() or is_ember_flying() or (post_bottom_y > 0.0 and is_whole()):
 			queue_redraw()
+		_shine()
+
+
+## The flame's light follows the fire along the rope and flickers by world time.
+func _shine() -> void:
+	if _flame_light != null:
+		FlameDraw.shine(_flame_light, fire_point() + Vector2(0.0, -10.0) if is_burning() else Vector2.ZERO,
+			float(_clock) / _per_second, is_burning())
 
 
 func is_whole() -> bool:
@@ -281,23 +293,9 @@ func _draw() -> void:
 		# rope with the recorded fire.
 		var t := float(_clock) / _per_second
 		var at := fire_point()
-		var h := FLAME_PX + sin(t * 23.0) * 5.0
-		# Smoke rises from the fire, sparks fly off it: under Shift both run
-		# back down into the rope with the world clock.
-		for k in 4:
-			var age := fposmod(t * 0.9 + float(k) * 0.25, 1.0)
-			draw_circle(at + Vector2(sin(t * 2.0 + k) * 6.0 + age * 10.0, -h - age * 46.0), 5.0 + age * 9.0,
-				Color(0.22, 0.2, 0.19, 0.45 * (1.0 - age)))
-		draw_circle(at, 14.0, Color(EMBER_COLOR, 0.25))
-		draw_circle(at, 7.0, EMBER_COLOR)
-		draw_colored_polygon(PackedVector2Array([at + Vector2(-9.0, 2.0), at + Vector2(-4.0, -h * 0.6),
-			at + Vector2(sin(t * 17.0) * 4.0, -h), at + Vector2(5.0, -h * 0.55), at + Vector2(9.0, 2.0)]), FLAME_COLOR)
-		draw_colored_polygon(PackedVector2Array([at + Vector2(-4.0, 1.0), at + Vector2(sin(t * 19.0) * 2.0, -h * 0.55),
-			at + Vector2(4.0, 1.0)]), Color("#fff2c0"))
-		for k in 5:
-			var age := fposmod(t * 1.7 + float(k) * 0.2, 1.0)
-			var side := -1.0 if k % 2 == 0 else 1.0
-			draw_circle(at + Vector2(side * (6.0 + age * 22.0), -age * 30.0 + age * age * 26.0), 2.0, EMBER_COLOR)
+		draw_circle(at, 9.0, Color(EMBER_COLOR, 0.35))
+		draw_circle(at, 5.0, EMBER_COLOR)
+		FlameDraw.draw(self, at + Vector2(0.0, 2.0), FLAME_PX, 14.0, t)
 	if is_ember_flying():
 		# A burning scrap of the explosion on an arc to the lit end.
 		var f := _ember_fraction()
