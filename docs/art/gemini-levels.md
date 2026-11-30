@@ -255,6 +255,15 @@ The YELLOW area becomes solid: the massive masonry block above the corridor come
 Leave no red or yellow in the picture.
 ```
 
+**Попытка 2 (правка 1, `raw/g04_room_v2.jpg`):** шахта открыта, столб у конца мостков (на нём встанет шлагбаум), зал и коридор — хорошо; тёмная щель над заслонкой A на месте. Ещё не так: потолок коридора на 0,8 клетки выше (y 4,2); пол станции и кладка под ним до x 10,6 (в игре — яма с x 7, героиня упала бы там, где нарисован пол); под стоянкой вагонетки бетонная тумба (x 24–28 от y 9,3) — подъёмник везёт вагонетку на y 10,6 сквозь неё; низ мостков на 0,4 клетки ниже. Правка 2 (последняя) — по `gemini/level04_fix_mark_v2.png`:
+
+```text
+Keep everything exactly as in this picture: the style, the colours, the depth, the corridor, the walkway top, the column at the end of the walkway, both doorways, the windows and the open shaft. I marked a few areas once more; change only them.
+RED areas become open space: the dark air of the hall and the open pit going down into black, with dim trestle silhouettes in the haze behind, like the open pit in the middle of the picture. At the left, the tunnel floor, the rubble and the masonry end exactly at the left edge of the big red area: the tunnel mouth opens there into the pit, and nothing solid continues to the right of it. Under the walkway the red strip makes the slab thinner: its underside is the top edge of the red. At the right, remove the concrete block under the shaft completely: the shaft is open from the roof down into the pit; the game draws the cart and its rails there.
+The YELLOW area becomes solid: the masonry block above the corridor comes down to the bottom edge of the yellow, so the corridor is lower, its flat soffit just above the top of the entrance doorway.
+Leave no red or yellow in the picture.
+```
+
 **Детали П-04** — в чате утверждённого фона, отдельным сообщением: «Начало запроса П» из раздела 1, сразу под ним текст ниже. Код: `objects/time_plate.gd`, `rail_switch.gd`, `rails.gd`, `rail_stop.gd`, `minecart.gd`, `wall_clock.gd`. Рычаг, кнопка, лампы, гермодверь, маяк, ящик, заслонка с колесом (Н-5) уже в наборе — не заказываем.
 
 ```text
