@@ -79,6 +79,11 @@ signal opened
 ## step onto the crane starts nothing. Empty: the crane sets off by
 ## `crane.start_seconds` or on her step (D215).
 @export var start_rope_id := ""
+## A valve (`Lever` object_id) on the main whose burst is act 1's quake (level
+## 05, D263): while it is shut before the quake the clock stands, so the main
+## never bursts and act 1's pieces keep hanging; opened, the clock runs on.
+## Empty: act 1 comes by `quake_seconds` whatever happens.
+@export var quake_valve_id := ""
 
 var clock := 0
 var ride := -1
@@ -226,7 +231,8 @@ func restore_state(state: Dictionary) -> void:
 
 
 func simulate_tick(_tick: int) -> void:
-	clock = mini(clock + 1, plan.clock_end)
+	if not _quake_held():
+		clock = mini(clock + 1, plan.clock_end)
 	if ride >= 0:
 		ride = mini(ride + 1, plan.ride_end)
 	elif plan.ride_start >= 0 and clock >= plan.ride_start:
@@ -237,6 +243,16 @@ func simulate_tick(_tick: int) -> void:
 		if rope != null and rope.is_broken():
 			ride = 0
 	_show()
+
+
+## True while the shut valve on the main holds act 1's quake off (D263).
+func _quake_held() -> bool:
+	if quake_valve_id == "" or clock >= plan.quake_tick or get_parent() == null:
+		return false
+	for node in get_parent().get_children():
+		if node is Lever and (node as Lever).object_id == quake_valve_id:
+			return not (node as Lever).on
+	return false
 
 
 ## The rope that holds the crane on its brake, or null.
