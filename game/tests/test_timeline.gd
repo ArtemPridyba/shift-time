@@ -284,3 +284,26 @@ func test_clear_forgets_the_still_ticks() -> void:
 	timeline.hold()
 	timeline.clear()
 	check(timeline.held() == 0 and timeline.world_tick() == -1 and not timeline.hold(), "clear must forget the still ticks")
+
+
+## D267: a part whose state did not change shares it with the frame before;
+## a rewrite of the past never leaks into the frames that share it.
+func test_unchanged_states_are_shared_and_rewrites_stay_apart() -> void:
+	var timeline := Timeline.new(10)
+	timeline.record({"door": {"y": 0.0}, "lamp": {"on": true}})
+	timeline.record({"door": {"y": 4.0}, "lamp": {"on": true}})
+	timeline.record({"door": {"y": 8.0}, "lamp": {"on": true}})
+	var slots: Array = timeline.get("_slots")
+	check(is_same(slots[0]["lamp"], slots[1]["lamp"]) and is_same(slots[1]["lamp"], slots[2]["lamp"]), "the unchanged lamp is one state in three frames")
+	check(not is_same(slots[0]["door"], slots[1]["door"]), "the moving door has a state a frame")
+	timeline.step_back()
+	timeline.rewrite_past("lamp", {"on": false})
+	check(timeline.frame_at(0)["lamp"]["on"] == false and timeline.frame_at(2)["lamp"]["on"] == true, "rewriting the lamp's past leaves its future as it was")
+	timeline.write_at(2, "lamp", {"on": false})
+	check(timeline.frame_at(1)["lamp"]["on"] == true, "writing one frame leaves the frame before it")
+	var copy := timeline.frame_at(1)
+	copy["lamp"]["on"] = false
+	check(timeline.frame_at(1)["lamp"]["on"] == true, "a frame read out is a copy")
+	timeline.branch()
+	check(timeline.replace_current({"door": {"y": 4.0}, "lamp": {"on": true}}), "an interference writes the present")
+	check(timeline.frame_at(1) == {"door": {"y": 4.0}, "lamp": {"on": true}}, "the present holds what was written")
