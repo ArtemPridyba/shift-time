@@ -191,7 +191,10 @@ func test_level_12_prologue_kills_the_shop() -> void:
 	check(not plant.fire and not plant.pipe and stone.on_joint() and rope.is_broken(), "after the prologue: the furnace is out, K lies on the broken standpipe")
 	check(plant.light == 0 and plant.lamp_factor(0) == 0.0, "the lamps are dark")
 	check(plant.fuel > 0, "the wood is still in the hopper (the furnace is wet, not burnt out)")
-	check(plant.divisions() == 2, "C keeps its two divisions: D1 is empty, the valve is shut")
+	check(plant.divisions() == 1, "C: two divisions, the crane's run took one; D1 is empty, the valve is shut")
+	var w2: RailCart = room.get_node("CartW2")
+	check(w2.stands_at_end("boiler") and not w2.wood and w2.lift == "", "the crane set W2 down on DOWN, its wood is in the hopper")
+	check(float(plant.fuel) / Content.world_ticks_per_second(Content.time()) > 300.0, "the wood of W2 is enough to the end (%d ticks)" % plant.fuel)
 	var light: WorldLight = room.get_node("WorldLight")
 	check(light.shine(0) < 0.01, "the room's lamps are out")
 	var timeline: Timeline = (room.get_node("RoomTime") as RoomTime).world.timeline

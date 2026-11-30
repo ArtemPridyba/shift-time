@@ -19,13 +19,18 @@ extends RefCounted
 ##   main behind it, so the lower water rises (the card: «Z переполняет
 ##   сборник»).
 ## - The lamps follow the current over `light_ticks`.
+## - Door E opens over `door_ticks` while current goes to it and shuts again
+##   without (С8 session 4).
+## - The crane takes its pressure out of C (`spend`) and the wood of W2 set
+##   down at DOWN goes into the hopper (`load_wood`): `Plant` applies both.
 ##
 ## State (all of it recorded by `Plant`): fire (bool), fuel (ticks of fire
 ## left), soak (ticks of jet in the furnace, back down 1 a tick without it),
 ## pipe (bool, whole), c (0 … c_max), run (ticks the pump ran), light
-## (0 … LIGHT_MAX), s_door (bool), y_z (bool).
+## (0 … LIGHT_MAX), s_door (bool), y_z (bool), door (0 … DOOR_MAX).
 
 const LIGHT_MAX := 1000
+const DOOR_MAX := 1000
 ## One division of tank C in units of `c`: fine, so a division fills in its
 ## seconds to within a few percent (`c` is on the scale of a water level).
 const DIVISION := 10000
@@ -44,6 +49,9 @@ var take_step := 4
 ## Units Z brings into the lower water a tick.
 var z_step := 20
 var light_step := 21
+var door_step := 7
+## Ticks of fire the wood of one cart gives the hopper.
+var wood_ticks := 45000
 ## The flood's level from which the furnace is under water.
 var drown_level := 3000
 
@@ -62,6 +70,8 @@ static func from_data(data: Dictionary, time_data: Dictionary) -> PlantRules:
 	rules.take_step = maxi(int(round(float(data.get("division_sump", 0.15)) * float(LOWER_MAX) / division_ticks)), 1)
 	rules.z_step = maxi(int(round(float(LOWER_MAX) / maxf(float(data.get("z_rise_seconds", 10)) * ticks, 1.0))), 1)
 	rules.light_step = maxi(int(ceil(float(LIGHT_MAX) / maxf(float(data.get("light_seconds", 1)) * ticks, 1.0))), 1)
+	rules.door_step = maxi(int(ceil(float(DOOR_MAX) / maxf(float(data.get("door_seconds", 2)) * ticks, 1.0))), 1)
+	rules.wood_ticks = maxi(int(round(float(data.get("wood_seconds", 600)) * ticks)), 1)
 	rules.drown_level = clampi(int(round(float(data.get("drown_fraction", 0.3)) * float(LOWER_MAX))), 1, LOWER_MAX)
 	return rules
 
@@ -75,7 +85,7 @@ func c_max() -> int:
 func start_state() -> Dictionary:
 	return {"fire": true, "fuel": fuel_ticks, "soak": 0, "pipe": true,
 		"c": start_divisions * DIVISION, "run": 0, "light": LIGHT_MAX,
-		"s_door": false, "y_z": false}
+		"s_door": false, "y_z": false, "door": 0}
 
 
 ## How many whole divisions tank C shows.
@@ -116,6 +126,8 @@ func step(state: Dictionary, inputs: Dictionary) -> Dictionary:
 		s["run"] = int(s["run"]) + 1
 	var light := int(s["light"])
 	s["light"] = mini(light + light_step, LIGHT_MAX) if power else maxi(light - light_step, 0)
+	var door := int(s.get("door", 0))
+	s["door"] = mini(door + door_step, DOOR_MAX) if door_powered(s) else maxi(door - door_step, 0)
 	s["pour"] = pour
 	s["z"] = z
 	s["jet"] = jet
@@ -127,6 +139,20 @@ func step(state: Dictionary, inputs: Dictionary) -> Dictionary:
 ## and dry again (the jet's water steams off 1 tick a tick).
 func can_light(state: Dictionary, flooded: bool) -> bool:
 	return not bool(state["fire"]) and int(state["fuel"]) > 0 and not flooded and int(state["soak"]) == 0
+
+
+## Tank C after the crane took `units` of pressure (never below empty).
+static func spend(state: Dictionary, units: int) -> Dictionary:
+	var s := state.duplicate()
+	s["c"] = maxi(int(s["c"]) - units, 0)
+	return s
+
+
+## The hopper after the wood of one cart came down into it.
+func load_wood(state: Dictionary) -> Dictionary:
+	var s := state.duplicate()
+	s["fuel"] = int(s["fuel"]) + wood_ticks
+	return s
 
 
 ## Current to door E: the furnace burns and S is on the door.

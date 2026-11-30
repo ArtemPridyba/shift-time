@@ -21,10 +21,20 @@ extends Node2D
 ##   both ways. Otherwise she passes in front of it: a cart never pushes her,
 ##   never blocks her and the world never waits for it.
 ##
+## - Lifted (С8 session 4) it leaves its rails: on the crane's hook or on pan
+##   P its carrier puts it at a point every tick (`hold`) and sets it down on
+##   a segment where it arrives (`put`); dropped by a hook without pressure it
+##   falls down the shaft onto the end of `drop_segment` (DOWN). Its floor
+##   carries her all the way, both ways.
+## - W2 carries wood (`wood`): set down at DOWN it pours it into the hopper
+##   (the crane does it).
+##
 ## The node is the rail point under the cart's middle.
 ##
-## State recorded: { "seg": String, "d": float, "v": float, "braked": bool }
-## (see `CartRoll`).
+## State recorded: { "seg": String, "d": float, "v": float, "braked": bool,
+## "lift": String — empty on the rails, else the carrier's object_id or
+## `LIFT_FALL`, "at": Vector2 — where it is, "wood": bool } (see `CartRoll`).
+## `d` jumps when a carrier sets the cart on another segment; `at` never does.
 ##
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
@@ -36,6 +46,10 @@ const RIVET_COLOR := Color("#9aa0a6")
 ## Everything she uses is worn signal yellow (D65): the brake's handle.
 const BRAKE_COLOR := Color("#d9b400")
 const BRAKE_OFF_COLOR := Color("#6b6a62")
+const WOOD_COLOR := Color("#6b4a2a")
+const WOOD_END := Color("#a07a4a")
+## `lift` of a cart falling down the shaft.
+const LIFT_FALL := "fall"
 
 @export var object_id := "cart"
 ## The object_id of the `CartRails` it runs on.
@@ -45,10 +59,16 @@ const BRAKE_OFF_COLOR := Color("#6b6a62")
 @export var segment := ""
 @export var distance := 0.0
 @export var braked := false
+## W2: wood for the hopper in the tub.
+@export var wood := false
+## Where a dropped cart lands: the end of this segment (DOWN).
+@export var drop_segment := ""
 ## Its letter on the side, for the schema look («V», «G», «W2»).
 @export var label := ""
 
 var speed := 0.0
+## The carrier's object_id while lifted (`LIFT_FALL` falling), else empty.
+var lift := ""
 
 var _accel := 0.0
 var _max := 0.0
@@ -58,6 +78,8 @@ var _body := 48.0
 var _deck_h := 12.0
 var _wheel := 10.0
 var _radius := 80.0
+var _fall_accel := 0.5
+var _fall_max := 20.0
 var _deck: AnimatableBody2D
 ## Neighbours found once, after the room is in the tree (its parts never change).
 var _rails_node: CartRails
@@ -84,6 +106,8 @@ func configure(data: Dictionary, time_data: Dictionary) -> void:
 	_deck_h = float(data.get("deck_px", 12))
 	_wheel = float(data.get("wheel_radius_px", 10))
 	_radius = float(data.get("interact_radius_px", 96))
+	_fall_accel = float(data.get("fall_accel_px", 1800)) / (ticks * ticks)
+	_fall_max = float(data.get("fall_max_px", 1500)) / ticks
 
 
 func _ready() -> void:
@@ -96,7 +120,8 @@ func _ready() -> void:
 
 
 func capture_state() -> Dictionary:
-	return {"seg": segment, "d": distance, "v": speed, "braked": braked}
+	return {"seg": segment, "d": distance, "v": speed, "braked": braked,
+		"lift": lift, "at": position, "wood": wood}
 
 
 func restore_state(state: Dictionary) -> void:
@@ -104,10 +129,20 @@ func restore_state(state: Dictionary) -> void:
 	distance = float(state["d"])
 	speed = float(state["v"])
 	braked = bool(state["braked"])
-	_place()
+	lift = str(state.get("lift", ""))
+	wood = bool(state.get("wood", wood))
+	if lift != "":
+		_move_to(state.get("at", position) as Vector2)
+	else:
+		_place()
 
 
 func simulate_tick(_tick: int) -> void:
+	if lift == LIFT_FALL:
+		_fall()
+		return
+	if lift != "":
+		return
 	var rails := _rails()
 	if rails == null or braked:
 		return
@@ -152,20 +187,79 @@ func _limits(rails: Node, seg: String, d: float) -> Array:
 		if stop.holds(seg):
 			limits.append(stop.distance)
 	for other: RailCart in _others:
-		if other.segment == seg and other.distance > d:
+		if other.lift == "" and other.segment == seg and other.distance > d:
 			limits.append(other.distance - (_length + other._length) / 2.0)
 	return limits
 
 
 ## True while the cart rolls (for the look and the sound).
 func is_rolling() -> bool:
-	return speed > 0.0
+	return speed > 0.0 and lift == ""
+
+
+## A carrier (the hook, the pan) holds it at `point`, room px.
+func hold(carrier_id: String, point: Vector2) -> void:
+	lift = carrier_id
+	speed = 0.0
+	_move_to(point)
+
+
+## A carrier sets it down on its rails: `segment` at `d`.
+func put(seg: String, d: float) -> void:
+	lift = ""
+	segment = seg
+	distance = d
+	speed = 0.0
+	_place()
+
+
+## The hook lost its pressure: the cart falls down the shaft.
+func drop() -> void:
+	lift = LIFT_FALL
+	speed = 0.0
+
+
+## It stands still at the end of `seg` on its rails (a station, the pan).
+func stands_at_end(seg: String) -> bool:
+	var rails := _rails()
+	return lift == "" and segment == seg and rails != null and speed == 0.0 \
+		and distance >= rails.track.length(seg) - CartRoll.HOLD_EPS
+
+
+## It stands still at the start of `seg` on its rails (the cradle UP).
+func stands_at_start(seg: String) -> bool:
+	return lift == "" and segment == seg and speed == 0.0 and distance <= CartRoll.HOLD_EPS
+
+
+## Falls down the shaft onto the end of `drop_segment`, or onto a cart
+## standing there.
+func _fall() -> void:
+	var rails := _rails()
+	if rails == null or not rails.track.has(drop_segment):
+		return
+	var length := rails.track.length(drop_segment)
+	var floor_y := rails.track.point_at(drop_segment, length).y
+	var on_cart := false
+	_find_neighbours()
+	for other: RailCart in _others:
+		if other.stands_at_end(drop_segment):
+			floor_y = minf(floor_y, other.position.y - _wheel * 2.0 - other._body)
+			on_cart = true
+	speed = minf(speed + _fall_accel, _fall_max)
+	var y := position.y + speed
+	if y < floor_y:
+		_move_to(Vector2(position.x, y))
+	elif on_cart:
+		speed = 0.0
+		_move_to(Vector2(position.x, floor_y))
+	else:
+		put(drop_segment, length)
 
 
 ## Stone K lies in it.
 func is_heavy() -> bool:
 	_find_neighbours()
-	var stone := _stone if _found else _find(stone_id)
+	var stone := _stone if _stone != null else _find(stone_id)
 	return stone != null and stone.has_method("in_catcher") and bool(stone.call("in_catcher", object_id))
 
 
@@ -195,29 +289,44 @@ func _place() -> void:
 	var rails := _rails()
 	if rails == null or rails.track == null or not rails.track.has(segment):
 		return
-	var at := rails.track.point_at(segment, distance)
-	var look := [braked, distance]
+	_move_to(rails.track.point_at(segment, distance))
+
+
+func _move_to(at: Vector2) -> void:
+	var look := [braked, distance, wood]
 	if at != position:
 		position = at
+		_stone_follows()
+	if _deck != null and _deck.is_inside_tree() and _deck.global_position != global_position:
+		_deck.global_position = global_position
 	if look != _drawn:
 		_drawn = look
 		queue_redraw()
 
 
+## Stone K lying in the tub goes where the tub goes, the same tick.
+func _stone_follows() -> void:
+	if _stone != null and _stone.has_method("follow") and is_heavy():
+		_stone.call("follow")
+
+
 func _rails() -> CartRails:
 	_find_neighbours()
-	return _rails_node if _found else _find(rails_id) as CartRails
+	return _rails_node if _rails_node != null else _find(rails_id) as CartRails
 
 
-## Once the whole room is ready (carts after this one join their group only
-## in their own `_ready`).
+## Kept once the whole room is ready (carts after this one join their group
+## only in their own `_ready`); before that (the prologue runs in the room's
+## last child's `_ready`) looked up again on every call.
 func _find_neighbours() -> void:
-	if _found or not is_inside_tree() or not get_parent().is_node_ready():
+	if _found or not is_inside_tree():
 		return
-	_found = true
+	var room := get_parent()
+	_found = room.is_node_ready()
 	_rails_node = _find(rails_id) as CartRails
 	_stone = _find(stone_id)
-	var room := get_parent()
+	_stops.clear()
+	_others.clear()
 	for node in get_tree().get_nodes_in_group("rail_stop"):
 		if room.is_ancestor_of(node):
 			_stops.append(node)
@@ -251,7 +360,11 @@ func _make_deck() -> void:
 	shape.one_way_collision = true
 	shape.position = Vector2(0.0, -_wheel - _deck_h + 4.0)
 	_deck.add_child(shape)
+	# Its own transform (top level): a synced body only follows changes of its
+	# own position, never its parent's, so `_move_to` moves it explicitly.
+	_deck.top_level = true
 	add_child(_deck)
+	_deck.global_position = global_position
 
 
 func _draw() -> void:
@@ -261,6 +374,11 @@ func _draw() -> void:
 	var tub := PackedVector2Array([Vector2(-half, top), Vector2(half, top), Vector2(half - 10.0, bottom), Vector2(-half + 10.0, bottom)])
 	draw_colored_polygon(tub, TUB_COLOR)
 	draw_rect(Rect2(Vector2(-half + 6.0, top + 4.0), Vector2(_length - 12.0, 6.0)), INNER_COLOR)
+	if wood:
+		for i in 4:
+			var at := Vector2(-half + 22.0 + float(i) * 22.0, top - 6.0 + float(i % 2) * 4.0)
+			draw_line(at + Vector2(-10.0, 0.0), at + Vector2(10.0, 0.0), WOOD_COLOR, 12.0)
+			draw_circle(at + Vector2(10.0, 0.0), 6.0, WOOD_END)
 	draw_line(Vector2(-half, top), Vector2(half, top), RIM_COLOR, 4.0)
 	for x: float in [-half + 8.0, -8.0, half - 22.0]:
 		draw_circle(Vector2(x + 7.0, top + 18.0), 2.5, RIVET_COLOR)

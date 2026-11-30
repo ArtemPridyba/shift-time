@@ -30,8 +30,8 @@ const LAYOUT_FILE := "../tools/level_12_layout.json"
 
 ## Parts that are built (session 2: the current and the water), no markers.
 const BUILT := {
-	"hall": ["C", "Y", "Z", "G", "D2", "H", "U", "B"],
-	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V"],
+	"hall": ["C", "Y", "Z", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E"],
+	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V", "L"],
 }
 ## How high the torch's stand holds it over the floor (as in level 03).
 const TORCH_STAND_PX := 28.0
@@ -111,7 +111,7 @@ func _initialize() -> void:
 	_add_current_and_water(root, parts_data, cell)
 
 	# The way out: the door in the back wall of the platform over the cage's
-	# shaft (it opens when she comes, until the door follows the current).
+	# shaft, open while current goes to it (`Plant.door_fraction`).
 	var exit: ExitZone = (load("res://objects/exit_zone.tscn") as PackedScene).instantiate()
 	exit.size = Vector2(exit_cells.size * cell)
 	exit.position = (Vector2(exit_cells.position) + Vector2(exit_cells.size) / 2.0) * cell
@@ -119,6 +119,7 @@ func _initialize() -> void:
 	var door := ExitDoor.new()
 	door.name = "ExitDoor"
 	door.position = Vector2(0.0, exit.size.y / 2.0)
+	door.follow_path = NodePath("../../Plant")
 	exit.add_child(door)
 	door.owner = root
 
@@ -215,6 +216,8 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 		rain.position = Vector2((float(span[0]) + float(span[1])) / 2.0, float(span[2])) * cell
 		_own(root, rain)
 
+	_add_crane_and_pan(root, parts, cell)
+
 	var torch := Torch.new()
 	torch.name = "Torch"
 	torch.object_id = "torch"
@@ -308,7 +311,7 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 	var places := {
 		"V": ["boiler", _d_at_x(track, "boiler", _rect(boiler["V"]["rect"], cell).get_center().x), true],
 		"G": ["hall_dead_end", track.length("hall_dead_end"), false],
-		"W2": ["boiler", track.length("boiler"), false],
+		"W2": ["hall_to_pan", 0.0, false],
 	}
 	for key: String in places:
 		var place: Array = places[key]
@@ -319,8 +322,57 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 		cart.segment = place[0]
 		cart.distance = place[1]
 		cart.braked = place[2]
+		cart.wood = key == "W2"
+		cart.drop_segment = "boiler"
 		cart.position = track.point_at(cart.segment, cart.distance)
 		_own(root, cart)
+
+
+## Session 4: the crane between UP and DOWN with lever T in the cab, plate
+## D3, pan P and cage L on one rope; after the carts and the plant (the crane
+## moves a cart and takes pressure from C last in a tick, the pan moves its
+## cart).
+func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
+	var hall: Dictionary = parts["hall"]
+	var boiler: Dictionary = parts["boiler"]
+	var rails: Dictionary = parts["rails"]
+	var crane := HoistCrane.new()
+	crane.name = "Crane"
+	crane.object_id = "crane"
+	crane.rails_id = "rails"
+	crane.plant_id = "plant"
+	crane.up_segments = PackedStringArray(["hall_to_pan", "hall_dead_end"])
+	crane.down_segment = "boiler"
+	crane.up_point = _point(rails["hall_to_pan"][0], cell)
+	var boiler_rails: Array = rails["boiler"]
+	crane.down_point = _point(boiler_rails[boiler_rails.size() - 1], cell)
+	crane.top_y = 2.6 * cell
+	var t: Array = hall["T"]["rect"]
+	crane.lever_point = Vector2((float(t[0]) + float(t[2]) / 2.0) * cell, (float(t[1]) + float(t[3])) * cell)
+	_own(root, crane)
+
+	var d3 := WeightPlate.new()
+	d3.name = "PlateD3"
+	d3.object_id = "D3"
+	var d3_rect: Array = hall["D3"]["rect"]
+	d3.position = Vector2((float(d3_rect[0]) + float(d3_rect[2]) / 2.0) * cell, (float(d3_rect[1]) + float(d3_rect[3])) * cell)
+	d3.width = float(d3_rect[2]) * cell
+	_own(root, d3)
+
+	var pan := PanLift.new()
+	pan.name = "PanLift"
+	pan.object_id = "P"
+	pan.plate_id = "D3"
+	pan.rails_id = "rails"
+	pan.pan_segment = "hall_to_pan"
+	var p_rect: Array = hall["P"]["rect"]
+	pan.pan_rect = Rect2(float(p_rect[0]) * cell, float(p_rect[1]) * cell, float(p_rect[2]) * cell, 0.0)
+	var l_rect: Array = boiler["L"]["rect"]
+	var cage_floor := float(l_rect[1]) + float(l_rect[3])
+	pan.cage_rect = Rect2(float(l_rect[0]) * cell, cage_floor * cell, float(l_rect[2]) * cell, 0.0)
+	pan.travel_px = (cage_floor - float(p_rect[1])) * cell
+	pan.pulley_rect = _rect(hall["pulley"]["rect"], cell)
+	_own(root, pan)
 
 
 ## How far along `segment` its line comes to `x` (the segments run one way
