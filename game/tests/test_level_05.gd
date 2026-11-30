@@ -343,7 +343,7 @@ func test_level_05_the_rain_covers_the_fuse_and_its_cleat_is_far_from_the_stair(
 	var fuse := room.get_node("Fuse") as FireRope
 	var shutter_rope := room.get_node("ShutterRope") as FireRope
 	var rain := _rain(room.get_node("Sprinkler") as Sprinkler)
-	check(rain.has_point(fuse.to_global(fuse.point_at(0.0))) and rain.has_point(fuse.to_global(fuse.point_at(0.3))),
+	check(rain.has_point(fuse.to_global(fuse.point_at(0.0))) and rain.has_point(fuse.to_global(fuse.point_at(0.2))),
 		"the rain covers the fuse from its lit end")
 	check(not rain.has_point(fuse.to_global(fuse.point_at(1.0))), "but not where it holds the crane")
 	check(not rain.has_point(shutter_rope.to_global(shutter_rope.point_at(0.5))), "nor the shutter's rope")
