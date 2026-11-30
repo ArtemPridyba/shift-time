@@ -474,6 +474,13 @@ PIECES = {
     "switch_blade": {"make": "piece", "src": P04, "px_box": (2152, 623, 2678, 710), "fit": {"width": 88}},
     "cart_tub": {"make": "piece", "src": P04, "px_box": (1338, 842, 1807, 1105), "fit": {"width": 100}},
     "cart_wheel": {"make": "piece", "src": P04, "px_box": (1860, 881, 2095, 1116), "fit": {"longest": 22}},
+    # The hoist: trolley on the beam (its rollers turn over the painted ones),
+    # the chain from its lug and the hook block that holds the tub's slings.
+    "hoist_trolley": {"make": "piece", "src": P04, "px_box": (2195, 820, 2423, 1008), "fit": {"width": 40}},
+    "hoist_roller": {"make": "piece", "src": P04, "px_box": (2160, 1025, 2290, 1155), "fit": {"longest": 14}},
+    "hoist_chain": {"make": "strip", "src": P04, "px_box": (606, 340, 656, 1022), "axis": 0, "cross": 7,
+                    "trim": (0.02, 0.98), "period": (0.45, 0.55)},
+    "hoist_hook": {"make": "piece", "src": P04, "px_box": (2522, 814, 2660, 1157), "fit": {"height": 44}},
 }
 
 
