@@ -10,6 +10,10 @@ extends Node2D
 ## in the way, so she bumps into it; the world waits rather than bring it down
 ## onto her (`blocks_player_at`).
 ##
+## A gate may stand flat on the back wall over the exit door instead (level 05
+## В1, `solid` off): then it has no body and the door follows it
+## (`ExitDoor.follow_path`, `door_fraction`): the door opens as it flies up.
+##
 ## The node is the room's origin; `gate_rect` is the gate standing on the
 ## floor, in the parent's pixels.
 ##
@@ -32,6 +36,8 @@ const WEIGHT := Color("#2b2d31")
 @export var rope_id := "rope"
 ## The gate standing on the floor, parent px.
 @export var gate_rect := Rect2()
+## False: a shutter on the back wall over the exit door, no body (level 05 В1).
+@export var solid := true
 ## How far it flies up once free, px.
 @export var rise_px := 192.0
 
@@ -51,6 +57,10 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group("temporal")
 	add_to_group("world_clock")
+	_was_open = is_open()
+	if not solid:
+		_changed()
+		return
 	_body = StaticBody2D.new()
 	_shape = CollisionShape2D.new()
 	var box := RectangleShape2D.new()
@@ -96,7 +106,7 @@ func on_world_tick(_tick: int, _recorded: bool) -> void:
 
 ## The gate coming down onto her would crush her: the world waits.
 func blocks_player_at(state: Dictionary, player_rect: Rect2) -> bool:
-	if not player_rect.has_area():
+	if not solid or not player_rect.has_area():
 		return false
 	return rect_at(int(state["fall"])).grow(-2.0).intersects(player_rect)
 
@@ -120,6 +130,12 @@ func rect_at(at: int) -> Rect2:
 
 func is_open() -> bool:
 	return fall >= _fall_ticks
+
+
+## How far the exit door behind the shutter has opened, 0 … 1: it follows the
+## shutter up (`ExitDoor.follow_path`).
+func door_fraction() -> float:
+	return risen()
 
 
 func _changed() -> void:
