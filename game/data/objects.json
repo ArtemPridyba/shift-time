@@ -169,6 +169,17 @@
     "_about": "Stone K of level 10 v3: it falls from its burnt rope in fall_seconds (world clock).",
     "fall_seconds": 0.5
   },
+  "rail_cart": {
+    "_about": "The recorded carts of level 10 v3 (RailCart, CartRoll; card docs/levels/05_new.md): downhill they speed up by accel_px (px/s²) up to max_speed_px (px/s), on the flat they slow by friction_px (px/s²); seconds of the world clock (D96). V let go in the prologue reaches D1 in about 3.5 s, so it catches K if let go up to about τ 3.6 (the card's window τ 0–3). The tub: length_px long, body_px high over wheels of wheel_radius_px; her floor in it deck_px over the axles. E within interact_radius_px of a braked cart lets its brake go.",
+    "accel_px": 300,
+    "max_speed_px": 400,
+    "friction_px": 400,
+    "length_px": 112,
+    "body_px": 48,
+    "deck_px": 12,
+    "wheel_radius_px": 10,
+    "interact_radius_px": 96
+  },
   "exit_zone": {
     "delay_seconds": 0.6
   }

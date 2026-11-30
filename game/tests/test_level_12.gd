@@ -4,7 +4,8 @@ extends RefCounted
 ## the two floors, the history of the whole level, the heights and gaps that
 ## keep the floors apart and the door's platform out of reach («Как
 ## проверить», «Раскладка»), and the step off a moving platform without its
-## speed, in the whole game. Session 2: the current and the water.
+## speed, in the whole game. Session 2: the current and the water. Session 3:
+## the recorded carts (V, G, W2), their rails, stops, switch H, D2, barrier B.
 
 const LEVEL_PATH := "res://levels/level_12.tscn"
 const LEVEL_ID := "level_12"
@@ -321,6 +322,222 @@ func test_weight_plate_takes_her_step() -> void:
 	plate.simulate_tick(1)
 	check(not plate.pressed, "she steps off at the head: it rises")
 	plate.free()
+
+
+## `CartRoll`: downhill a cart speeds up to its top speed, on the flat it
+## slows; it stops dead at a limit and at its buffer; braked it stands; at the
+## cradle it takes the switch's segment.
+func test_cart_roll_rules() -> void:
+	var track := RailTrack.from_data([
+		{"id": "down", "points": [[1000, 0], [500, 50], [0, 50]], "end": {"kind": "stop", "stop": "station"}},
+		{"id": "left", "points": [[2000, 0], [1500, 10]], "end": {"kind": "stop", "stop": "dead_end"}},
+		{"id": "right", "points": [[2000, 0], [2500, 10]], "end": {"kind": "stop", "stop": "station"}},
+	])
+	check(track.problems().is_empty(), "the test track is valid: %s" % [track.problems()])
+	var state := {"seg": "down", "d": 0.0, "v": 0.0, "braked": true}
+	check(CartRoll.step(track, state, 1.0, 5.0, 0.5, INF)["d"] == 0.0, "a braked cart stands")
+	state["braked"] = false
+	var speeds: Array = []
+	for i in 10:
+		state = CartRoll.step(track, state, 1.0, 5.0, 0.5, INF)
+		speeds.append(state["v"])
+	check(speeds[0] == 1.0 and speeds[9] == 5.0, "downhill it speeds up to its top speed (%s)" % [speeds])
+	state["d"] = 600.0
+	var v := float(state["v"])
+	state = CartRoll.step(track, state, 1.0, 5.0, 0.5, INF)
+	check(float(state["v"]) < v, "on the flat it slows")
+	state = {"seg": "down", "d": 100.0, "v": 5.0, "braked": false}
+	state = CartRoll.step(track, state, 1.0, 5.0, 0.5, 103.0)
+	check(state["d"] == 103.0 and state["v"] == 0.0, "it stops dead at a limit")
+	state = CartRoll.step(track, state, 1.0, 5.0, 0.5, CartRoll.nearest_limit(103.0, [103.0, 400.0]))
+	check(state["d"] == 103.0, "and stays held while the limit stays")
+	check(CartRoll.nearest_limit(103.0, [50.0, 400.0]) == 400.0, "a limit behind it does not hold it")
+	state = {"seg": "down", "d": track.length("down") - 1.0, "v": 5.0, "braked": false}
+	state = CartRoll.step(track, state, 1.0, 5.0, 0.5, INF)
+	check(is_equal_approx(float(state["d"]), track.length("down")) and state["v"] == 0.0, "it stops at its buffer")
+	var up := {"seg": "right", "d": 0.0, "v": 0.0, "braked": false}
+	check(CartRoll.at_fork(up, "right", "left", true)["seg"] == "left", "a thrown switch tips the cradle into the side segment")
+	check(CartRoll.at_fork(up, "right", "left", false)["seg"] == "right", "otherwise into the main one")
+	up["d"] = 30.0
+	check(CartRoll.at_fork(up, "right", "left", true)["seg"] == "right", "a cart past the cradle keeps its segment")
+
+
+func test_rail_cart_data_is_checked() -> void:
+	var time_data := Content.time()
+	check(Content.validate_objects(Content.objects(), time_data).is_empty(), "objects.json is valid with the carts")
+	for bad: Dictionary in [{"max_speed_px": 5000}, {"deck_px": 60}, {"accel_px": 0}]:
+		var data := Content.objects().duplicate(true)
+		(data["rail_cart"] as Dictionary).merge(bad, true)
+		check(not Content.validate_objects(data, time_data).is_empty(), "a broken cart number is caught: %s" % bad)
+
+
+## The carts as the room loads: V braked on the lower rails right of D1, W2 on
+## DOWN, G at the dead end of the store; U shut, H to the pan.
+func test_level_12_carts_stand_as_the_card_says() -> void:
+	var room := await _load()
+	var v: RailCart = room.get_node("CartV")
+	var g: RailCart = room.get_node("CartG")
+	var w2: RailCart = room.get_node("CartW2")
+	var d1: WeightPlate = room.get_node("PlateD1")
+	check(v.braked and v.segment == "boiler" and v.position.x > d1.position.x + 10.0 * CELL, "V stands braked down on the right")
+	check(v.position.y < w2.position.y, "the lower rails run downhill from V to DOWN")
+	check(w2.segment == "boiler" and is_equal_approx(w2.distance, (room.get_node("Rails") as CartRails).track.length("boiler")), "W2 stands on DOWN, at the buffer")
+	check(g.segment == "hall_dead_end" and g.position.y < HALL_LAST_ROW * CELL + 2.0 * CELL, "G stands at the dead end of the store")
+	check(not (room.get_node("LeverU") as Lever).on and not (room.get_node("LeverH") as Lever).on, "U holds, H points to the pan")
+	await _ticks(60)
+	check(v.distance == float(v.capture_state()["d"]) and not v.is_rolling() and w2.distance == float(w2.capture_state()["d"]), "nothing rolls by itself")
+	await _free(room)
+
+
+## «Находка 1 — камень в вагонетку»: V let go in the prologue while K still
+## hangs rolls under R onto D1 and stops at U; K falls into V, the standpipe
+## holds, the furnace burns, the valve is open. Let go late, K breaks the
+## standpipe first.
+func test_level_12_v_let_go_in_the_prologue_catches_k() -> void:
+	var per_second := Content.world_ticks_per_second(Content.time())
+	for case: Array in [[3.0, true], [4.2, false]]:
+		var room := await _load()
+		var room_time: RoomTime = room.get_node("RoomTime")
+		var v: RailCart = room.get_node("CartV")
+		var stone: HangingStone = room.get_node("StoneK")
+		var plant: Plant = room.get_node("Plant")
+		var head := room_time.cursor()
+		while room_time.world.timeline.world_tick() > int(float(case[0]) * per_second):
+			room_time.world.tick(TimeWorld.BACKWARD, room_time.temporal_objects())
+		check(stone.is_hanging() and v.braked, "τ %.1f: K hangs, V is braked" % case[0])
+		var in_reach := v.interaction_candidate()
+		check(float(in_reach["radius"]) > 0.0, "a braked V is an interaction point")
+		check(v.get_interaction_change([]) == [{"id": "V", "state": {"braked": false}}], "E lets its brake go")
+		room_time.apply_change("V", {"braked": false})
+		check(room_time.cursor() == room_time.world.timeline.head(), "letting V go in the past cuts the history there")
+		await _ticks(head + 60)
+		if case[1]:
+			var d1: WeightPlate = room.get_node("PlateD1")
+			check(stone.in_catcher("V") and v.is_heavy(), "τ %.1f: K falls into V" % case[0])
+			check(not v.is_rolling() and absf(v.position.x - (room.get_node("StopU") as RailStop).position.x - 56.0) < 2.0, "V stands against stop U")
+			check(d1.pressed and plant.pipe and plant.fire and plant.to_c, "heavy V on D1: the valve is open, the standpipe is whole, the furnace burns")
+			check(float(v.interaction_candidate()["radius"]) < 0.0, "a free V offers nothing more")
+		else:
+			check(stone.on_joint() and not plant.pipe, "τ %.1f: too late, K broke the standpipe" % case[0])
+		await _free(room)
+
+
+## Lever U drops stop U: V with K leaves D1 for DOWN (behind W2 while W2 is
+## still there); the valve shuts. Under Shift it all comes back; let go, the replay rolls it
+## again (rule «A»).
+func test_level_12_lever_u_sends_v_down() -> void:
+	var room := await _load_with_k_in_v()
+	var room_time: RoomTime = room.get_node("RoomTime")
+	var v: RailCart = room.get_node("CartV")
+	var w2: RailCart = room.get_node("CartW2")
+	var d1: WeightPlate = room.get_node("PlateD1")
+	var stone: HangingStone = room.get_node("StoneK")
+	var on_d1 := v.position
+	room_time.apply_change("U", {"on": true})
+	await _ticks(180)
+	check(not v.is_rolling() and is_equal_approx(v.distance, w2.distance - 112.0), "W2 still on DOWN: V stops against it (%.1f, %.1f)" % [v.distance, w2.distance])
+	check(d1.pressed, "half on D1 behind W2, V still keeps the valve open")
+	# The crane takes W2 up (session 4): here it is put on the cradle UP.
+	w2.restore_state({"seg": "hall_to_pan", "d": 0.0, "v": 0.0, "braked": false})
+	await _ticks(180)
+	var length := (room.get_node("Rails") as CartRails).track.length("boiler")
+	check(not v.is_rolling() and is_equal_approx(v.distance, length), "DOWN free: V rolls onto it, to the buffer")
+	check(not d1.pressed and not (room.get_node("Plant") as Plant).to_c, "D1 rises: the valve shuts")
+	check(stone.in_catcher("V") and stone.position.distance_to(v.stone_point()) < 1.0, "K rides in V")
+	var stop_u: RailStop = room.get_node("StopU")
+	check(stop_u.is_open() and not stop_u.holds("boiler"), "the stop is down")
+	var down := v.position
+	Input.action_press("rewind")
+	var guard := 0
+	while v.position.x < on_d1.x - 1.0 and guard < 600:
+		await _tree.physics_frame
+		guard += 1
+	# It stood on D1 a while before U: rewind a little into that.
+	await _ticks(10)
+	check(v.position.distance_to(on_d1) < 1.0 and d1.pressed and not stop_u.is_open(), "under Shift V rolls back up onto D1 and U rises (%s)" % v.position)
+	Input.action_release("rewind")
+	await _ticks(600)
+	check(v.position.distance_to(down) < 1.0, "let go, the replay takes it down again (rule «A»)")
+	await _free(room)
+
+
+## Switch H and plate D2 at the cradle UP: a cart stands on UP until D2 is
+## pressed; then it rolls the way H tips it: to the pan (stopped by whole
+## barrier B, through it once burnt) or into the dead end against G.
+func test_level_12_switch_h_and_d2_send_a_cart_from_up() -> void:
+	for into_dead_end: bool in [false, true]:
+		var room := await _load()
+		var room_time: RoomTime = room.get_node("RoomTime")
+		var w2: RailCart = room.get_node("CartW2")
+		var g: RailCart = room.get_node("CartG")
+		var barrier: WoodZone = room.get_node("BarrierB")
+		var rails: CartRails = room.get_node("Rails")
+		w2.restore_state({"seg": "hall_to_pan", "d": 0.0, "v": 0.0, "braked": false})
+		if into_dead_end:
+			room_time.apply_change("H", {"on": true})
+		await _ticks(60)
+		check(w2.distance == 0.0, "the cart waits on UP while D2 is empty")
+		await _stand_on(room, "PlateD2", 30)
+		_put_player_away(room)
+		await _ticks(300)
+		if into_dead_end:
+			check(w2.segment == "hall_dead_end" and is_equal_approx(w2.distance, g.distance - 112.0), "H thrown: into the dead end, against G")
+		else:
+			var stop_b: RailStop = room.get_node("StopB")
+			check(w2.segment == "hall_to_pan" and is_equal_approx(w2.distance, stop_b.distance), "to the pan: the whole barrier B stops it")
+			room_time.apply_change("B", {"phase": WoodBurn.Phase.BURNT, "burn": 0, "doused": -1, "burnt": room_time.world_tick()})
+			await _ticks(240)
+			check(is_equal_approx(w2.distance, rails.track.length("hall_to_pan")) and barrier.burn.phase == WoodBurn.Phase.BURNT, "B burnt: it rolls on onto the pan")
+		await _free(room)
+
+
+## «Факел в руках»: a burning torch in the hands sets barrier B burning (a
+## touch, also in the past), and burning B lights an out torch again.
+func test_level_12_torch_burns_barrier_b() -> void:
+	var room := await _load()
+	var room_time: RoomTime = room.get_node("RoomTime")
+	var barrier: WoodZone = room.get_node("BarrierB")
+	var torch: Torch = room.get_node("Torch")
+	torch.held = true
+	torch.mounted = false
+	torch.lit = true
+	torch.position = barrier.position + Vector2(-40.0, 20.0)
+	torch.sense(room_time, 1, Rect2())
+	check(barrier.burn.phase == WoodBurn.Phase.BURNING, "the torch sets B burning")
+	torch.lit = false
+	torch.sense(room_time, 1, Rect2())
+	check(torch.lit, "burning B lights the torch again")
+	torch.held = false
+	await _free(room)
+
+
+## After the prologue with V let go at τ 2: K lies in V on D1.
+func _load_with_k_in_v() -> Node:
+	var room := await _load()
+	var room_time: RoomTime = room.get_node("RoomTime")
+	var head := room_time.cursor()
+	while room_time.world.timeline.world_tick() > int(2.0 * Content.world_ticks_per_second(Content.time())):
+		room_time.world.tick(TimeWorld.BACKWARD, room_time.temporal_objects())
+	room_time.apply_change("V", {"braked": false})
+	await _ticks(head + 30)
+	return room
+
+
+## She stands still on plate `plate_name` for `count` ticks.
+func _stand_on(room: Node, plate_name: String, count: int) -> void:
+	var player: CharacterBody2D = room.get_node("Player")
+	var plate: WeightPlate = room.get_node(plate_name)
+	for i in count:
+		player.position = plate.position
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+
+
+## Off every plate, back in the cage.
+func _put_player_away(room: Node) -> void:
+	var player: CharacterBody2D = room.get_node("Player")
+	player.position = (room.get_node("SpawnPoint") as Marker2D).position
+	player.velocity = Vector2.ZERO
 
 
 func _load_with_catcher() -> Node:

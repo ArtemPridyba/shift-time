@@ -104,6 +104,7 @@ const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
 ## The shop's current and water of level 10 v3 (`PlantRules`) and its stone K.
 const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction"]
 const STONE_KEYS: Array[String] = ["fall_seconds"]
+const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px"]
 const WINCH_RAMP_KEYS: Array[String] = ["thickness_px"]
 const CAGE_KEYS: Array[String] = ["rise_seconds", "floor_px", "bars_px"]
 ## The poses of a winch ramp's schedule (`objects.<id>.keys`, level 03).
@@ -692,7 +693,7 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 	# 10000 is Water.LEVEL_MAX (core/ does not refer to objects/).
 	if 10000.0 / (float(data["water"]["full_seconds"]) * ticks) > max_step:
 		errors.append("objects.json: 'water.full_seconds' is too short: the level would jump more than max_state_step per tick")
-	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS]]:
+	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS], ["rail_cart", RAIL_CART_KEYS]]:
 		var isec := interact_section as Array
 		var isec_name: String = isec[0]
 		var ientry: Variant = data.get(isec_name)
@@ -707,6 +708,11 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			errors.append("objects.json: 'shutter.move_seconds' is too short: the shutter would jump more than max_state_step per tick")
 		if 1000.0 / (float(data["rail_switch"]["move_seconds"]) * ticks) > max_step:
 			errors.append("objects.json: 'rail_switch.move_seconds' is too short: the blade would jump more than max_state_step per tick")
+		var rail_cart: Dictionary = data["rail_cart"]
+		if float(rail_cart["max_speed_px"]) / ticks > max_step:
+			errors.append("objects.json: 'rail_cart.max_speed_px' is too fast: a cart would jump more than max_state_step per tick")
+		if float(rail_cart["deck_px"]) >= float(rail_cart["body_px"]):
+			errors.append("objects.json: 'rail_cart.deck_px' must be below 'body_px': her floor is inside the tub")
 		var cart: Dictionary = data["minecart"]
 		if float(cart["seat_px"]) > float(cart["length_px"]) / 2.0 - 16.0:
 			errors.append("objects.json: 'minecart.seat_px' puts her seat past the back of the tub")
