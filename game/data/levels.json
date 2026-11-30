@@ -576,5 +576,38 @@
 			}
 		},
 		"title": "10 Partner"
+	},
+	{
+		"id": "level_12", "scene": "res://levels/level_12.tscn", "listed": false,
+		"prelude_seconds": 0.5, "intro_seconds": 0.6, "fatal_fall_cells": 5, "history_seconds": 300,
+		"world": {
+			"_about": "Level 10 «Partner» v3 «Пуск» (D244) in the Night shop, 52x34 cells (layout in tools/level_12_layout.json): the crane's hall (rows 2-14) over the boiler room (rows 17-30). Lamps 0-4 hang from the boiler room's ceiling (row 17): by sump A, by furnace F, by rope R, over the lower rails, by S and cage L; lamps 5-10 from the roof: by the cab, over UP, by fork Y, by barrier B, over pan P, by door E.",
+			"ceiling": 2,
+			"back": [
+				{ "kind": "truss", "rect": [1, 2, 42, 0.5] },
+				{ "kind": "column", "rect": [26.35, 2, 0.3, 13] },
+				{ "kind": "column", "rect": [26.35, 17, 0.3, 14] },
+				{ "kind": "window", "rect": [34.4, 4.0, 1.15, 2.6] }
+			],
+			"front": [],
+			"lamps": [
+				{ "x": 4, "ceiling": 17, "drop": 2.4, "radius_px": 380 },
+				{ "x": 10, "ceiling": 17, "drop": 2.0, "radius_px": 380 },
+				{ "x": 18, "ceiling": 17, "drop": 1.2, "radius_px": 380 },
+				{ "x": 30, "ceiling": 17, "drop": 2.4, "radius_px": 420 },
+				{ "x": 44, "ceiling": 17, "drop": 2.4, "radius_px": 380 },
+				{ "x": 3, "drop": 3.2, "radius_px": 380 },
+				{ "x": 14, "drop": 3.2, "radius_px": 380 },
+				{ "x": 22, "drop": 3.2, "radius_px": 420 },
+				{ "x": 33, "drop": 3.2, "radius_px": 420 },
+				{ "x": 41, "drop": 3.2, "radius_px": 380 },
+				{ "x": 48, "drop": 3.2, "radius_px": 380 }
+			],
+			"ground": {
+				"concrete": [[0, 15, 12, 2], [16, 15, 23, 2], [43, 15, 2, 2], [49, 15, 3, 2], [0, 32, 52, 2], [0, 31, 1, 1], [7, 31, 5, 1], [16, 31, 36, 1], [43, 2, 2, 13], [0, 2, 1, 15], [51, 2, 1, 29], [0, 17, 1, 14]],
+				"roof": [[0, 0, 52, 2]]
+			}
+		},
+		"title": "10 Partner v3"
 	}
 ]

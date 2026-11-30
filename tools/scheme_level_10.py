@@ -1,4 +1,4 @@
-"""Draws the scheme of level 10 «Partner» v2 (D233): python3 tools/scheme_level_10.py docs/levels/05_new.png"""
+"""Draws the scheme of level 10 «Partner» v2 (D233): python3 tools/scheme_level_10.py docs/levels/05_new_v2.png"""
 import math
 import sys
 from PIL import Image, ImageDraw, ImageFont
