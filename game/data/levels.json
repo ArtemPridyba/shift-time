@@ -285,67 +285,200 @@
 		"history_seconds": 120,
 		"intro_seconds": 0.6,
 		"collapse": {
-			"_about": "Level 05, 30x28 cells (card docs/levels/05.md, scheme В2 «the climb», D259, reworked D263; CollapsePlan). As she comes in the main bursts (quake_seconds after the room's start) and the hall shakes, unless the valve on the middle tier was shut before (Collapse.quake_valve_id: the clock stands while it is shut before the quake). The pieces are act 1: the old walkway, a stair from the middle tier to the crane's load; 'second' after the burst each falls into the left half of the hall, clear of the float. objects.tank fills the tank hall from start_seconds in full_seconds while the valve is open (the water comes after the walkway is down, so nothing falls on her as she rides the float). The crane waits on its brake at the top left, held by the fuse (objects.fuse); the tick the fuse has burnt through it sets off (delay_seconds) along its rail to the buffer by the exit ledge. Its lamps (crane.lamps) fall as it passes. Act 3 begins at its arrival (blast_way 1): the explosion by the buffer (blast) burns the shutter's rope, and fall_second later the crane falls into the pit. No slow part (tempo 1).",
+			"_about": "Level 05, 30x28 cells (card docs/levels/05.md, scheme В3 «the counterweight», D268; CollapsePlan, no crane: Collapse.has_crane off). The old walkway over the chasm between the middle tier and the east tier: act 1, the cistern bursts quake_seconds after the room's start, the hall shakes and 'second' after it each piece falls straight down into the pit. Under Shift it flies back up: she crosses it only in the past. crane and slow are unused here (the level's crane is a BallastCrane: objects.pump_t sends the hall's water into its bucket fast, so she cannot open the valve and reach the cage before it is gone; objects.pump_s is the burst cistern running into the hall; the water is one).",
+			"crane": {"pedal": false, "delay_seconds": 0.2, "speed": 320, "blast_way": 1.0, "lamps": [], "lamp_lead_px": 64, "lamp_to_row": 15.0, "sag_seconds": 1.0, "sag_px": 0, "tilt_degrees": 0, "falls": false, "fall_second": 3.5, "fall_seconds": 1.0},
+			"slow": {"from_seconds": 0.0, "ease_seconds": 0.5, "tempo": 1.0, "hold_seconds": 0.0, "heroine_tempo": 1.0},
 			"quake_seconds": 0.3,
 			"pieces": [
-				{"act": 1, "second": 0.0, "fall_seconds": 0.7},
-				{"act": 1, "second": 0.12, "fall_seconds": 0.7},
-				{"act": 1, "second": 0.24, "fall_seconds": 0.7},
-				{"act": 1, "second": 0.36, "fall_seconds": 0.7}
-			],
-			"lamps": [],
-			"crane": {
-				"pedal": false,
-				"delay_seconds": 0.2,
-				"speed": 320,
-				"blast_way": 1.0,
-				"lamps": [1, 2],
-				"lamp_lead_px": 64,
-				"lamp_to_row": 15.0,
-				"sag_seconds": 1.0,
-				"sag_px": 12,
-				"tilt_degrees": 3,
-				"falls": true,
-				"fall_second": 3.5,
-				"fall_seconds": 1.0
-			},
-			"slow": { "from_seconds": 0.0, "ease_seconds": 0.5, "tempo": 1.0, "hold_seconds": 0.0, "heroine_tempo": 1.0 },
-			"blast": { "at": [24.6, 7.2], "seconds": 2.4, "radius_px": 600, "energy": 2.5, "color": "#ff8a3a" }
+				{
+					"act": 1,
+					"second": 0.0,
+					"fall_seconds": 0.7
+				},
+				{
+					"act": 1,
+					"second": 0.1,
+					"fall_seconds": 0.7
+				},
+				{
+					"act": 1,
+					"second": 0.2,
+					"fall_seconds": 0.7
+				}
+			]
 		},
 		"objects": {
-			"fuse": { "burn_seconds": 2.0 },
-			"shutter_rope": { "ember_seconds": 0.35, "burn_seconds": 0.4 },
-			"shutter": { "fall_seconds": 0.8 },
-			"tank": { "start_seconds": 1.0, "full_seconds": 4.0, "lifts_player": false },
-			"sprinkler": { "rain_seconds": 5, "spin_up_seconds": 0.42 }
+			"hall": {
+				"lifts_player": false
+			},
+			"cistern": {
+				"lifts_player": false
+			},
+			"bucket": {
+				"lifts_player": false
+			},
+			"pump_s": {
+				"full_seconds": 4.0
+			},
+			"pump_t": {
+				"full_seconds": 1.6
+			},
+			"gate": {
+				"fall_seconds": 0.8
+			}
 		},
 		"world": {
-			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), 30x28 cells, the roof down to row 5: the tank hall at the bottom left (columns 1-13, floor on row 25, brim on row 15) with the entrance ledge at its left (columns 1-4, top on row 14, over the full hall) and the float in its right half; the middle tier (columns 14-21, floor on row 15) with the valve on the main by its brim, the housing step, the burner and the fuse's cleat under the rain; the main from the valve up to the roof, left along it and down the left wall to where it bursts; the pit open to the bottom (columns 22-24); the exit ledge at the top right (columns 25-29, floor on row 8); the crane's rail under the roof (row 6). Lamps: 0 over the entrance, 1 over the walkway's stair and 2 over the burner and the cleat (the crane knocks both down as it passes), 3 over the crane's brake, 4 over the door. camera_zoom 1: one screen wide, the camera follows her up and down.",
+			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), 30x28 cells, the roof down to row 5: the cistern on its shelf at the top left (columns 1-4, shelf on row 9) over the entrance ledge (columns 1-4, top on row 14); the tank hall under it (columns 5-11, floor on row 25, brim on row 15) with the float; the middle tier (columns 12-17, floor on row 15) with the burner; the chasm (columns 18-21) open to the bottom, the walkway over it on row 15 and the crane's bucket over it under the roof; the east tier (columns 22-29, floor on row 15) with the crane's cage, the gate on its rope and the valve of pump T; the exit shelf (columns 25-29, top on row 8) with the door. Lamps: 0 over the entrance, 1 over the float, 2 over the burner, 3 over the cage and the gate, 4 over the door.",
 			"ceiling": 5,
 			"back": [
-				{ "kind": "window", "rect": [8.0, 16.5, 1.15, 2.6] },
-				{ "kind": "window", "rect": [17.5, 7.5, 1.15, 2.6] },
-				{ "kind": "column", "rect": [16.4, 5, 0.3, 9] },
-				{ "kind": "soot", "rect": [24.0, 5.4, 1.8, 0.9] },
-				{ "kind": "rust", "rect": [6.0, 21.0, 1.3, 0.8] },
-				{ "kind": "cracks", "rect": [9.5, 5.0, 1.6, 0.8] },
-				{ "kind": "cracks", "rect": [16.0, 5.0, 1.4, 0.7] },
-				{ "kind": "stain", "rect": [11.4, 21.2, 1.3, 0.9] },
-				{ "kind": "pipe", "rect": [27.6, 9, 0.18, 6] },
-				{ "kind": "pipe", "rect": [0.42, 5.22, 14.1, 0.18] },
-				{ "kind": "pipe", "rect": [0.42, 5.3, 0.18, 9.4] }
+				{
+					"kind": "window",
+					"rect": [
+						8.0,
+						17.5,
+						1.15,
+						2.6
+					]
+				},
+				{
+					"kind": "window",
+					"rect": [
+						14.5,
+						7.5,
+						1.15,
+						2.6
+					]
+				},
+				{
+					"kind": "column",
+					"rect": [
+						11.6,
+						5,
+						0.3,
+						10
+					]
+				},
+				{
+					"kind": "soot",
+					"rect": [
+						24.0,
+						5.4,
+						1.8,
+						0.9
+					]
+				},
+				{
+					"kind": "rust",
+					"rect": [
+						6.0,
+						21.0,
+						1.3,
+						0.8
+					]
+				},
+				{
+					"kind": "cracks",
+					"rect": [
+						9.5,
+						5.0,
+						1.6,
+						0.8
+					]
+				},
+				{
+					"kind": "stain",
+					"rect": [
+						23.0,
+						12.0,
+						1.3,
+						0.9
+					]
+				},
+				{
+					"kind": "pipe",
+					"rect": [
+						16.5,
+						9,
+						0.18,
+						6
+					]
+				}
 			],
 			"front": [],
 			"lamps": [
-				{ "x": 0.7, "drop": 7.0, "radius_px": 480 },
-				{ "x": 9.5, "drop": 3.5, "radius_px": 520 },
-				{ "x": 18.5, "drop": 5.5, "radius_px": 420 },
-				{ "x": 1.0, "drop": 0.6, "radius_px": 340 },
-				{ "x": 27.4, "drop": 0.4, "radius_px": 380 }
+				{
+					"x": 2.6,
+					"drop": 5.6,
+					"radius_px": 420
+				},
+				{
+					"x": 9.0,
+					"drop": 4.5,
+					"radius_px": 520
+				},
+				{
+					"x": 15.0,
+					"drop": 5.0,
+					"radius_px": 420
+				},
+				{
+					"x": 24.4,
+					"drop": 2.0,
+					"radius_px": 480
+				},
+				{
+					"x": 27.4,
+					"drop": 0.4,
+					"radius_px": 380
+				}
 			],
 			"ground": {
-				"concrete": [[0, 25, 22, 3], [1, 14, 4, 11], [14, 15, 8, 10], [25, 8, 5, 20]],
-				"roof": [[0, 0, 30, 5]]
+				"concrete": [
+					[
+						0,
+						25,
+						18,
+						3
+					],
+					[
+						1,
+						9,
+						4,
+						1
+					],
+					[
+						1,
+						14,
+						4,
+						11
+					],
+					[
+						12,
+						15,
+						6,
+						10
+					],
+					[
+						22,
+						15,
+						8,
+						13
+					],
+					[
+						25,
+						8,
+						5,
+						2
+					]
+				],
+				"roof": [
+					[
+						0,
+						0,
+						30,
+						5
+					]
+				]
 			}
 		},
 		"title": "05 Crane"

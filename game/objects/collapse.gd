@@ -79,11 +79,9 @@ signal opened
 ## step onto the crane starts nothing. Empty: the crane sets off by
 ## `crane.start_seconds` or on her step (D215).
 @export var start_rope_id := ""
-## A valve (`Lever` object_id) on the main whose burst is act 1's quake (level
-## 05, D263): while it is shut before the quake the clock stands, so the main
-## never bursts and act 1's pieces keep hanging; opened, the clock runs on.
-## Empty: act 1 comes by `quake_seconds` whatever happens.
-@export var quake_valve_id := ""
+## False: no crane at all (level 05 В3, D268: the walkway alone), no body,
+## no rail, nothing drawn of it, and a step anywhere starts nothing.
+@export var has_crane := true
 
 var clock := 0
 var ride := -1
@@ -132,7 +130,8 @@ func _ready() -> void:
 	for k in pieces.size():
 		_bodies.append(_body(pieces[k].size))
 		_tumbling.append(k < plan.pieces.size() and str(plan.pieces[k]["kind"]) == "tumble")
-	_crane_body = _body(crane_rect.size)
+	if has_crane:
+		_crane_body = _body(crane_rect.size)
 	var disc := KitTextures.soft_disc()
 	_blast_light = PointLight2D.new()
 	_blast_light.name = "BlastLight"
@@ -231,8 +230,7 @@ func restore_state(state: Dictionary) -> void:
 
 
 func simulate_tick(_tick: int) -> void:
-	if not _quake_held():
-		clock = mini(clock + 1, plan.clock_end)
+	clock = mini(clock + 1, plan.clock_end)
 	if ride >= 0:
 		ride = mini(ride + 1, plan.ride_end)
 	elif plan.ride_start >= 0 and clock >= plan.ride_start:
@@ -243,16 +241,6 @@ func simulate_tick(_tick: int) -> void:
 		if rope != null and rope.is_broken():
 			ride = 0
 	_show()
-
-
-## True while the shut valve on the main holds act 1's quake off (D263).
-func _quake_held() -> bool:
-	if quake_valve_id == "" or clock >= plan.quake_tick or get_parent() == null:
-		return false
-	for node in get_parent().get_children():
-		if node is Lever and (node as Lever).object_id == quake_valve_id:
-			return not (node as Lever).on
-	return false
 
 
 ## The rope that holds the crane on its brake, or null.
@@ -326,7 +314,7 @@ func stands_on_piece(player_rect: Rect2) -> bool:
 ## the crane's load: their middle over it, so a toe from the ledge does not
 ## count.
 func stands_on_crane(player_rect: Rect2) -> bool:
-	if not player_rect.has_area():
+	if not has_crane or not player_rect.has_area():
 		return false
 	var load_rect := crane_load_rect()
 	var middle := player_rect.get_center().x
@@ -501,7 +489,8 @@ func _show_bodies() -> void:
 
 func _draw() -> void:
 	_draw_gate()
-	_draw_rail()
+	if has_crane:
+		_draw_rail()
 	for k in pieces.size():
 		# A counterweight is drawn with its platform in either act (level 08
 		# has one in act 1, D210).
@@ -514,7 +503,8 @@ func _draw() -> void:
 		else:
 			_draw_hangers(k)
 			_draw_chunk(k)
-	_draw_crane()
+	if has_crane:
+		_draw_crane()
 
 
 ## True when another piece hangs against piece `k` over pulleys (it is drawn
