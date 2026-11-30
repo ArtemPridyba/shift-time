@@ -1,28 +1,32 @@
 extends SceneTree
 ## Builds level 05 `levels/level_05.tscn` «Crane» (card docs/levels/05.md,
-## scheme В1 «her own blaster»): one screen of 30x17 cells in the Night shop,
-## a climb from the bottom to the exit door high on the ledge at the left.
+## scheme В2 «the climb», D259): 30x28 cells in the Night shop, about one and
+## a half screens high; the camera follows her. A climb from the bottom left
+## to the exit door high at the right.
 ##
-## As she comes in the hall shakes: the main over the tank bursts and the
-## water roars into the deep tank in the middle, three chunks of the ceiling
-## fall — two into the pit, one (the lift) onto the floor by the tank. Up on
-## the ledge the pressure door is shut by a shutter on a rope; over it waits
-## the crane on its brake, held by a fuse that runs from a yellow cleat on the
-## ledge up the wall and along the roof. The fire sensor watches the fuse, and
-## the rain over it gets its water through the valve at the bottom of the tank.
+## As she comes in the hall shakes and the main over the tank hall bursts: the
+## water roars into the hall from the left wall and fills it up to the middle
+## tier; the float in its right half rises with it. The yellow valve on the
+## hall's floor feeds the main: shut, the hall stops filling and the rain over
+## the fuse on the middle tier runs dry. On the middle tier: the burner with
+## the torch, the fuse's cleat under the fire sensor and the rain. Over the
+## hall hangs the old walkway in four cracked pieces, a stair from the middle
+## tier up to the crane that waits on its brake at the top left; its rail runs
+## across the whole room to the exit ledge at the top right, where the
+## pressure door is shut by a shutter on a rope.
 ##
-## The way: under Shift the tank runs back into the main and she walks down to
-## the valve on its dry bottom and shuts it in the past; she lets go and the
-## water lifts her out. At the burner by the entrance she takes the torch. On
-## the lift she holds Shift: it rises, the two lost chunks fly up out of the
-## pit, and at the start of the history they make a stair to the ledge. On
-## the ledge she lets go, walks to the far cleat and lights the fuse: no rain
-## now, the fire runs to the crane, the brake lets go, the crane rides down
-## its rail, the explosion throws a burning scrap onto the shutter's rope, the
-## rope burns through, the counterweight lifts the shutter and the door opens.
+## The way: shut the valve once the hall is full (she stands under water), hold
+## Shift, the water runs back, step onto the float, let go: the replay lifts
+## her and shuts the valve for her (rule «A»). Take the torch, light the fuse:
+## no rain. The crane sets off and its jolt throws the walkway into the water.
+## Hold Shift: the pieces fly up, the crane rolls back onto its brake; climb
+## the stair onto the crane's load and let go. The replay burns the fuse
+## through and the crane takes her across; at the end of the rail it strikes
+## the buffer, the explosion burns the shutter's rope, the shutter flies up
+## and the door opens. She steps onto the ledge before the crane falls.
 ##
-## The pit is open to the bottom: a fall is death. Timing: `collapse` and
-## `objects` of the level's entry in data/levels.json.
+## The pit by the exit ledge is open to the bottom: a fall is death. Timing:
+## `collapse` and `objects` of the level's entry in data/levels.json.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_05.gd
@@ -37,78 +41,99 @@ const LEVEL_ID := "level_05"
 const MAP := [
 	"##############################",
 	"##############################",
+	"##############################",
+	"##############################",
+	"##############################",
 	"#............................#",
 	"#............................#",
 	"#............................#",
-	"#............................#",
-	"#########....................#",
-	"#########....................#",
-	"#########....................#",
-	"#########....................#",
-	"#########....................#",
-	"#########...............S....#",
-	"#########....####......#######",
-	"#########....####......#######",
-	"#########....####......#######",
-	"#########....####......#######",
-	"#########....#################"
+	"#........................#####",
+	"#........................#####",
+	"#........................#####",
+	"#........................#####",
+	"#........................#####",
+	"#........................#####",
+	"#..............#.........#####",
+	"#S............########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"#####.........########...#####",
+	"######################...#####",
+	"######################...#####",
+	"######################...#####"
 ]
 
 ## The doorway the hero walks out of (decoration only), in cells.
-const ENTRANCE_CELLS := Rect2i(24, 10, 1, 2)
-## The gas burner with the torch on the strip of floor between the pit and
-## the tank (cells: x, the floor's row): she comes to it only out of the tank,
-## so a torch is never in her hands as she goes into the water the first time.
-const BURNER := Vector2(16.3, 12.0)
+const ENTRANCE_CELLS := Rect2i(1, 14, 1, 2)
+## The gas burner with the torch on the middle tier (cells: x, the floor's
+## row), out of the rain: she comes to it only off the float, so a torch is
+## never in her hands as she goes into the water.
+const BURNER := Vector2(17.2, 15.0)
 const STAND_PX := 28.0
-## The tank (cells): columns, its brim and its bottom; it fills from the burst
-## main on its right wall. Full, its float (centre column, width) is flush
-## with the brim, so she walks over it; on the bottom it is her lift out.
-## The valve in the bottom's right corner feeds the rain.
-const TANK_COLUMNS := Vector2i(17, 23)
-const TANK_BRIM_ROW := 12
-const TANK_BOTTOM_ROW := 16
+## The tank hall (cells): its columns, its brim (the middle tier's floor) and
+## its floor. It fills from the burst main on its left wall. Full, the float
+## (centre column, width) is flush with the brim; on the floor it is her lift.
+const TANK_COLUMNS := Vector2i(1, 14)
+const TANK_BRIM_ROW := 15
+const TANK_BOTTOM_ROW := 25
 ## A float rides this far over its surface (as in level 09).
 const FLOAT_RIDE_PX := 24.0
-const FLOAT_CELLS := Vector2(19.25, 3.9)
-const VALVE := Vector2(22.2, 16.0)
-## The chunks of the ceiling in the order of `collapse.pieces` (cells: x and
-## row where each hangs, width, height; row where it lies, below the room for
-## the two lost in the pit). Hanging they make a stair from the lift to the
-## ledge, each step one cell or a little more up; lying, nothing of it.
+const FLOAT_CELLS := Vector2(10.9, 5.6)
+## The entrance ledge (columns 1-4, top on row 16) stands in the hall a row
+## under its brim: full, the water comes to her knees there, never over her
+## head. The float passes three cells away, out of a jump. The valve on the
+## main stands on the ledge: she shuts it once the hall is full, and to ride
+## the float she has to rewind, drop into the emptied hall and walk to it.
+const VALVE := Vector2(3.0, 16.0)
+## The pieces of the old walkway in the order of `collapse.pieces` (cells: x
+## and row where each hangs, width, height; the row where it lies on the
+## hall's floor under the water). Hanging they make a stair from the housing
+## on the middle tier up to the crane's load, each step 1.2 cells up; the
+## crane's jolt throws them all into the water.
 const PIECES: Array[Dictionary] = [
-	{"x": 9.2, "row": 7.0, "width": 1.4, "height": 0.5, "rest_row": 18.0, "lost": true},
-	{"x": 11.2, "row": 8.2, "width": 1.6, "height": 0.5, "rest_row": 18.0, "lost": true},
-	{"x": 13.4, "row": 9.4, "width": 1.6, "height": 0.6, "rest_row": 11.4},
+	{"x": 12.1, "row": 12.8, "width": 1.5, "height": 0.5, "rest_row": 24.5, "lost": true},
+	{"x": 10.2, "row": 11.6, "width": 1.5, "height": 0.5, "rest_row": 24.5, "lost": true},
+	{"x": 8.0, "row": 10.4, "width": 1.5, "height": 0.5, "rest_row": 24.5, "lost": true},
+	{"x": 5.8, "row": 9.2, "width": 1.5, "height": 0.5, "rest_row": 24.5, "lost": true},
 ]
-## The crane's load where it waits on its brake over the ledge (cells: x, top
-## row, width, height), how far it rides down its rail, the rail above it.
-const CRANE := Rect2(5.6, 3.9, 3.0, 0.4)
-const CRANE_TRAVEL := Vector2(12.0, 3.0)
-const SLING_CELLS := 1.5
+## The crane's load where it waits on its brake at the top left (cells: x, top
+## row, width, height), how far it rides along its rail to the buffer by the
+## exit ledge, the sling up to the trolley, how far it falls into the pit.
+const CRANE := Rect2(2.0, 8.0, 3.0, 0.4)
+const CRANE_TRAVEL := Vector2(20.0, 0.0)
+const SLING_CELLS := 2.0
+const CRANE_FALL_CELLS := 22.0
 ## The exit zone on the ledge (cells) with the pressure door and its beacon
 ## (as in levels 02 and 03), and the shutter on the back wall over the door:
 ## how far it flies up into the roof once its rope has burnt.
-const EXIT := Rect2(3.5, 3.0, 2.0, 3.0)
+const EXIT := Rect2(26.4, 5.0, 2.0, 3.0)
 const BEACON_FROM_DOOR := Vector2(-40.0, -118.0)
-const SHUTTER := Rect2(3.3, 3.5, 2.4, 2.5)
+const SHUTTER := Rect2(26.2, 5.5, 2.4, 2.5)
 const SHUTTER_RISE := 2.7
-## The fuse from the yellow cleat on its post at the far end of the ledge (the
-## end the torch lights, at the height of a torch in her hands, as in level 03) up the wall, along under the roof and down to the crane's
-## brake; the rain falls on its first part. The shutter's rope from the cleat
-## the scrap lands on to the shutter's foot.
-const FUSE: Array[Vector2] = [Vector2(1.3, 5.0), Vector2(1.3, 2.7), Vector2(6.0, 2.7), Vector2(6.0, 3.9)]
-const SHUTTER_ROPE: Array[Vector2] = [Vector2(6.4, 6.0), Vector2(5.6, 5.9)]
+## The fuse from the yellow cleat on its post at the right end of the middle
+## tier (at the height of a torch in her hands, as in level 03) up, along
+## under the roof to the left and down to the crane's brake; the rain falls on
+## its first part. The shutter's rope from the cleat by the buffer, where the
+## explosion flares up, to the shutter's foot.
+const FUSE: Array[Vector2] = [Vector2(20.5, 14.0), Vector2(20.5, 5.6), Vector2(3.5, 5.6), Vector2(3.5, 8.0)]
+const SHUTTER_ROPE: Array[Vector2] = [Vector2(25.4, 8.0), Vector2(26.6, 7.9)]
 ## The sprinkler over the fuse: the pipe's middle (cells), its length; the
-## rain falls to the ledge's floor.
-const SPRINKLER := Vector2(1.9, 2.9)
+## rain falls from under the roof to the middle tier's floor, over the whole
+## rise of the fuse, so it catches the fire before it turns along the roof.
+const SPRINKLER := Vector2(20.5, 5.35)
 const SPRINKLER_LENGTH := 3.0
-const RAIN_TO_ROW := 6.0
-## The main from the valve (cells) to the sprinkler, the fire sensor and what
-## it watches.
-const MAIN: Array[Vector2] = [Vector2(22.2, 15.6), Vector2(22.75, 15.6), Vector2(22.75, 2.3), Vector2(3.4, 2.3), Vector2(3.4, 2.9)]
-const SENSOR := Vector2(3.0, 4.2)
-const SENSOR_WATCH: Array[Vector2] = [Vector2(1.3, 5.0), Vector2(1.3, 3.4)]
+const RAIN_TO_ROW := 15.0
+## The main from the valve (cells) up the left wall, under the roof and down
+## to the sprinkler; the fire sensor and what it watches.
+const MAIN: Array[Vector2] = [Vector2(3.0, 15.6), Vector2(0.5, 15.6), Vector2(0.5, 5.3), Vector2(20.5, 5.3)]
+const SENSOR := Vector2(19.2, 13.2)
+const SENSOR_WATCH: Array[Vector2] = [Vector2(20.5, 14.0), Vector2(20.5, 12.6)]
 
 
 func _initialize() -> void:
@@ -151,7 +176,7 @@ func _initialize() -> void:
 
 	# The fuse goes before the collapse, which reads it in the same tick.
 	var fuse := _rope(root, "Fuse", "fuse", FUSE)
-	fuse.post_bottom_y = 6.0 * CELL
+	fuse.post_bottom_y = float(TANK_BRIM_ROW * CELL)
 
 	var collapse := Collapse.new()
 	collapse.name = "Collapse"
@@ -171,6 +196,7 @@ func _initialize() -> void:
 	collapse.crane_rect = Rect2(CRANE.position * CELL, CRANE.size * CELL)
 	collapse.crane_travel = CRANE_TRAVEL * CELL
 	collapse.sling_px = SLING_CELLS * CELL
+	collapse.crane_fall_px = CRANE_FALL_CELLS * CELL
 	collapse.start_rope_id = fuse.object_id
 	_own(root, collapse)
 
@@ -195,10 +221,11 @@ func _initialize() -> void:
 	tank.position = Vector2((TANK_COLUMNS.x + TANK_COLUMNS.y) / 2.0 * CELL, bottom)
 	tank.size = Vector2((TANK_COLUMNS.y - TANK_COLUMNS.x) * CELL, bottom - brim)
 	tank.level = 0
-	# The main bursts in the quake: the flow starts at `start_seconds`.
+	# The main bursts in the quake: the flow starts at `start_seconds` and
+	# runs while the valve on the hall's floor is open.
 	tank.powered = true
 	tank.open_flow = 1
-	tank.outlet_side = 1
+	tank.outlet_side = -1
 	_own(root, tank)
 	var float_body: WaterFloat = (load("res://objects/water_float.tscn") as PackedScene).instantiate()
 	float_body.name = "Float"
@@ -211,6 +238,8 @@ func _initialize() -> void:
 	valve.name = "Valve"
 	valve.object_id = "valve"
 	valve.look = 1
+	valve.on = true
+	valve.target_id = "tank"
 	valve.position = VALVE * CELL
 	_own(root, valve)
 
@@ -219,7 +248,7 @@ func _initialize() -> void:
 	sprinkler.object_id = "sprinkler"
 	sprinkler.rope_sensor_ids = PackedStringArray([fuse.object_id])
 	sprinkler.valve_id = "valve"
-	sprinkler.valve_on = false
+	sprinkler.valve_on = true
 	sprinkler.size = Vector2(SPRINKLER_LENGTH, RAIN_TO_ROW - SPRINKLER.y) * CELL
 	sprinkler.position = SPRINKLER * CELL
 	_own(root, sprinkler)
@@ -238,9 +267,9 @@ func _initialize() -> void:
 	var mains := ValvePipes.new()
 	mains.name = "Mains"
 	mains.riser = _px(MAIN.slice(0, 2))
-	mains.branch_off = _px(MAIN.slice(1))
-	mains.sprinkler_off_id = "sprinkler"
-	mains.sprinkler_on_id = ""
+	mains.branch_on = _px(MAIN.slice(1))
+	mains.sprinkler_off_id = ""
+	mains.sprinkler_on_id = "sprinkler"
 	mains.sensor_at = SENSOR * CELL
 	mains.sensor_watch = _px(SENSOR_WATCH)
 	_own(root, mains)
