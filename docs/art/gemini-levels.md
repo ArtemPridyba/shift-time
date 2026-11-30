@@ -67,50 +67,69 @@ Same game, same style as the room you painted. Separate pieces on one 16:9 sheet
 
 ## 2. Уровни
 
-### Уровень 03 «Нить» — один экран, 30×17 клеток
+### Уровень 03 «Нить» — один экран, 30×17 клеток (карточка v4, D236; заход по образцу «Нырка», 30.11)
 
-- **Схема:** [gemini/level03_scheme.png](gemini/level03_scheme.png), запасная [gemini/level03_clean.png](gemini/level03_clean.png). Уровень ещё меняется (сессия «03 v3»): перед запросом пересобрать схему (раздел 1).
-- **Картинка:** одна, 3840×2160; в игре — `rect` `[0, 0, 30.22, 17]` (на 0,2 клетки шире комнаты справа).
-- **Номера:** 1 вход; 2 лебёдка (барабан, цепь) — код; 3 трап — код; 4 яма, открыта вниз; 5 лифт — код (Н-14); 6 стальная антресоль — нарисовать; 7 горелка с факелом — код; 8 пожарный датчик и труба разбрызгивателей — код; 9 кнехт нити — код; 10 клеть в шахте — код; 11 выход на галерее.
+- **Схема:** [gemini/level03_scheme.png](gemini/level03_scheme.png), запасная [gemini/level03_clean.png](gemini/level03_clean.png); пересобрана 30.11 по карточке v4 и сверена со снимком всей комнаты (`tools/shots.sh level_03 --view 0,0,30,17`). Белая рамка — новое: неподвижная вещь, которую рисует картинка (ящики на поддонах).
+- **Картинка:** одна, 3840×2160; в игре — `rect` `[0, 0, 30.22, 17]`, потом сдвиг по y по столбцам яркости (как у «Нырка», D248).
+- **Номера:** 1 вход; 2 барабан лебёдки — код (цепь через блок под крышей к концу трапа — оранжевая линия); 3 трап мостом, вторая рамка — трап стоймя — код; 4 яма, открыта вниз; 5 кнехт троса лифта на левом полу — код (трос через яму — оранжевая линия); 6 лифт с тросами и гирей — код; 7 горелка с факелом — код; 8 стальная антресоль — нарисовать; 9, 12 ящики на поддонах — нарисовать (9 — со знаком «огонь запрещён»); 10 датчик и труба разбрызгивателей, стояк в крышу — код; 11 кнехт троса клети — код (трос по настилу в шахту — оранжевая линия); 13 рубильник — код; 14 шахта, клеть с тросами и гирей — код, шахту нарисовать; 15 выход на галерее.
+- **Имена файлов:** `g03_room_v1.jpg`, `g03_room_dark_v1.jpg`.
+- **Проверка:** `python3 tools/gemini_scheme.py level_03 --check docs/art/gemini/raw/g03_room_v1.jpg`.
+- **Порядок в одном чате Gemini:** Ф-03 (приложить только `level03_scheme.png`, картинку уровня 01 не прикладывать) → «More depth» → «4K» → «ночь». Тёмную версию делает Gemini, не код.
 
-**Запрос Ф-03** (приложить `level03_scheme.png`):
+**Запрос Ф-03** (приложить только `level03_scheme.png`):
 
 ```text
-Repaint the attached scheme as a finished 2D game background for my side-view puzzle-platformer, 16:9, 3840x2160. Strict side view like the cross-section of a building, no perspective. The scheme is an exact layout: keep every shape in the same place and the same size. Grey is solid masonry: dark red brick walls and riveted steel floor plates on brick plinths with rust streaks. The cyan lines are the top faces of floors: the walking surface must be exactly on them, with a thin strip of the top face visible. Green lines are slopes or flights of worn brick steps: exactly along them. The dark brown area is the inside of a night factory hall: sooty red brick back wall, tall arched windows with broken panes, black cast-iron columns, iron trusses and hanging cables under the roof; the darker band at the top is the roof. Magenta rectangles are empty dark doorways in a flat steel frame, no door leaf. Orange outlines are where the game draws moving things: paint only the back wall there, nothing standing in front of it. Blue outlines are water basins: paint them dry and empty, concrete with dark wet stains and rust; the game draws the water. Small yellow dots on thin lines are lamp bulbs: paint no lamp, only a soft warm cone of light from each dot down the wall and floor, with dust in it, and deep shadows between the cones. Nothing else glows; no cyan, purple or magenta anywhere. The white circles with numbers are notes for you, listed below: leave no circles, numbers, text, lines or coloured marks in the picture. No people.
-This room: a tall workshop with a pit and a steel mezzanine.
-1: the entrance, an empty doorway in the left wall.
-2: here the game draws a winch drum; paint only a heavy iron bracket bolted to the wall behind it.
-3: the game draws a steel bridge board that lies across the pit or stands upright; paint only the back wall.
-4: a deep pit open to the bottom: dark brick shaft walls going down into blackness, no floor visible.
-5: the game draws a lift; paint only the back wall.
-6: a thin riveted steel mezzanine deck on the cyan line at 6, with a simple railing at its back edge and thin iron posts down to the lower floor in the background; the lower floor runs under it.
-7, 8, 9: the game draws a gas burner, a fire detector with a sprinkler pipe and a bollard; paint only the back wall.
-10: a narrow lift shaft: two dark iron guide rails on the back wall from the bottom to the top of the outline, nothing in front.
-11: the exit doorway on the high gallery at the right.
+Paint a finished background for a 2D side-view puzzle-platformer, 16:9, 3840x2160, over the attached layout scheme.
+
+THE MOST IMPORTANT THING: DEPTH. The picture must read as a real deep space, like a lit theatre stage or a dollhouse cut open, never as a flat wall or a facade. The camera looks from the side and very slightly from above. There are three planes:
+1. NEAR PLANE, the walkable cross-section: the floors, the pit, the steel mezzanine, the shaft and the gallery at the right. Every floor, the mezzanine deck and the top of the gallery show their top face as a strip going back into depth, about a quarter of a cell deep, with a dark front edge. Under the floors the near plane is cut open: the cut face of the foundation, massive dark concrete and rubble, plain and in shadow, darker towards the bottom of the picture. No brick facade below the floors.
+2. MIDDLE: the dark floor of the hall going back into the gloom behind the near plane, with dim silhouettes of old machinery, shelves and cast-iron columns at different distances, fading into haze. Nothing here is sharp.
+3. FAR PLANE: the back wall of the hall, several metres away: sooty red brick, tall arched windows with broken panes and night outside, iron trusses and hanging cables under the roof. It is darker, hazier and smaller in detail than the near plane.
+Dust hangs in the air between the planes.
+
+THE LAYOUT IS EXACT. The scheme shows where everything is; keep every edge in the same place and the same size, only add depth to it. The cyan lines are where the heroine walks: the middle of each floor's top face lies exactly on its cyan line. Grey is solid: the floors and the foundation under them, the mezzanine deck, the wall under its right end, the gallery block at the right and the side walls. The dark brown area is the open air of the hall; the darker band at the top is the roof. Magenta rectangles are empty dark doorways. Orange outlines and orange lines are where the game draws moving things, ropes and chains on top of your picture: paint there only what is behind them, nothing standing in front. White outlines are things you paint. The small yellow dots on thin lines are only notes for where the game hangs its lamps: paint no lamp there. The white circles with numbers are notes for you, listed below. Leave no circles, numbers, text, lines or coloured marks in the picture.
+
+WHAT THIS ROOM IS. An old storehouse workshop of a night factory, abandoned for decades. Across the floor runs a deep pit, five cells wide, open down into the dark. Beyond it a steel mezzanine stands on a brick wall, and on it wooden crates are stored under a fire detector with sprinklers. At the right a narrow lift shaft goes up to a high gallery with the exit. The heroine, 1.4 cells tall, comes in at the left. In the game a winch pulls a bridge board up so the pit closes in front of her; she rewinds time so the board lies across the pit again, crosses, takes a burning torch from a gas burner and carries the fire back over the bridge in the past to a rope that ties a counterweight lift down; when time runs forward the rope burns through and the counterweight lifts her to the mezzanine. Up there any fire under the detector brings rain from the sprinklers. She turns the detector off with a switch behind the rain, sets fire to the rope that holds a cage in the shaft, jumps into the cage and rides up to the exit. This is only so you understand the room. Your picture is the building itself, still and empty: no winch, bridge board, ropes, chains, lifts, cages, counterweights, burner, torch, flame, detector, sprinkler pipes, switch, water or door leaf. The game draws them.
+
+THE PIT is an open pit we look down into: we see its far inner wall and its side walls of old rough concrete and brick going down into darkness; no bottom is visible. Both floor edges at the pit show their top face and their cut edge.
+
+NUMBERS:
+1: the entrance, an empty dark doorway in a flat rusty steel frame, set straight into a brick wall that faces us; the floor in front of it is where the heroine starts.
+2: the game draws a winch drum here, and its chain runs up over a pulley under the roof and down to the end of the bridge board (the orange lines). Paint only the back wall there.
+3: the game draws a hinged bridge board at the left edge of the pit: it lies across the pit or stands upright (the second, tall outline). Paint only what is behind it: the air over the pit and the back wall.
+4: the pit described above.
+5: the game draws a short post with a rope on the entrance floor at the edge of the pit; the rope sags across the pit to the lift (orange line). Paint only the floor and the back wall.
+6: the game draws a lift here, a cage with its cables, pulley and counterweight, that rides from the lower floor up to the mezzanine. Paint only the back wall; two thin vertical iron guide rails on it at both sides of the outline, from the lower floor up to the mezzanine top, are welcome.
+7: the game draws a gas burner with a torch and its flame on the lower floor under the mezzanine. Paint only the floor and the back wall there.
+8: the steel mezzanine: a riveted steel deck on cast-iron beams, its walking surface on the cyan line, its top face visible. The lower floor runs on under it in the shadow of the deck; thin iron posts may stand far behind. Its right end rests on a solid brick wall that closes the space under the deck from the shaft.
+9: paint here a stack of old wooden crates on a low wooden pallet, about one cell high, as in a warehouse. On the back wall above it a round sign: a red ring with a crossed-out flame on a pale field, no letters.
+10: the game draws a fire detector and a sprinkler pipe under the roof, and a riser pipe from it into the roof (the thin outline). Paint only the back wall there.
+11: the game draws a short post with a rope on the deck; the rope runs along the deck, over the edge into the shaft and down to the cage (orange line). Paint only the deck and the back wall.
+12: paint here a second, lower stack of wooden crates on a pallet, no sign.
+13: the game draws a switch on the deck. Paint only the back wall there.
+14: the lift shaft, 2 cells wide, between the wall under the mezzanine and the gallery: its back wall with two iron guide rails from the bottom to the top, a dark floor at the bottom. The game draws the cage with its cables, pulley and counterweight. Paint nothing in front of the rails.
+15: the exit: an empty dark doorway in a flat rusty steel frame, set straight into a flat brick wall that faces us, the same place and size as the magenta rectangle; the wall stands on the top of the gallery and goes up to the roof. Not in a side wall, not turned at an angle. Its threshold is on the cyan line. The gallery under it is a solid block from the bottom of the picture up to the cyan line, with a visible top face and a front face with rust streaks. The game draws the door leaf and a signal lamp.
+
+LIGHT. The picture has no light source of its own: paint no lamps, no light beams, no light cones, no glowing points and no pools of light. Light the whole room evenly and softly, like a neutral reference photo: everything visible in its true colours, soft shadows only in corners, under the floors and the deck, and deep in the pit and the shaft. The game adds its own lamps and light on top.
+
+PALETTE. An old abandoned factory, decades without care, warm, dark and rusty: back wall dark red-brown brick #322121 to #945331, sooty and damp, patches of fallen plaster; floor tops and the deck worn reddish brown #512D29 to #6B3D33; steel black cast iron under heavy rust #281E1A to #553A29 with orange-brown rust streaks #8A4A26; concrete of the pit and the shaft old dirty warm grey-brown #4A3A32 to #7A6250 with wet stains and rust drips, never clean light grey; old dark weathered wood for the crates; foundation and deep shadows warm near-black #130E0D; roof #0A0A0B; window glass night blue-violet #1A1924; warm brown haze. No clean grey, no yellow cast; no cyan, purple or magenta anywhere. No people, no text.
 ```
 
-**Детали 03** (каждая — отдельным сообщением, начало — «Начало запроса П» из раздела 1, ниже — только своё):
+**«More depth»** (в том же чате, к удачной картинке):
 
-- **П-03-а. Лебёдка и блок** (2; блок на нити над ямой — 11,3; 2,6). Код: `objects/winch_ramp.gd`. Барабан ~1,2 клетки, крутится — отдельно.
-  ```text
-  Request P-03-a: a wall winch. (1) a heavy iron bracket with a gearbox, about 1.6 by 1.6 cells; (2) separately, its drum with a wound chain, seen from the side as a perfect circle, 1.2 cells across (the game turns it); (3) separately, a pulley block, a perfect grooved circle 0.6 cells across, with its hanger.
-  ```
-- **П-03-б. Трап** (3). Код: `objects/winch_ramp.gd`, длина 373 px (5,8 клетки). Героиня по нему ходит — жёлтая кромка (D65).
-  ```text
-  Request P-03-b: a hinged steel bridge board, 5.8 cells long and 0.3 cells thick, lying flat: riveted steel plate with a worn signal-yellow edge along its top, a heavy hinge at the left end, a ring for the chain at the right end.
-  ```
-- **П-03-в. Горелка и факел** (7). Код: `objects/torch.gd`. Пламя — код (частицы), не рисовать.
-  ```text
-  Request P-03-c: (1) a gas burner on a cast-iron stand, about 0.9 cells wide and 1.5 cells tall, with a small valve and a gas pipe going down, a holder hook for a torch, no flame; (2) separately, a hand torch: a short worn signal-yellow steel handle with a black wrapped head, 0.8 cells long, no flame.
-  ```
-- **П-03-г. Пожарный датчик и разбрызгиватели** (8). Код: `objects/sprinkler.gd`; зону обзора, мигание лампы и дождь рисует код.
-  ```text
-  Request P-03-d: (1) a fire detector: a red steel box 0.7 cells wide with a round lamp lens (unlit, dark glass) and a small sensor grille, mounted on a bracket; (2) a straight water pipe 3.5 cells long that runs under the ceiling with four sprinkler heads hanging from it, drawn so it can be cut at any length; (3) separately, one sprinkler head, larger.
-  ```
-- **П-03-д. Кнехт и клеть** (9, 10). Код: `objects/counterweight_cage.gd`, `objects/fire_rope.gd`. Нить — код. Клеть — героиня в ней едет: жёлтая.
-  ```text
-  Request P-03-e: (1) a short iron mooring bollard, 0.6 cells, bolted to a steel deck; (2) a lift cage 2 cells wide and 1.8 cells tall: a worn signal-yellow steel frame with mesh sides and an open front, a flat floor, a hanger on top for a rope; (3) separately, a big pulley, a perfect grooved circle 0.8 cells across.
-  ```
+```text
+More depth. Keep the layout exactly: every floor edge, the pit, the mezzanine, the wall under it, the shaft, the gallery and both doorways stay where they are, the same size. The near plane stands further out from the back wall: the back wall is further away, darker and hazier, with dust in the air in front of it; the top faces of the floors, the deck and the gallery read as surfaces going back; we look down into the pit and into the shaft. Keep the even light with no light of its own and keep the colours.
+```
+
+**«4K»** — общий запрос раздела 1.
+
+**«Ночь»** (тёмная версия, к последней удачной; совпадать с ней должна пиксель в пиксель):
+
+```text
+The same image, exactly the same, at night with every light out: the whole hall in deep darkness, only faint cold moonlight from the windows, details still faintly visible. Change nothing else.
+```
+
+**Детали — лист П-03** (после утверждения фона): один лист на зелёном, размеры в клетках сверены с телами в игре, вращающиеся части отдельно, всё, чем пользуется героиня, — жёлтое; рычаг, лампы, гермодверь, ящик — из набора, не заказывать. Прежние запросы П-03-а…д (по одной детали) — в git, заменены листом.
 
 ### Уровень 02 «Поток» — широкий, 70×17 клеток, три части
 

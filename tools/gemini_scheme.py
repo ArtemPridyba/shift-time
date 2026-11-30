@@ -28,7 +28,8 @@ grey = solid masonry, cyan lines = tops of floors (the walking surface),
 green line = a flight or slope, magenta = an empty dark doorway, orange
 outline = the game draws a moving thing here (paint only the back wall),
 blue outline = water (the game draws it; paint a dry basin), yellow dot =
-a lamp bulb (paint only its cone), white circle = a number of the prompt.
+a lamp bulb (paint only its cone), white circle = a number of the prompt,
+white outline = a still thing the picture paints (crates and the like).
 
 Geometry comes from game/levels/<level>.tscn (tiles, Stairs*, Rails, Pipe)
 and game/data/levels.json (ceiling, lamps). The numbered things are listed
@@ -70,19 +71,34 @@ LAMP = (255, 210, 120)
 #   rails / pipe         a polyline of the scene's Rails or Pipe node
 #   line  [[x, y], ...]  a polyline in cells (a path the game draws)
 #   path  [[x, y], ...]  the same without a number (pipes the game draws)
+#   box   [x, y, w, h]   like leave, without a number
+#   paint [x, y, w, h]   a still thing the picture paints (white outline)
+# A third element [x, y] in cells puts the number there instead.
 ITEMS = {
+    # Level 03 «Thread», card v4 (D236): the lift rope's cleat on the entrance
+    # floor, one burner below, the detector with its switch on the mezzanine.
     "level_03": [
         ("open", [1, 11, 1, 2]),                 # 1 entrance
-        ("leave", [3.8, 5.3, 1.4, 1.4]),         # 2 winch drum and chain
-        ("leave", [9, 12.75, 5.8, 0.3]),         # 3 the ramp (bridge / upright)
-        ("note", [11.5, 15.0]),                  # 4 the pit, open to the bottom
-        ("leave", [15, 9.9, 2, 3.4]),            # 5 the lift on its rack
-        ("solid", [17, 10, 8, 0.375]),           # 6 the steel mezzanine
-        ("leave", [17.1, 8.4, 1.0, 1.6]),        # 7 gas burner with the torch
-        ("leave", [18.5, 4.3, 3.5, 0.9]),        # 8 fire detector and sprinklers
-        ("leave", [23.9, 8.4, 0.7, 0.7]),        # 9 bollard of the cage's thread
-        ("leave", [25, 7, 2, 6]),                # 10 the cage in its shaft
-        ("open", [27.1, 5, 1.8, 2]),             # 11 exit door on the gallery
+        ("leave", [3.7, 5.2, 1.6, 1.6]),         # 2 winch drum
+        ("path", [[4.5, 6], [11.25, 2.6], [14.83, 13]]),   # its chain over the pulley to the ramp's end
+        ("leave", [9, 12.65, 5.85, 0.35]),       # 3 the ramp lying as a bridge
+        ("box", [8.8, 7.15, 0.4, 5.85]),         # the ramp standing up
+        ("note", [11.5, 15.2]),                  # 4 the pit, open to the bottom
+        ("leave", [7.7, 11.6, 0.6, 1.4]),        # 5 the lift rope's yellow cleat
+        ("path", [[8, 11.8], [9, 12.95], [10.25, 13.77], [11.5, 14.05], [12.75, 13.77],
+                  [14, 12.95], [15.25, 12.95]]),  # the lift rope sagging across the pit
+        ("leave", [15, 2.4, 2, 10.6]),           # 6 the lift, its cables and counterweight
+        ("leave", [19.0, 11.2, 1.0, 1.8]),       # 7 the gas burner with the torch
+        ("solid", [17, 10, 8, 0.375]),           # 8 the steel mezzanine
+        ("paint", [19.2, 8.95, 1.7, 1.05]),      # 9 crates on a pallet, the no-fire sign
+        ("leave", [18.5, 4.0, 5.5, 0.9]),        # 10 fire detector and sprinkler pipe
+        ("box", [23.7, 2, 0.35, 2.7]),           # the sprinkler riser into the roof
+        ("leave", [21.25, 8.6, 0.5, 1.4]),       # 11 the cage rope's yellow cleat
+        ("path", [[21.5, 9.9], [24.95, 9.9], [25.2, 10.15], [25.2, 12.9]]),  # the cage rope
+        ("paint", [22.2, 8.95, 1.4, 1.05]),      # 12 crates on a pallet
+        ("leave", [24.0, 9.0, 0.7, 1.0]),        # 13 the yellow switch of the detector
+        ("leave", [25, 2.4, 2, 10.9]),           # 14 the cage, its cables and counterweight
+        ("open", [27.1, 4.8, 1.75, 2.2], [27.98, 5.9]),  # 15 exit door on the gallery
     ],
     "level_02": [
         ("open", [1, 7, 1, 2]),                  # 1 entrance
@@ -204,6 +220,9 @@ def draw_room(level: str, lv: dict, numbers: bool, base: Image.Image = None) -> 
         if y >= ceiling and not over:
             d.rectangle([x * CELL, y * CELL, x * CELL + CELL - 1, y * CELL + CELL - 1], fill=SOLID)
     items = ITEMS.get(level, [])
+    items = [it[:2] for it in items]
+    labels = {n: it[2] for n, it in enumerate(
+        [it for it in ITEMS.get(level, []) if it[0] not in ("path", "box")], 1) if len(it) > 2}
     for kind, geo in items:
         if kind == "solid" and not over:
             x, y, w, h = geo
@@ -224,13 +243,15 @@ def draw_room(level: str, lv: dict, numbers: bool, base: Image.Image = None) -> 
             d.polygon([a, b, foot], fill=SOLID)
         d.line([a, b], fill=GREEN, width=8)
     for kind, geo in items:
-        if kind in ("open", "leave", "water"):
+        if kind in ("open", "leave", "water", "box", "paint"):
             x, y, w, h = geo
             box = [x * CELL, y * CELL, (x + w) * CELL, (y + h) * CELL]
             if kind == "open":
                 d.rectangle(box, fill=None if over else (8, 6, 6), outline=MAGENTA, width=6)
-            elif kind == "leave":
+            elif kind in ("leave", "box"):
                 d.rectangle(box, outline=ORANGE, width=5)
+            elif kind == "paint":
+                d.rectangle(box, outline=(255, 255, 255), width=4)
             else:
                 d.rectangle(box, fill=None if over else (60, 140, 255, 40), outline=BLUE, width=5)
         if kind in ("rails", "pipe"):
@@ -244,7 +265,7 @@ def draw_room(level: str, lv: dict, numbers: bool, base: Image.Image = None) -> 
         d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=LAMP)
     if numbers:
         font = ImageFont.truetype(FONT, 30)
-        numbered = [it for it in items if it[0] != "path"]
+        numbered = [it for it in items if it[0] not in ("path", "box")]
         for n, (kind, geo) in enumerate(numbered, 1):
             if kind in ("rails", "pipe"):
                 line = lv[kind][0] if lv[kind] else [(0, 0)]
@@ -255,11 +276,16 @@ def draw_room(level: str, lv: dict, numbers: bool, base: Image.Image = None) -> 
                 px, py = (ax + bx) / 2 * CELL, (ay + by) / 2 * CELL - 40
             elif kind == "note":
                 px, py = geo[0] * CELL, geo[1] * CELL
+            elif kind == "solid":
+                x, y, w, h = geo
+                px, py = (x + w / 2) * CELL, (y + h) * CELL + 34
             else:
                 x, y, w, h = geo
                 px, py = (x + w / 2) * CELL, y * CELL - 30
                 if py < 30:
                     py = (y + h / 2) * CELL
+            if n in labels:
+                px, py = labels[n][0] * CELL, labels[n][1] * CELL
             r = 24
             d.ellipse([px - r, py - r, px + r, py + r], fill=(255, 255, 255), outline=(0, 0, 0), width=3)
             d.text((px, py), str(n), font=font, fill=(0, 0, 0), anchor="mm")
