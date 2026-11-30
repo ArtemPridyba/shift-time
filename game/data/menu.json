@@ -6,7 +6,7 @@
 	"dim": 0.55,
 	"fade_seconds": 0.6,
 	"title_card_seconds": 1.5,
-	"unlock_in_order": false,
+	"unlock_in_order": true,
 	"pause_on_focus_loss": true,
 	"buttons": {
 		"start": "Start",
