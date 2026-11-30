@@ -169,7 +169,7 @@ func _fastest() -> PackedFloat32Array:
 			for c in plan.clock_end:
 				most = maxf(most, _rect(k, c + 1, -1).position.distance_to(_rect(k, c, -1).position))
 		else:
-			for r in range(plan.act3_at, plan.ride_end):
+			for r in range(0 if int(plan.pieces[k]["act"]) == 2 else plan.act3_at, plan.ride_end):
 				most = maxf(most, _rect(k, plan.clock_end, r + 1).position.distance_to(_rect(k, plan.clock_end, r).position))
 		margins.append(_carry_margin + ceilf(most))
 	return margins

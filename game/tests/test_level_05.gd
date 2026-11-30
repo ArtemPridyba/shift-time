@@ -225,8 +225,8 @@ func test_collapse_data_is_checked() -> void:
 	broken["pieces"] = "none"
 	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "pieces that are no list are reported")
 	broken = good.duplicate(true)
-	(broken["pieces"][0] as Dictionary)["act"] = 2
-	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "a piece of act 2 is reported")
+	(broken["pieces"][0] as Dictionary)["act"] = 4
+	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "a piece of act 4 is reported")
 	broken = good.duplicate(true)
 	(broken["pieces"][0] as Dictionary)["spin"] = "fast"
 	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "a spin that is not a number is reported")
@@ -253,6 +253,20 @@ func test_collapse_data_is_checked() -> void:
 	broken["gate"] = "open"
 	check(not CollapsePlan.problems(broken, "x", lamps.size()).is_empty(), "a gate that is no object is reported")
 	check(not CollapsePlan.problems(null, "x", 1).is_empty(), "no collapse object is reported")
+
+
+## Level 05 В2 (D259): a piece of act 2 hangs until the crane sets off and
+## breaks off `second` after that; before her step (or the fuse) it hangs.
+func test_collapse_plan_act_2_pieces_fall_when_the_crane_sets_off() -> void:
+	var plan := CollapsePlan.from_data({"quake_seconds": 0.0,
+		"pieces": [{"act": 2, "second": 0.5, "fall_seconds": 1.0}],
+		"crane": {"delay_seconds": 1.0, "speed": 60, "falls": false}}, 60.0, {}, {})
+	plan.aim(0.0, Vector2(600, 0), [])
+	check(plan.drop(0, 9999, -1) == 0.0, "before the crane is let go the piece hangs")
+	check(plan.drop(0, 9999, 60 + 29) == 0.0, "it hangs until `second` after the crane sets off")
+	check(plan.drop(0, 9999, 60 + 30 + 30) > 0.4, "then it falls")
+	check(plan.drop(0, 9999, 60 + 30 + 60) == 1.0, "and lies once it has fallen")
+	check(plan.ride_end >= 60 + 30 + 60, "the ride counter runs until the piece is down")
 
 
 func test_world_darkness_and_lamp_radius_are_checked() -> void:
@@ -289,77 +303,108 @@ func test_collapse_plan_the_gate_swings_aside_after_the_third_quake() -> void:
 	check(CollapsePlan.from_data({}, 1.0, {}, {}).gate_open(1000) == 0.0, "without a gate nothing swings")
 
 
-func test_level_05_is_one_screen() -> void:
+func test_level_05_is_a_climb_one_and_a_half_screens_high() -> void:
+	# В2 (D259): one screen wide, 28 rows high; the camera follows her.
 	var room := await _load()
 	var blocks := room.get_node("Blocks") as TileMapLayer
-	check(blocks.get_used_rect().size == Vector2i(30, 17), "level 05 is one screen of 30x17 cells: %s" % blocks.get_used_rect())
+	check(blocks.get_used_rect().size == Vector2i(30, 28), "level 05 is 30x28 cells: %s" % blocks.get_used_rect())
+	var exit := room.get_node("Exit") as Node2D
+	var player := room.get_node("Player") as Node2D
+	check(exit.global_position.x > player.global_position.x + 20.0 * CELL, "the exit is far to the right of the entrance")
+	check(exit.global_position.y < player.global_position.y - 6.0 * CELL, "and far above it")
 	await _free(room)
 
 
 func test_level_05_the_effect_plays_before_her_eyes() -> void:
-	# В1: as she comes in the main bursts and the chunks fall, on screen.
+	# В2: as she comes in the main bursts and the hall fills; the walkway
+	# hangs and the crane waits until the fuse lets it go.
 	var room := await _load()
 	var tank := room.get_node("Tank") as Water
 	var collapse := room.get_node("Collapse") as Collapse
-	check(tank.level < Water.LEVEL_MAX / 10, "the tank is all but empty when she comes in: %d" % tank.level)
-	for k in 3:
-		check(collapse.piece_hangs(k), "chunk %d still hangs when she comes in" % k)
-	await _ticks(3 * TICKS_PER_SECOND)
-	check(tank.level == Water.LEVEL_MAX, "three seconds later the tank is full")
-	for k in 3:
-		check(collapse.piece_lies(k), "chunk %d has fallen" % k)
-	check(collapse.rests[0].position.y > 17.0 * CELL and collapse.rests[1].position.y > 17.0 * CELL,
-		"the upper chunk and the step are lost in the pit")
+	check(tank.level < Water.LEVEL_MAX / 10, "the hall is all but empty when she comes in: %d" % tank.level)
+	await _ticks(5 * TICKS_PER_SECOND)
+	check(tank.level == Water.LEVEL_MAX, "five seconds later the hall is full")
+	for k in collapse.pieces.size():
+		check(collapse.piece_hangs(k), "piece %d of the walkway still hangs" % k)
 	check(collapse.ride < 0, "the crane waits on its brake")
 	check(not (room.get_node("Shutter") as RopeSlab).is_open(), "the shutter bars the door")
 	await _free(room)
 
 
-func test_level_05_the_chunks_make_a_stair_only_while_they_hang() -> void:
+func test_level_05_the_valve_feeds_the_hall_and_the_rain_and_she_never_drowns_by_it() -> void:
 	var room := await _load()
-	var collapse := room.get_node("Collapse") as Collapse
-	var top: Rect2 = collapse.pieces[0]
-	var step: Rect2 = collapse.pieces[1]
-	var lift: Rect2 = collapse.pieces[2]
-	var ledge_y := 6.0 * CELL
-	var ledge_end := 9.0 * CELL
-	var floor_y := 12.0 * CELL
-	for pair: Array in [[lift, step, "lift to step"], [step, top, "step to top"]]:
-		var low: Rect2 = pair[0]
-		var high: Rect2 = pair[1]
-		check(low.position.y - high.position.y <= JUMP_UP and low.position.x - high.end.x <= JUMP_ACROSS,
-			"%s is one easy jump" % pair[2])
-	check(top.position.y - ledge_y <= JUMP_UP and top.position.x - ledge_end <= JUMP_ACROSS, "from the top chunk onto the ledge")
-	check(floor_y - lift.position.y > OUT_UP, "the hanging lift is out of reach from the floor")
-	check(lift.position.y - top.position.y > OUT_UP and step.position.y - ledge_y > OUT_UP,
-		"no chunk can be skipped")
-	check(collapse.rests[2].position.y - ledge_y > OUT_UP, "lying, the lift reaches nothing")
-	check(collapse.rests[2].position.y < floor_y and collapse.rests[2].end.y <= floor_y + 1.0, "it lies on the floor by the tank")
+	var tank := room.get_node("Tank") as Water
+	var valve := room.get_node("Valve") as Lever
+	var sprinkler := room.get_node("Sprinkler") as Sprinkler
+	check(valve.on and sprinkler.has_water(), "the valve is open: the rain has water")
+	check(valve.target_id == tank.object_id, "the valve feeds the hall")
+	# On the entrance ledge by the valve her head stays over the full hall
+	# (a wait to think never drowns her), and the full float is out of a jump.
+	var ledge_y := 16.0 * CELL
+	var head_px := float(Content.load_json("res://data/player.json").get("head_px", 28))
+	tank.level = Water.LEVEL_MAX
+	check(tank.surface_global_y() > ledge_y - HEIGHT + head_px / 2.0, "the full hall comes to her knees on the ledge")
+	var float_body: WaterFloat = tank.floats()[0]
+	var full := tank.float_rect_at(float_body, Water.LEVEL_MAX)
+	check(full.position.x - 5.0 * CELL > JUMP_ACROSS, "from the ledge the float is out of a jump")
+	check(absf(full.position.y - 15.0 * CELL) < 0.5 * CELL, "full, the float is flush with the middle tier")
+	check(absf(valve.position.y - ledge_y) < 1.0 and valve.position.x < 5.0 * CELL, "the valve stands on the ledge")
 	await _free(room)
 
 
-func test_level_05_the_rain_covers_the_fuse_and_its_cleat_is_far_from_the_stair() -> void:
+func test_level_05_the_walkway_is_a_stair_to_the_crane_and_falls_when_it_sets_off() -> void:
+	var room := await _load()
+	var collapse := room.get_node("Collapse") as Collapse
+	var tank := room.get_node("Tank") as Water
+	# From the housing on the middle tier up the four pieces to the crane's load.
+	var housing := Rect2(15.0 * CELL, 14.0 * CELL, CELL, CELL)
+	var steps: Array[Rect2] = [housing]
+	for rect in collapse.pieces:
+		steps.append(rect)
+	steps.append(collapse.crane_load_rect())
+	for k in range(1, steps.size()):
+		var low: Rect2 = steps[k - 1]
+		var high: Rect2 = steps[k]
+		check(low.position.y - high.position.y <= JUMP_UP and low.position.x - high.end.x <= JUMP_ACROSS,
+			"step %d of the stair is one easy jump" % k)
+		if k >= 2:
+			check(steps[k - 2].position.y - high.position.y > OUT_UP, "step %d cannot be skipped" % k)
+	check(15.0 * CELL - collapse.pieces[0].position.y > OUT_UP, "from the floor the first piece is out of reach: the housing is the way")
+	# Riding the full float under the walkway she keeps her head.
+	var float_body: WaterFloat = tank.floats()[0]
+	var full := tank.float_rect_at(float_body, Water.LEVEL_MAX)
+	for rect in collapse.pieces:
+		if rect.end.x > full.position.x and rect.position.x < full.end.x:
+			check(full.position.y - rect.end.y >= HEIGHT, "the full float passes under a piece with room for her")
+	for k in collapse.pieces.size():
+		check(collapse.lost.has(k), "piece %d is lost in the water once fallen" % k)
+	# The jolt of the crane setting off throws the walkway down.
+	var fuse := room.get_node("Fuse") as FireRope
+	fuse.burn = fuse.burn_ticks
+	await _ticks(3 * TICKS_PER_SECOND)
+	check(collapse.ride >= 0, "the burnt fuse lets the crane go")
+	for k in collapse.pieces.size():
+		check(collapse.piece_lies(k), "piece %d has fallen" % k)
+	await _free(room)
+
+
+func test_level_05_the_rain_covers_the_rise_of_the_fuse() -> void:
 	var room := await _load()
 	var fuse := room.get_node("Fuse") as FireRope
 	var shutter_rope := room.get_node("ShutterRope") as FireRope
 	var rain := _rain(room.get_node("Sprinkler") as Sprinkler)
-	check(rain.has_point(fuse.to_global(fuse.point_at(0.0))) and rain.has_point(fuse.to_global(fuse.point_at(0.2))),
-		"the rain covers the fuse from its lit end")
+	# The fire climbs the post in a fraction of the fuse's burn: the rain must
+	# reach it wherever it is while the rain spins up.
+	var rise := (fuse.points[0].y - fuse.points[1].y) / (fuse.points[0].distance_to(fuse.points[1])
+		+ fuse.points[1].distance_to(fuse.points[2]) + fuse.points[2].distance_to(fuse.points[3]))
+	for i in 5:
+		var at := rise * float(i) / 4.0 * 0.95
+		check(rain.has_point(fuse.to_global(fuse.point_at(at))), "the rain covers the fuse at %.2f of its length" % at)
 	check(not rain.has_point(fuse.to_global(fuse.point_at(1.0))), "but not where it holds the crane")
 	check(not rain.has_point(shutter_rope.to_global(shutter_rope.point_at(0.5))), "nor the shutter's rope")
+	check(not rain.has_point((room.get_node("Torch") as Node2D).global_position), "nor the burner")
 	check(shutter_rope.torch_change().is_empty() and not fuse.torch_change().is_empty(),
 		"a torch lights the fuse, never the shutter's rope: only the explosion opens the door")
-	# The valve can be turned only while the water over it is lower than her;
-	# after the climb she lets go at the start of the history and walks to the
-	# cleat. The walk must take longer than that window, or the fuse lit on the
-	# way would cut the replay before the valve shuts (the rain would come).
-	var tank := room.get_node("Tank") as Water
-	var entry := WorldData.entry("level_05")
-	var full_seconds := float(((entry["objects"] as Dictionary)["tank"] as Dictionary)["full_seconds"])
-	var window := float(tank.start_ticks) + HEIGHT / tank.size.y * full_seconds * Content.world_ticks_per_second(Content.time())
-	var player: Dictionary = Content.load_json("res://data/player.json")
-	var walk := (9.0 * CELL - fuse.points[0].x) / float(player["walk_speed"]) * TICKS_PER_SECOND
-	check(walk > window * 1.5, "from the stair to the cleat takes %.0f ticks, the valve window %.0f" % [walk, window])
 	await _free(room)
 
 
