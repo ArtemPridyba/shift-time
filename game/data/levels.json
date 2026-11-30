@@ -92,7 +92,7 @@
 				"dark": "res://assets/art/backdrop/level_09_dark.jpg",
 				"rect": [0, -0.11, 30.22, 17],
 				"cone": {"top_px": 30, "spread": 0.42, "length_px": 760, "soft": 0.35, "above_px": 60},
-				"painted": {"Entrance": {}, "Stairs": {}, "Exit/ExitDoor": {"opening": [1760, 264, 102, 184]}}
+				"painted": {"Entrance": {}, "Stairs": {}, "Exit/ExitDoor": {"opening": [1764, 267, 90, 169]}}
 			},
 			"_about": "Level 02 «Dive» (scene level_09; second in the list since D232, the old 02 and 06 Flow are unlisted) in the Night shop (same kit and scale as levels 01, 03 and 06, D112, D225), one screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-3, top on row 8); tank R (columns 4-10, water rows 8-10, the stairs up its right side, valve V1 on its bottom); the walkway (columns 11-13) with lever V2; tank M (columns 14-20) with the bridge float; the ledge (columns 21-22); the deep tank T (columns 23-25, water rows 8-14) with the lift float; the tower (columns 26-29, top on row 7) with the exit. Lamps: 0 over the entrance, 1 over V1 on R's bottom, 2 over V2, 3 over the bridge, 4 over T and the exit. The pumps: pump_1 R to M (or down the drain while V1 is off), pump_2 M to T (lever V2); full_seconds is how long a whole tank takes, in world seconds. lifts_player false: the water never carries her, only the floats do. camera_zoom 1 (D232): the camera shows the whole one-screen room all the time, so the lift rising in T reads from lever V2.",
 			"ceiling": 2,
