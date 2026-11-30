@@ -1,26 +1,26 @@
 extends SceneTree
 ## Builds level 05 `levels/level_05.tscn` «Crane» (card docs/levels/05.md,
-## scheme В3 «the counterweight», D268): 30x28 cells in the Night shop; the
-## camera follows her. Every mechanic of the earlier levels has a part:
+## scheme В4 «one water, two histories», D268): 30x28 cells in the Night
+## shop; the camera follows her. Every mechanic of the earlier levels has a
+## part, and the water is one:
 ##
-## - The cistern under the roof at the left bursts as she comes in: the water
-##   runs through a pipe (pump S) into the tank hall under the entrance ledge,
-##   never up to the ledge; the float in the hall rises to the middle tier.
-## - The burst shakes the old walkway over the chasm between the middle tier
-##   and the east tier down into the pit (01: it is whole only in the past).
-## - On the middle tier a gas burner with a torch (03).
-## - On the east tier the counterweight crane: its cage stands on the floor,
-##   its bucket hangs over the chasm. A gate on a rope bars the way to the
-##   yellow valve; the valve runs pump T, which takes the water out of the hall
-##   into the bucket: the bucket sinks, the cage rises to the exit shelf.
+## - Before she comes in the cistern under the roof at the left has burst:
+##   pump S has poured it into the tank hall under the entrance ledge (never
+##   up to the ledge), the float stands at the middle tier out of a jump, and
+##   the shake has thrown the walkway over the chasm into the pit (01).
+## - On the middle tier: the gas burner with the torch (03), then a gate on a
+##   rope, and behind it the yellow two-way valve of pump S: open, the
+##   cistern runs into the hall; turned, into the bucket of the counterweight
+##   crane on the east tier, whose cage then rises to the exit shelf.
 ##
 ## The way: hold Shift, the hall runs dry; drop in, step onto the float, let
-## go: the replay lifts her to the middle tier (02). Take the torch. Hold Shift
-## back to before the burst and cross the walkway, let go: it falls behind her.
-## Burn the gate's rope, open the valve: the water runs into the bucket and the
-## cage goes up without her. Hold Shift back to before she opened the valve,
-## step into the cage, let go: the replay opens the valve for her (rule «A»)
-## and the cage lifts her to the exit.
+## go: the replay lifts her to the middle tier (02). Take the torch, burn the
+## gate's rope, walk to the valve: turned now it moves nothing, the cistern is
+## empty. Hold Shift back to before the burst, standing by the valve (the gate
+## falls back behind her): turn the valve to the bucket, cross the walkway,
+## step into the cage, let go. The cistern bursts, the walkway falls, the
+## water runs into the bucket and the cage lifts her to the exit: the water
+## that lifted her once lifts her again in another history.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_05.gd
@@ -78,7 +78,7 @@ const FLOAT_RIDE_PX := 24.0
 ## The float (centre column, width): its left edge out of a jump from the ledge.
 const FLOAT_CELLS := Vector2(10.3, 3.4)
 ## The gas burner with the torch on the middle tier (cells: x, the floor's row).
-const BURNER := Vector2(15.0, 15.0)
+const BURNER := Vector2(13.0, 15.0)
 const STAND_PX := 28.0
 ## The walkway over the chasm (cells: x, row of its top, width, height; the
 ## row where it lies in the pit): flush with both tiers, it falls straight
@@ -101,20 +101,18 @@ const BUCKET_DROP := 3.0
 ## The bucket's tank (hidden: the crane draws it), anywhere out of the way.
 const BUCKET_TANK := Rect2(18.6, 6.4, 1.8, 1.5)
 ## The gate on its rope that bars the way to the valve, and the rope from its
-## cleat by the cage up and over to the gate's top; how far it flies up.
-const GATE := Rect2(25.6, 12.0, 0.6, 3.0)
+## cleat by the burner up and over to the gate's top; how far it flies up.
+const GATE := Rect2(14.6, 12.0, 0.6, 3.0)
 const GATE_RISE := 2.0
-const GATE_ROPE: Array[Vector2] = [Vector2(25.15, 14.0), Vector2(25.15, 11.6), Vector2(25.9, 11.6), Vector2(25.9, 12.0)]
-## The yellow valve of pump T on the east tier behind the gate.
-const VALVE := Vector2(27.6, 15.0)
-## Pumps (cells): S from the cistern into the hall, T from the hall into the
-## bucket; their bodies and pipes.
-const PUMP_S := Vector2(5.4, 10.4)
-const PUMP_S_IN: Array[Vector2] = [Vector2(4.6, 8.7), Vector2(5.4, 8.7), Vector2(5.4, 10.4)]
-const PUMP_S_OUT: Array[Vector2] = [Vector2(5.4, 10.4), Vector2(5.4, 14.6)]
-const PUMP_T := Vector2(28.4, 14.6)
-const PUMP_T_IN: Array[Vector2] = [Vector2(11.6, 24.6), Vector2(11.6, 25.6), Vector2(28.4, 25.6), Vector2(28.4, 14.6)]
-const PUMP_T_OUT: Array[Vector2] = [Vector2(28.4, 14.6), Vector2(28.7, 14.6), Vector2(28.7, 5.35), Vector2(20.2, 5.35), Vector2(20.2, 6.2)]
+const GATE_ROPE: Array[Vector2] = [Vector2(14.1, 14.0), Vector2(14.1, 11.6), Vector2(14.9, 11.6), Vector2(14.9, 12.0)]
+## The yellow two-way valve of pump S on the middle tier behind the gate, and
+## the pump by it (cells): from the cistern along under the roof; open, down
+## into the hall; turned, up and along under the roof into the bucket.
+const VALVE := Vector2(16.4, 15.0)
+const PUMP_S := Vector2(17.1, 14.6)
+const PUMP_S_IN: Array[Vector2] = [Vector2(4.8, 8.6), Vector2(5.6, 8.6), Vector2(5.6, 5.4), Vector2(16.9, 5.4), Vector2(16.9, 14.6), Vector2(17.1, 14.6)]
+const PUMP_S_OUT: Array[Vector2] = [Vector2(17.1, 14.6), Vector2(17.1, 14.8), Vector2(12.2, 14.8), Vector2(11.7, 15.3)]
+const PUMP_S_DRAIN: Array[Vector2] = [Vector2(17.1, 14.6), Vector2(17.5, 14.6), Vector2(17.5, 5.7), Vector2(20.2, 5.7), Vector2(20.2, 6.3)]
 ## The exit zone on the shelf (cells) with the pressure door and its beacon.
 const EXIT := Rect2(26.4, 5.0, 2.0, 3.0)
 const BEACON_FROM_DOOR := Vector2(-40.0, -118.0)
@@ -178,7 +176,9 @@ func _initialize() -> void:
 
 	var pump_s := _pump(root, "PumpS", "pump_s", PUMP_S, "cistern", "hall", PUMP_S_IN, PUMP_S_OUT)
 	pump_s.powered = true
-	_pump(root, "PumpT", "pump_t", PUMP_T, "hall", "bucket", PUMP_T_IN, PUMP_T_OUT)
+	pump_s.route_id = "valve"
+	pump_s.drain_id = "bucket"
+	pump_s.drain = _local(PUMP_S_DRAIN, PUMP_S)
 
 	var collapse := Collapse.new()
 	collapse.name = "Collapse"
@@ -228,7 +228,8 @@ func _initialize() -> void:
 	valve.name = "Valve"
 	valve.object_id = "valve"
 	valve.look = 1
-	valve.target_id = "pump_t"
+	valve.target_id = ""
+	valve.on = true
 	valve.position = VALVE * CELL
 	_own(root, valve)
 

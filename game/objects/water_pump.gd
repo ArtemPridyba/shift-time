@@ -48,6 +48,10 @@ const ARROW_LENGTH := 30.0
 ## A lever that routes the water: on to `target_id`, off down the drain.
 ## Empty: always to `target_id`.
 @export var route_id := ""
+## A tank that takes what goes down the drain (level 05 В4, D268): the route
+## lever off sends the water into it instead of losing it, so the water stays
+## one. Empty: the drain loses it.
+@export var drain_id := ""
 @export var powered := false
 ## Pipes in the pump's own coordinates, for the look only: from the source to
 ## the pump, from the pump to the target, from the pump down the drain.
@@ -105,7 +109,7 @@ func simulate_tick(_tick: int) -> void:
 	var source := _tank(source_id)
 	if source == null:
 		return
-	var target: Water = null if to_drain() else _tank(target_id)
+	var target: Water = (_tank(drain_id) if drain_id != "" else null) if to_drain() else _tank(target_id)
 	if not has_gear() and target != null:
 		# No gear: the receiver runs back into the source.
 		var back := source

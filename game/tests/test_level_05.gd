@@ -1,8 +1,9 @@
 extends RefCounted
-## Tests of level 05 «Crane» (card docs/levels/05.md, scheme В3 «the
-## counterweight», D268): the burst cistern that fills the hall and drops the
-## walkway, the float, the gate on its rope, the valve that sends the hall's
-## water into the crane's bucket and the cage it lifts. Also the rules
+## Tests of level 05 «Crane» (card docs/levels/05.md, scheme В4 «one water,
+## two histories», D268): the burst cistern that has filled the hall and
+## dropped the walkway before she comes in, the float, the gate on its rope,
+## the two-way valve that sends the cistern into the hall or into the crane's
+## bucket, and the cage it lifts. Also the rules
 ## of the ropes, the valve and the shutter, and of `CollapsePlan` and
 ## `Collapse` (on data of their own).
 ## The solutions in tests/solutions/level_05*.json play the level and its
@@ -315,18 +316,18 @@ func test_level_05_is_a_finale_from_the_left_up_to_the_right() -> void:
 	await _free(room)
 
 
-func test_level_05_the_burst_fills_the_hall_and_drops_the_walkway() -> void:
+func test_level_05_she_comes_in_after_the_burst() -> void:
+	# В4 (D268): the prelude has run the cistern into the hall and thrown the
+	# walkway down, so the float cannot be caught on its way up.
 	var room := await _load()
 	var cistern := room.get_node("Cistern") as Water
 	var hall := room.get_node("Hall") as Water
 	var bucket := room.get_node("Bucket") as Water
 	var collapse := room.get_node("Collapse") as Collapse
-	check(hall.level < Water.LEVEL_MAX / 10, "the hall is all but empty when she comes in: %d" % hall.level)
-	await _ticks(6 * TICKS_PER_SECOND)
-	check(hall.level == Water.LEVEL_MAX and cistern.level == 0, "six seconds later the cistern has run into the hall")
+	check(hall.level == Water.LEVEL_MAX and cistern.level == 0, "the hall is full when she comes in: %d" % hall.level)
 	check(cistern.level + hall.level + bucket.level == Water.LEVEL_MAX, "the water is one")
 	for k in collapse.pieces.size():
-		check(collapse.piece_lies(k), "piece %d of the walkway has fallen in the burst" % k)
+		check(collapse.piece_lies(k), "piece %d of the walkway lies in the pit" % k)
 	await _free(room)
 
 
@@ -358,24 +359,28 @@ func test_level_05_the_walkway_bridges_the_chasm_and_falls_straight_down() -> vo
 	await _free(room)
 
 
-func test_level_05_the_valve_sends_the_hall_into_the_bucket_and_the_cage_rises() -> void:
+func test_level_05_the_two_way_valve_sends_the_cistern_into_the_hall_or_the_bucket() -> void:
 	var room := await _load()
+	var cistern := room.get_node("Cistern") as Water
 	var hall := room.get_node("Hall") as Water
 	var bucket := room.get_node("Bucket") as Water
 	var crane := room.get_node("Crane") as BallastCrane
 	var valve := room.get_node("Valve") as Lever
-	var pump := room.get_node("PumpT") as WaterPump
-	check(valve.target_id == pump.object_id and not pump.powered, "the valve runs pump T, shut at the start")
+	var pump := room.get_node("PumpS") as WaterPump
+	check(pump.route_id == valve.object_id and pump.target_id == hall.object_id and pump.drain_id == bucket.object_id,
+		"the valve routes pump S: open into the hall, turned into the bucket")
+	check(valve.on, "it starts open: the burst filled the hall")
 	check(crane.cage_now().position.y == 15.0 * CELL, "the empty bucket keeps the cage flush with the east tier")
-	await _ticks(6 * TICKS_PER_SECOND)
-	pump.powered = true
-	await _ticks(2 * TICKS_PER_SECOND)
-	check(hall.level == 0 and bucket.level == Water.LEVEL_MAX, "the hall has run into the bucket")
+	# Turned now it moves nothing: the cistern is empty.
+	valve.on = false
+	await _ticks(TICKS_PER_SECOND)
+	check(bucket.level == 0 and hall.level == Water.LEVEL_MAX, "turned after the burst, the valve moves nothing")
+	# Turned before the burst, the same water fills the bucket and lifts the cage.
+	cistern.level = Water.LEVEL_MAX
+	hall.level = 0
+	await _ticks(5 * TICKS_PER_SECOND)
+	check(bucket.level == Water.LEVEL_MAX and hall.level == 0 and cistern.level == 0, "the cistern has run into the bucket")
 	check(absf(crane.cage_now().position.y - 8.0 * CELL) < 1.0, "the full bucket lifts the cage flush with the exit shelf")
-	# Opened by the valve, the cage is gone before she could run to it.
-	var run := (valve.position.x - crane.cage_rect.end.x) / (Content.load_json("res://data/player.json").get("walk_speed", 260) as float)
-	check(run > 0.0 and pump.step() * int(run * TICKS_PER_SECOND) > Water.LEVEL_MAX / 4,
-		"from the valve she cannot reach the cage before it is out of a jump")
 	await _free(room)
 
 
@@ -384,12 +389,14 @@ func test_level_05_the_gate_on_its_rope_bars_the_valve() -> void:
 	var gate := room.get_node("Gate") as RopeSlab
 	var rope := room.get_node("GateRope") as FireRope
 	var valve := room.get_node("Valve") as Lever
-	var crane := room.get_node("Crane") as BallastCrane
-	check(gate.solid and gate.gate_rect.position.x > crane.cage_rect.end.x and gate.gate_rect.end.x < valve.position.x,
-		"the gate stands between the cage and the valve")
-	check(gate.gate_rect.size.y > OUT_UP, "and is out of a jump")
+	var torch := room.get_node("Torch") as Node2D
+	var collapse := room.get_node("Collapse") as Collapse
+	check(gate.solid and gate.gate_rect.position.x > torch.position.x and gate.gate_rect.end.x < valve.position.x,
+		"the gate stands between the burner and the valve")
+	check(valve.position.x < collapse.pieces[0].position.x, "and the valve on the walkway's side of it")
+	check(gate.gate_rect.size.y > OUT_UP, "the gate is out of a jump")
 	check(not rope.torch_change().is_empty() and rope.points[0].x < gate.gate_rect.position.x,
-		"a torch lights its rope from the cage's side")
+		"a torch lights its rope from the burner's side")
 	await _free(room)
 
 

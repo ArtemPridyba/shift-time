@@ -288,12 +288,12 @@
 	{
 		"id": "level_05",
 		"scene": "res://levels/level_05.tscn",
-		"prelude_seconds": 0.3,
+		"prelude_seconds": 4.6,
 		"camera_zoom": 1.0,
 		"history_seconds": 120,
 		"intro_seconds": 0.6,
 		"collapse": {
-			"_about": "Level 05, 30x28 cells (card docs/levels/05.md, scheme В3 «the counterweight», D268; CollapsePlan, no crane: Collapse.has_crane off). The old walkway over the chasm between the middle tier and the east tier: act 1, the cistern bursts quake_seconds after the room's start, the hall shakes and 'second' after it each piece falls straight down into the pit. Under Shift it flies back up: she crosses it only in the past. crane and slow are unused here (the level's crane is a BallastCrane: objects.pump_t sends the hall's water into its bucket fast, so she cannot open the valve and reach the cage before it is gone; objects.pump_s is the burst cistern running into the hall; the water is one).",
+			"_about": "Level 05, 30x28 cells (card docs/levels/05.md, scheme В4 «one water, two histories», D268; CollapsePlan, no crane: Collapse.has_crane off). The old walkway over the chasm between the middle tier and the east tier: act 1, the cistern bursts quake_seconds after the room's start (in the prelude: she comes in after it, the hall already full, so the float cannot be caught on its way up), the hall shakes and 'second' after it each piece falls straight down into the pit. Under Shift it flies back up: she crosses it only in the past. crane and slow are unused here (the level's crane is a BallastCrane: objects.pump_s is the burst cistern: the two-way valve on the middle tier sends it into the hall (open) or into the crane's bucket (turned); the water is one).",
 			"crane": {"pedal": false, "delay_seconds": 0.2, "speed": 320, "blast_way": 1.0, "lamps": [], "lamp_lead_px": 64, "lamp_to_row": 15.0, "sag_seconds": 1.0, "sag_px": 0, "tilt_degrees": 0, "falls": false, "fall_second": 3.5, "fall_seconds": 1.0},
 			"slow": {"from_seconds": 0.0, "ease_seconds": 0.5, "tempo": 1.0, "hold_seconds": 0.0, "heroine_tempo": 1.0},
 			"quake_seconds": 0.3,
@@ -328,15 +328,12 @@
 			"pump_s": {
 				"full_seconds": 4.0
 			},
-			"pump_t": {
-				"full_seconds": 1.6
-			},
-			"gate": {
+						"gate": {
 				"fall_seconds": 0.8
 			}
 		},
 		"world": {
-			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), 30x28 cells, the roof down to row 5: the cistern on its shelf at the top left (columns 1-4, shelf on row 9) over the entrance ledge (columns 1-4, top on row 14); the tank hall under it (columns 5-11, floor on row 25, brim on row 15) with the float; the middle tier (columns 12-17, floor on row 15) with the burner; the chasm (columns 18-21) open to the bottom, the walkway over it on row 15 and the crane's bucket over it under the roof; the east tier (columns 22-29, floor on row 15) with the crane's cage, the gate on its rope and the valve of pump T; the exit shelf (columns 25-29, top on row 8) with the door. Lamps: 0 over the entrance, 1 over the float, 2 over the burner, 3 over the cage and the gate, 4 over the door.",
+			"_about": "Level 05 in the Night shop (same kit and scale as level 01, D112), 30x28 cells, the roof down to row 5: the cistern on its shelf at the top left (columns 1-4, shelf on row 9) over the entrance ledge (columns 1-4, top on row 14); the tank hall under it (columns 5-11, floor on row 25, brim on row 15) with the float; the middle tier (columns 12-17, floor on row 15) with the burner, the gate on its rope and behind it the two-way valve with pump S; the chasm (columns 18-21) open to the bottom, the walkway over it on row 15 and the crane's bucket over it under the roof; the east tier (columns 22-29, floor on row 15) with the crane's cage; the exit shelf (columns 25-29, top on row 8) with the door. Lamps: 0 over the entrance, 1 over the float, 2 over the burner, 3 over the cage, 4 over the door.",
 			"ceiling": 5,
 			"back": [
 				{
