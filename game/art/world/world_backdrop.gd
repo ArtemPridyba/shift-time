@@ -6,7 +6,9 @@ extends Node2D
 ## `WorldLight`) does not dim it twice: the picture is already dark. Its light
 ## is its own: the dark picture everywhere, the lit picture through a soft cone
 ## under every lamp, as bright as `WorldLight` says the lamp is now — it
-## flickers, dies when the lamp falls and comes back under Shift. Nodes of the
+## flickers, dies when the lamp falls and comes back under Shift; while the
+## room shakes the cone swings with its lamp and drops with a falling one
+## (`WorldLight.bulb_at`, `tilt`). Nodes of the
 ## level whose still parts the picture already has (`painted` of
 ## `world.backdrop`) are told to draw only what moves (`use_backdrop`); those
 ## drawn by code get the picture's light too (`use_picture_light`, the shader
@@ -55,10 +57,9 @@ func _ready() -> void:
 		if _bulbs.size() < MAX_LAMPS and lamp is Dictionary:
 			_bulbs.append(WorldData.lamp_at(lamp, ceiling))
 	_material.set_shader_parameter("lamp_count", _bulbs.size())
-	_material.set_shader_parameter("lamp_at", _padded(_bulbs, Vector2.ZERO))
 	object_material = ShaderMaterial.new()
 	object_material.shader = OBJECT_SHADER
-	for key: String in ["top_px", "spread", "length_px", "soft", "above_px", "lamp_count", "lamp_at"]:
+	for key: String in ["top_px", "spread", "length_px", "soft", "above_px", "lamp_count"]:
 		object_material.set_shader_parameter(key, _material.get_shader_parameter(key))
 	var look := ObjectLook.of("picture_light")
 	object_material.set_shader_parameter("dark", ObjectLook.number(look, "dark", 0.35))
@@ -100,16 +101,50 @@ func lamp_weights() -> PackedFloat32Array:
 	return weights
 
 
+## Where the cone of every lamp starts now, room px: the swinging or falling
+## bulb of `WorldLight`, the lamp at rest without it.
+func lamp_bulbs() -> PackedVector2Array:
+	var light := _moving_light()
+	if light == null:
+		return _bulbs.duplicate()
+	var out := PackedVector2Array()
+	for i in _bulbs.size():
+		out.append(light.bulb_at(i))
+	return out
+
+
+## How far the cone of every lamp leans from the plumb now, radians.
+func lamp_tilts() -> PackedFloat32Array:
+	var light := _moving_light()
+	var out := PackedFloat32Array()
+	for i in _bulbs.size():
+		out.append(light.tilt(i) if light != null else 0.0)
+	return out
+
+
+## The room's lamps once they are ready to say where they are, else null.
+func _moving_light() -> WorldLight:
+	var light := get_node_or_null(light_path) as WorldLight
+	return light if light != null and light.is_node_ready() else null
+
+
 func _shine() -> void:
 	if _material == null:
 		return
 	var weights := lamp_weights()
+	var tilts := lamp_tilts()
 	var padded := PackedFloat32Array()
 	padded.resize(MAX_LAMPS)
+	var leaning := PackedFloat32Array()
+	leaning.resize(MAX_LAMPS)
 	for i in weights.size():
 		padded[i] = weights[i]
-	_material.set_shader_parameter("lamp_shine", padded)
-	object_material.set_shader_parameter("lamp_shine", padded)
+		leaning[i] = tilts[i]
+	var bulbs := _padded(lamp_bulbs(), Vector2.ZERO)
+	for target: ShaderMaterial in [_material, object_material]:
+		target.set_shader_parameter("lamp_shine", padded)
+		target.set_shader_parameter("lamp_at", bulbs)
+		target.set_shader_parameter("lamp_tilt", leaning)
 
 
 func _draw_picture() -> void:
