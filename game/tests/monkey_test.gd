@@ -44,8 +44,9 @@ const EXAMPLES := 3
 ## (`shutter.target`; `closed` is the shutter).
 const COUNTER_KEYS: Array[String] = ["since", "index", "target", "run"]
 ## Keys on a finer scale than the usual 0…1000, by how much: the water level
-## and what a pump sent down the drain run 0…10000 (Water.LEVEL_MAX).
-const FINE_KEYS := {"level": 10.0, "drained": 10.0}
+## and what a pump sent down the drain run 0…10000 (Water.LEVEL_MAX), and
+## tank C of level 10 v3 (`PlantRules.DIVISION` a division).
+const FINE_KEYS := {"level": 10.0, "drained": 10.0, "c": 10.0}
 const ALL_ACTIONS: Array[String] = ["move_left", "move_right", "jump", "interact", "use_item", "rewind", "reset_level"]
 
 var _errors := ScriptErrors.new()

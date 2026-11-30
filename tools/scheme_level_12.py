@@ -49,6 +49,13 @@ for key, color in (("standpipe", PIPE), ("pipe_to_c", PIPE), ("pipe_z", PIPE), (
     poly(PARTS[key], color, 3 if key == "standpipe" else 2)
 for points in PARTS["rails"].values():
     poly(points, RAIL, 3)
+poly(PARTS["rope_r"]["points"], WOOD, 3)
+for x0, x1, top, bottom in [v for k, v in PARTS["z_rain"].items() if not k.startswith("_")]:
+    for i in range(int((x1 - x0) * 2) + 1):
+        x = x0 + i * 0.5
+        d.line([p(x, top + 0.3), p(x, top + 1.2)], fill=WATER, width=1)
+fx, fy, fw, fh = PARTS["flood"]["rect"]
+d.rectangle([*p(fx, fy), *p(fx + fw, fy + fh)], outline=WATER, width=1)
 for floor in ("hall", "boiler"):
     for key, part in PARTS[floor].items():
         if key.startswith("_"):
