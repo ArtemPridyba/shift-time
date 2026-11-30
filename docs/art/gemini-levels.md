@@ -129,7 +129,28 @@ More depth. Keep the layout exactly: every floor edge, the pit, the mezzanine, t
 The same image, exactly the same, at night with every light out: the whole hall in deep darkness, only faint cold moonlight from the windows, details still faintly visible. Change nothing else.
 ```
 
-**Детали — лист П-03** (после утверждения фона): один лист на зелёном, размеры в клетках сверены с телами в игре, вращающиеся части отдельно, всё, чем пользуется героиня, — жёлтое; рычаг, лампы, гермодверь, ящик — из набора, не заказывать. Прежние запросы П-03-а…д (по одной детали) — в git, заменены листом.
+**Итог фона (30.11, D258):** `g03_room_v2.jpg` и `g03_room_dark_v2.jpg` (правка «убрать столб» над правым концом антресоли — он читался как стена перед шахтой), совпадают пиксель в пиксель. Gemini дал 2752×1536 — увеличены до 4000 px (`tools/upscale_backdrop.py --width 4000`; ×2 было бы 5504 px). Верхние грани полов у него глубже, чем у галереи, поэтому картинка не только сдвинута, но и на 4,4 % вытянута по высоте: `rect` `[0, -0.3, 30.22, 17.74]` — ноги на середине грани пола, на грани настила и на кромке галереи (замер по столбцам яркости). Створка выхода — `[1754, 261, 100, 185]`. Лампа над ямой перенесена к узлу троса лифта (x 8,6).
+
+**Детали — лист П-03** (в том же чате Gemini, где фон; начало — «Начало запроса П» из раздела 1, сразу под ним):
+
+```text
+Request P-03: the machines of the storehouse workshop. One cell is 64 game pixels; the heroine is 1.4 cells tall. Every piece strictly from the side, flat on the sheet, its size exactly as given.
+(1) a wall winch body: a cast-iron frame with a small gearbox, 1.4 cells wide and 1.4 cells tall, bolted flat to a wall, with a round empty hole 0.75 cells across in its middle;
+(2) separately, the winch drum with chain wound on it: a perfect circle 0.7 cells across, seen straight on (the game turns it);
+(3) separately, a grooved pulley wheel: a perfect circle 0.45 cells across with four holes, seen straight on (the game turns it);
+(4) the pulley's hanger: a short black iron fork 0.3 cells wide and 0.6 cells tall with an eye on top;
+(5) the bridge board: a long riveted steel board 5.8 cells long and 0.22 cells thick, lying flat, worn signal-yellow paint along its top edge, a heavy hinge eye at the left end and a ring for a chain at the right end;
+(6) the lift cage: 2 cells wide and 2.65 cells tall; a worn signal-yellow steel floor plate 0.3 cells thick at the bottom, thin dark steel bars up both ends and a few in between, a crossbar on top with a hanger eye in its middle; open, we see through it;
+(7) the counterweight: a cast-iron block 0.4 cells wide and 1.1 cells tall with a lifting eye on top;
+(8) the rope cleat: a signal-yellow steel cleat with two horns, 0.5 cells wide and 0.2 cells tall, on a thin black steel post 0.12 cells thick and 1.25 cells tall with a foot plate;
+(9) the gas burner: a cast-iron stand 0.8 cells wide and 1.4 cells tall, a gas pipe going down into the floor, a worn signal-yellow valve handwheel on its side, a burner nozzle on top with no flame, a hook on its side where a torch hangs;
+(10) the hand torch: 0.65 cells long, a worn signal-yellow steel handle and a black wrapped head, no flame;
+(11) the fire detector: a dull red steel box 0.5 cells wide and 0.3 cells tall on a short stem, a round lamp lens of dark unlit glass underneath;
+(12) the sprinkler pipe: a straight grey steel water pipe 0.19 cells thick and 4 cells long, a small sprinkler head hanging under it every cell, drawn so it can be cut and repeated;
+(13) the riser: the same pipe standing upright, 2.7 cells tall, with a 90-degree elbow at its bottom turning right.
+```
+
+Сверено с телами в игре: барабан 44 px, блоки 24–28 px, трап 373×14 px, клеть 128×170 px (пол 20, прутья 150), гиря 24×70 px, кнехт 30×12 px на стойке 8 px, факел 40 px, датчик 32×20 px, труба 12 px с головками через 64 px, стояк 8 px. Рубильник — рычаг набора (Н-12), выход — гермодверь (Н-6), лампы — Н-8: не заказывать.
 
 ### Уровень 02 «Поток» — широкий, 70×17 клеток, три части
 
