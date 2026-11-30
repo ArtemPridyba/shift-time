@@ -37,6 +37,8 @@ TEXEL = 2
 N14 = "n14_platforms_v2.jpg"
 P09 = "p09_pieces_v1.jpg"
 P09B = "p09_pieces_v2.jpg"
+P03 = "p03_pieces_v1.jpg"
+P03B = "p03_pieces_v2.jpg"
 N14_SCALE = 0.19
 
 
@@ -436,6 +438,25 @@ PIECES = {
     "float_bridge": {"make": "piece", "src": P09B, "px_box": (98, 545, 1487, 706), "fit": {"width": 264}},
     "float_lift": {"make": "piece", "src": P09B, "px_box": (98, 852, 1189, 1013), "fit": {"width": 200}},
     "pipe_wall": {"make": "piece", "src": P09B, "px_box": (1598, 268, 1652, 430), "crop": False, "fit": {"width": 13}},
+    # Level 03 Thread (sheet P-03, D258): the winch, the lifts, the ropes' cleats,
+    # the burner and torch, the fire detector and its pipes. Boxes in source px.
+    "winch_body": {"make": "piece", "src": P03, "px_box": (76, 56, 596, 504), "fit": {"longest": 128}},
+    "winch_drum": {"make": "piece", "src": P03, "px_box": (644, 72, 1052, 496), "fit": {"longest": 48}},
+    "pulley_wheel": {"make": "piece", "src": P03, "px_box": (1108, 132, 1408, 436), "fit": {"longest": 32}},
+    "pulley_fork": {"make": "piece", "src": P03, "px_box": (1484, 144, 1624, 424), "fit": {"height": 36}},
+    "cage": {"make": "piece", "src": P03, "px_box": (1788, 56, 2372, 828), "seed": (0.5, 0.93), "fit": {"width": 128}},
+    "counterweight": {"make": "piece", "src": P03, "px_box": (2420, 108, 2572, 496), "seed": (0.5, 0.6), "fit": {"height": 84}},
+    "sprinkler_riser": {"make": "strip", "src": P03, "px_box": (2600, 140, 2700, 1260), "axis": 0, "cross": 12,
+                        "period": (0.4, 0.6)},
+    "sprinkler_elbow": {"make": "piece", "src": P03, "px_box": (2530, 1300, 2704, 1492), "fit": {"height": 42}},
+    "gas_burner": {"make": "piece", "src": P03, "px_box": (48, 808, 496, 1492), "fit": {"height": 90}},
+    "rope_cleat": {"make": "piece", "src": P03, "px_box": (544, 800, 916, 1492), "fit": {"height": 80}},
+    "torch": {"make": "piece", "src": P03, "px_box": (1072, 952, 1584, 1108), "rotate": 1, "fit": {"height": 46}},
+    "fire_detector": {"make": "piece", "src": P03, "px_box": (1924, 888, 2224, 1272), "fit": {"width": 34}},
+    "sprinkler_pipe": {"make": "strip", "src": P03, "px_box": (940, 1336, 2436, 1488), "axis": 1, "cross": 35,
+                       "trim": (0.02, 0.98), "period": (0.22, 0.3)},
+    # The second P-03 sheet: the bridge board as thin as its body (373 x 14 px).
+    "ramp_board": {"make": "piece", "src": P03B, "px_box": (50, 680, 2702, 886), "fit": {"width": 402}},
 }
 
 

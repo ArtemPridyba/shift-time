@@ -49,6 +49,8 @@ const FLAME_PX := 24.0
 const TWIST_PX := 7.0
 ## Signal yellow, as the lift's floor: the player lights this end.
 const CLEAT_YELLOW := Color("#d9b400")
+## Sheet P-03 (D258): the top of the cleat's horns, px below the knot.
+const CLEAT_TOP_FROM_KNOT := 1.0
 
 @export var object_id := "rope"
 ## The rope from the end the torch lights to the far end, in the parent's pixels.
@@ -315,6 +317,14 @@ func _draw() -> void:
 ## The post under the cleat, drawn by the child behind the bridge and her.
 func _draw_post() -> void:
 	var knot := points[0]
+	var cleat := ObjectLook.picture("rope_cleat")
+	if cleat != null:
+		# Sheet P-03 (D258): the yellow cleat on its post, its horns round the
+		# knot, the foot plate on the floor.
+		var w := float(cleat.get_width()) / ObjectLook.texel("rope_cleat")
+		var top := knot.y + CLEAT_TOP_FROM_KNOT
+		_post.draw_texture_rect(cleat, Rect2(Vector2(knot.x - w / 2.0, top), Vector2(w, post_bottom_y - top)), false)
+		return
 	_post.draw_rect(Rect2(Vector2(knot.x - 4.0, knot.y + 10.0), Vector2(8.0, post_bottom_y - knot.y - 10.0)), CLEAT_COLOR)
 
 
@@ -325,9 +335,10 @@ func _draw_cleat() -> void:
 	if is_whole():
 		var pulse := 0.5 + 0.5 * sin(t * 4.0)
 		draw_circle(knot, 22.0 + 4.0 * pulse, Color(CLEAT_YELLOW, 0.06 + 0.08 * pulse))
-	# The cleat: a yellow block on the post with two horns.
-	draw_rect(Rect2(knot + Vector2(-7.0, 2.0), Vector2(14.0, 12.0)), CLEAT_YELLOW.darkened(0.2))
-	draw_rect(Rect2(knot + Vector2(-15.0, 2.0), Vector2(30.0, 5.0)), CLEAT_YELLOW)
+	# The cleat: a yellow block on the post with two horns (the picture's, P-03).
+	if ObjectLook.picture("rope_cleat") == null:
+		draw_rect(Rect2(knot + Vector2(-7.0, 2.0), Vector2(14.0, 12.0)), CLEAT_YELLOW.darkened(0.2))
+		draw_rect(Rect2(knot + Vector2(-15.0, 2.0), Vector2(30.0, 5.0)), CLEAT_YELLOW)
 	var wound := CHAR_COLOR if is_broken() else ROPE_COLOR
 	for i in 3:
 		var y := knot.y + 6.0 + float(i) * 3.0

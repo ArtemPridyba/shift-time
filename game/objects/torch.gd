@@ -42,6 +42,14 @@ const HOLDER_COLOR := Color("#4a5058")
 ## The burner's valve: signal yellow, as everything the player uses (D65).
 const BURNER_YELLOW := Color("#d9b400")
 const LENGTH := 40.0
+## Sheet P-03 (D258), measured on the cut pictures: the torch's rag head
+## reaches this many px over its foot; on the burner the hook's tip and the
+## nozzle's crown as shares of the picture, the hook this many px over the
+## torch's foot.
+const HEAD_TOP := 46.0
+const BURNER_HOOK := Vector2(0.97, 0.47)
+const BURNER_CROWN := Vector2(0.5, 0.03)
+const BURNER_HOOK_ABOVE_FOOT := 22.0
 ## Where the torch's foot sits in the hands, from the player's feet (facing right).
 const HAND := Vector2(22, -30)
 
@@ -248,9 +256,9 @@ func _process(delta: float) -> void:
 	_live_t += delta
 	if lit or burner:
 		queue_redraw()
-	FlameDraw.shine(_flame_light, Vector2(0.0, -LENGTH - 10.0), _live_t, lit)
+	FlameDraw.shine(_flame_light, flame_root() + Vector2(0.0, -12.0), _live_t, lit)
 	if burner:
-		FlameDraw.shine(_burner_light, home - position + Vector2(22.0, -60.0), _live_t + 0.5,
+		FlameDraw.shine(_burner_light, burner_flame_root(home - position, floor_offset_px) + Vector2(0.0, -16.0), _live_t + 0.5,
 			relights or (mounted and not held))
 
 
@@ -267,14 +275,45 @@ func _player() -> Node2D:
 func _draw() -> void:
 	if burner:
 		draw_burner(self, home - position, floor_offset_px, _live_t, relights or (mounted and not held))
-	if mounted and not held:
-		draw_rect(Rect2(Vector2(-9.0, -6.0), Vector2(18.0, 8.0)), HOLDER_COLOR)
-	draw_line(Vector2.ZERO, Vector2(0.0, -LENGTH), STICK_COLOR, 6.0, true)
-	draw_rect(Rect2(Vector2(-5.0, -LENGTH - 2.0), Vector2(10.0, 12.0)), WRAP_COLOR)
+	var picture := ObjectLook.picture("torch")
+	if picture != null:
+		# Sheet P-03 (D258): a yellow handle, the rag head on top.
+		var size := Vector2(picture.get_size()) / ObjectLook.texel("torch")
+		draw_texture_rect(picture, Rect2(Vector2(-size.x / 2.0, -size.y), size), false)
+	else:
+		if mounted and not held:
+			draw_rect(Rect2(Vector2(-9.0, -6.0), Vector2(18.0, 8.0)), HOLDER_COLOR)
+		draw_line(Vector2.ZERO, Vector2(0.0, -LENGTH), STICK_COLOR, 6.0, true)
+		draw_rect(Rect2(Vector2(-5.0, -LENGTH - 2.0), Vector2(10.0, 12.0)), WRAP_COLOR)
 	if not lit:
 		return
 	# A flame that flickers by its own live clock: torch fire is never recorded.
-	FlameDraw.draw(self, Vector2(0.0, -LENGTH + 2.0), 30.0, 16.0, _live_t)
+	FlameDraw.draw(self, flame_root(), 30.0, 16.0, _live_t)
+
+
+## Where the torch's flame stands, from its foot: on the rag head.
+func flame_root() -> Vector2:
+	return Vector2(0.0, -HEAD_TOP + 2.0) if ObjectLook.picture("torch") != null else Vector2(0.0, -LENGTH + 2.0)
+
+
+## Where the burner's flame stands, from the torch's foot `at` on it, the
+## floor `floor_px` below: the nozzle's crown of sheet P-03 or the old cup.
+static func burner_flame_root(at: Vector2, floor_px: float) -> Vector2:
+	var picture := ObjectLook.picture("gas_burner")
+	if picture == null:
+		return Vector2(at.x + 22.0, at.y - 43.0)
+	var r := _burner_rect(picture, at, floor_px)
+	return r.position + Vector2(r.size.x * BURNER_CROWN.x, r.size.y * BURNER_CROWN.y)
+
+
+## The burner picture's rect: its hook holds the torch's handle a little
+## above the foot `at`, its feet stand on the floor `floor_px` below.
+static func _burner_rect(picture: Texture2D, at: Vector2, floor_px: float) -> Rect2:
+	var native := Vector2(picture.get_size()) / ObjectLook.texel("gas_burner")
+	var hook := at + Vector2(2.0, -BURNER_HOOK_ABOVE_FOOT)
+	var k := (floor_px + BURNER_HOOK_ABOVE_FOOT) / (native.y * (1.0 - BURNER_HOOK.y))
+	var size := native * k
+	return Rect2(hook - Vector2(size.x * BURNER_HOOK.x, size.y * BURNER_HOOK.y), size)
 
 
 ## A gas burner on `canvas` at `at` (the torch's foot on it, in the canvas's
@@ -285,6 +324,13 @@ func _draw() -> void:
 ## the flame flickers by the live clock `t` (none when `flame` is off). Also
 ## drawn by `GasBurner`.
 static func draw_burner(canvas: CanvasItem, at: Vector2, floor_px: float, t: float, flame := true) -> void:
+	var picture := ObjectLook.picture("gas_burner")
+	if picture != null:
+		# Sheet P-03 (D258): the cast-iron stand with its yellow valve.
+		canvas.draw_texture_rect(picture, _burner_rect(picture, at, floor_px), false)
+		if flame:
+			FlameDraw.draw(canvas, burner_flame_root(at, floor_px), 44.0, 22.0, t, true)
+		return
 	var floor_at := at + Vector2(0.0, floor_px)
 	var pipe_x := at.x + 22.0
 	# The nozzle's cup at the torch's head: the flame licks it where it hangs.

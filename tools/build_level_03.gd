@@ -93,15 +93,18 @@ const DRUM := Vector2(4.5 * 64, 6 * 64)
 ## The cage's stop rope (D236): from its cleat on a post inside the rain, along
 ## the deck, over the edge down to the cage's floor; lit under an armed
 ## detector, the rain reaches the fire while it is still on the deck.
-const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.9 * 64),
-	Vector2(24.97 * 64, 9.9 * 64), Vector2(25.13 * 64, 10.15 * 64), Vector2(25.2 * 64, 12.9 * 64)]
+## Low on the painted deck (D258), not on its back edge, yet still inside the
+## rain, which ends on the deck line.
+const STOP_ROPE := [Vector2(21.5 * 64, 8.75 * 64), Vector2(21.5 * 64, 9.98 * 64),
+	Vector2(24.97 * 64, 9.98 * 64), Vector2(25.13 * 64, 10.2 * 64), Vector2(25.2 * 64, 12.9 * 64)]
 ## A torch's foot stands this high over the floor at a burner.
 const STAND_PX := 28.0
 ## The stock the detector guards (decoration, D236): crates on pallets on the
 ## mezzanine either side of the cage rope's cleat, in cells.
 const STOCK_PILES := [Vector2(19.2, 20.9), Vector2(22.2, 23.6)]
-## The detector's switch past the rain on the mezzanine, by the riser (cells).
-const ALARM_SWITCH := Vector2(24.35, 10.0)
+## The detector's switch past the rain on the mezzanine, by the riser (cells),
+## clear of the painted crates (D258).
+const ALARM_SWITCH := Vector2(24.55, 10.0)
 ## The sprinklers' feed: a riser from the pipe's right end up into the roof.
 const RISER_X := 23.85 * 64
 ## The fire detector and its sprinklers over the mezzanine: the pipe's height
@@ -247,6 +250,9 @@ func _initialize() -> void:
 	sprinkler.torch_sensor = true
 	sprinkler.size = Vector2(RAIN_SPAN.y - RAIN_SPAN.x, deck_y - PIPE_Y)
 	sprinkler.position = Vector2((RAIN_SPAN.x + RAIN_SPAN.y) / 2.0, PIPE_Y)
+	# The sheet P-03 riser (D258); the plain one above is the kit's fallback.
+	sprinkler.riser_x = RISER_X - sprinkler.position.x
+	sprinkler.riser_px = PIPE_Y - 2.0 * CELL
 	_own(root, sprinkler)
 
 	var cage := CounterweightCage.new()
