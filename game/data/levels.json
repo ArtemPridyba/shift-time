@@ -281,7 +281,7 @@
 				{ "x": 3.6, "drop": 3.05, "radius_px": 300 },
 				{ "x": 9.2, "drop": 3.05, "radius_px": 300 },
 				{ "x": 19.0, "drop": 2.2, "radius_px": 420 },
-				{ "x": 14.6, "drop": 0.9, "radius_px": 220 },
+				{ "x": 16.0, "drop": 0.9, "radius_px": 220 },
 				{ "x": 10.5, "drop": 6.2, "radius_px": 560 },
 				{ "x": 19.5, "drop": 6.2, "radius_px": 520 },
 				{ "x": 3.5, "drop": 7.1, "radius_px": 300 },
