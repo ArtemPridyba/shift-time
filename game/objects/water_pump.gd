@@ -21,6 +21,10 @@ extends Node2D
 ## The pipes, the pump body and the arrow of its route are drawn by code over
 ## the ground: they are the only signs in the level (D225), no words.
 ##
+## A pump with a gear (`gear_id`, level 11, D252) drives only while its
+## gear (`PumpGear`) sits in the socket; without it the water runs back from
+## the receiver into the source through the idle pump.
+##
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
 const PIPE_COLOR := Color("#4d535b")
@@ -54,6 +58,8 @@ const ARROW_LENGTH := 30.0
 @export var arrow_at := Vector2(0.0, -48.0)
 ## The arrow towards the target (when routed there), as a direction.
 @export var target_arrow := Vector2.RIGHT
+## The gear the pump needs (`PumpGear` by `object_id`); empty: none.
+@export var gear_id := ""
 
 var run := 0
 var drained := 0
@@ -100,6 +106,11 @@ func simulate_tick(_tick: int) -> void:
 	if source == null:
 		return
 	var target: Water = null if to_drain() else _tank(target_id)
+	if not has_gear() and target != null:
+		# No gear: the receiver runs back into the source.
+		var back := source
+		source = target
+		target = back
 	var units := mini(_step, source.level)
 	if target != null:
 		units = mini(units, Water.LEVEL_MAX - target.level)
@@ -126,6 +137,14 @@ func blocks_player_at(_state: Dictionary, _player_rect: Rect2) -> bool:
 ## Level units moved per tick.
 func step() -> int:
 	return _step
+
+
+## True when the pump has no gear or its gear sits in the socket.
+func has_gear() -> bool:
+	if gear_id == "":
+		return true
+	var gear := _find(gear_id)
+	return gear != null and bool(gear.call("drives"))
 
 
 ## True when the water goes down the drain: no target, or the route lever off.
