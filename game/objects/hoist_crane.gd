@@ -39,6 +39,10 @@ const LEVER_BASE := Color("#4a4e55")
 @export var top_y := 160.0
 ## Lever T: its floor point in the cab.
 @export var lever_point := Vector2.ZERO
+## The cradle UP: a grating over the shaft at the hall's floor, this wide
+## (the shaft); 0 — none. One-way: she walks across the store over it, and the
+## hook brings a cart (and her in it) up through it (С8 session 5).
+@export var cradle_width := 0.0
 
 var rules := HoistRules.new()
 var y := 0.0
@@ -48,12 +52,14 @@ var auto := true
 
 var _radius := 80.0
 var _hook_over := 70.0
+var _cradle_px := 12.0
 var _carts: Array = []
 var _found := false
 
 
 func _init() -> void:
 	_radius = float((Content.objects().get("hoist", {}) as Dictionary).get("interact_radius_px", 80))
+	_cradle_px = float((Content.objects().get("hoist", {}) as Dictionary).get("cradle_px", 12))
 
 
 func _ready() -> void:
@@ -61,6 +67,22 @@ func _ready() -> void:
 	_configure({})
 	var cart_data: Dictionary = Content.objects().get("rail_cart", {})
 	_hook_over = float(cart_data.get("body_px", 48)) + float(cart_data.get("wheel_radius_px", 10)) * 2.0 + 6.0
+	if cradle_width > 0.0:
+		add_child(_cradle_body())
+
+
+## The cradle UP as a one-way floor flush with the hall's floor.
+func _cradle_body() -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.name = "CradleUP"
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(cradle_width, _cradle_px)
+	shape.shape = rect
+	shape.one_way_collision = true
+	shape.position = up_point + Vector2(0.0, _cradle_px / 2.0)
+	body.add_child(shape)
+	return body
 
 
 func _configure(settings: Dictionary) -> void:
@@ -219,6 +241,14 @@ func _find(id: String) -> Node:
 
 func _draw() -> void:
 	var hook := hook_point() + Vector2(0.0, -_hook_over)
+	# The cradle UP: an iron grating over the shaft.
+	if cradle_width > 0.0:
+		var grating := Rect2(up_point + Vector2(-cradle_width / 2.0, 0.0), Vector2(cradle_width, _cradle_px))
+		draw_rect(grating, IRON)
+		for i in int(cradle_width / 32.0) + 1:
+			var x := grating.position.x + i * 32.0
+			draw_line(Vector2(x, grating.position.y), Vector2(x, grating.end.y), IRON_EDGE, 2.0)
+		draw_rect(grating, IRON_EDGE, false, 2.0)
 	# The trolley under the roof, the cable and the hook's yoke.
 	draw_rect(Rect2(Vector2(up_point.x - 56.0, top_y - 24.0), Vector2(112.0, 28.0)), IRON)
 	draw_rect(Rect2(Vector2(up_point.x - 56.0, top_y - 24.0), Vector2(112.0, 28.0)), IRON_EDGE, false, 2.0)
