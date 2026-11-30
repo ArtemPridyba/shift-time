@@ -29,7 +29,6 @@ const BODY_COLOR := Color("#8c939c")
 const DARK_COLOR := Color("#4a5058")
 const TANK_COLOR := Color("#5d646d")
 const RUST_COLOR := Color("#7a4a32")
-const ACCENT_COLOR := Color("#7FE8FF")
 const NOZZLE_HOT_COLOR := Color("#ff9a4a")
 const JET_SHADER := preload("res://objects/flamethrower_jet.gdshader")
 const SIZE := Vector2(48, 20)
@@ -241,7 +240,7 @@ func _player() -> Node2D:
 func _draw() -> void:
 	var f := float(facing)
 	# A worn tank on the back end, a barrel with a bell nozzle to the front,
-	# a grip below, the cyan time ring and its arrow (it points the way the
+	# a grip below, the time ring in the time colour and its arrow (it points the way the
 	# jet acts: out under Shift, in in normal time).
 	var tank_centre := Vector2(-f * SIZE.x * 0.26, -SIZE.y * 0.5)
 	draw_circle(tank_centre, SIZE.y * 0.5, TANK_COLOR)
@@ -258,8 +257,8 @@ func _draw() -> void:
 		draw_circle(mouth, 4.0, Color(NOZZLE_HOT_COLOR, 0.6 + 0.4 * sin(_live_t * 30.0)))
 	draw_line(tank_centre + Vector2(f * 6.0, SIZE.y * 0.3), tank_centre + Vector2(f * 10.0, SIZE.y * 0.65), DARK_COLOR, 4.0, true)
 	var ring := tank_centre + Vector2(f * SIZE.y * 0.42, -1.0)
-	draw_arc(ring, 5.0, 0.0, TAU, 16, ACCENT_COLOR, 2.0, true)
+	draw_arc(ring, 5.0, 0.0, TAU, 16, Content.time_colour(), 2.0, true)
 	var way := f if not firing or fire_direction < 0 else -f
 	var pulse := 1.0 + (0.3 * sin(_live_t * 12.0) if firing else 0.0)
 	draw_colored_polygon(PackedVector2Array([
-		ring + Vector2(way * 3.0 * pulse, 0.0), ring + Vector2(-way * 2.0, -2.5), ring + Vector2(-way * 2.0, 2.5)]), ACCENT_COLOR)
+		ring + Vector2(way * 3.0 * pulse, 0.0), ring + Vector2(-way * 2.0, -2.5), ring + Vector2(-way * 2.0, 2.5)]), Content.time_colour())

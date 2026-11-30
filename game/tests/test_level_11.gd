@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tests of level 11 «Wave» (card docs/levels/09_wave.md, scheme
-## docs/levels/09_wave.png, D238): a playtest variant of level 02 «Dive»
+## docs/levels/09_wave.png, D247): a playtest variant of level 02 «Dive»
 ## (scene level_09) in the free slot 09 that develops its idea. The water is
 ## one; both levers stand at the entrance; the bridge FM is crossed in the
 ## past, the bridge FN and the lift F come in the future she records with V2

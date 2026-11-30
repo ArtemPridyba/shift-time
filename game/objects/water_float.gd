@@ -7,7 +7,6 @@ extends AnimatableBody2D
 ## With `sync_to_physics` the player rides it like a moving platform.
 
 const BODY_COLOR := Color("#6b717a")
-const ACCENT_COLOR := Color("#7FE8FF")
 
 
 ## The float's width in px; 0 keeps the scene's shape (192 px). A level sets
@@ -41,4 +40,4 @@ func body_size() -> Vector2:
 func _draw() -> void:
 	var size := body_size()
 	draw_rect(Rect2(-size / 2.0, size), BODY_COLOR)
-	draw_rect(Rect2(Vector2(-size.x / 2.0 + 8.0, -size.y / 2.0), Vector2(size.x - 16.0, 6.0)), ACCENT_COLOR)
+	draw_rect(Rect2(Vector2(-size.x / 2.0 + 8.0, -size.y / 2.0), Vector2(size.x - 16.0, 6.0)), Content.time_colour())

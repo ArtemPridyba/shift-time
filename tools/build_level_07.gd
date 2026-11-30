@@ -66,7 +66,8 @@ const SHUTTERS := [
 ## to row 15 under it, the park is in the shaft just below the walkway.
 const MAIN_Y := 13.0
 const SPUR_Y := 15.0
-const PARK := Vector2(25.875, 8.375)
+## The park: the back of the cart against the shaft wall (D240: the small cart).
+const PARK := Vector2(27.2, 8.375)
 const SWITCH_X := 15.0
 const SEGMENTS := [
 	{"id": "ramp", "points": [PARK, Vector2(24.625, 8.375), Vector2(19.5, MAIN_Y), Vector2(SWITCH_X, MAIN_Y)],

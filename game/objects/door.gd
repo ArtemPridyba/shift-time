@@ -34,7 +34,6 @@ extends AnimatableBody2D
 ## Temporal object contract: docs/architecture.md, section 4.1.
 
 const BODY_COLOR := Color("#6b717a")
-const ACCENT_COLOR := Color("#7FE8FF")
 ## `open` runs from 0 (closed) to this (fully open).
 const OPEN_MAX := 1000
 const CYCLE_LOOP := "loop"
@@ -270,13 +269,13 @@ func _draw() -> void:
 		_draw_kit(slab, size)
 		return
 	draw_rect(Rect2(-size / 2.0, size), BODY_COLOR)
-	draw_rect(Rect2(Vector2(-4.0, -size.y / 2.0 + 8.0), Vector2(8.0, size.y - 16.0)), ACCENT_COLOR)
+	draw_rect(Rect2(Vector2(-4.0, -size.y / 2.0 + 8.0), Vector2(8.0, size.y - 16.0)), Content.time_colour())
 	# The gauge stays on the wall above the doorway while the door slides.
 	var ratio := float(open) / OPEN_MAX
 	var center := Vector2(GAUGE_OFFSET.x, -size.y / 2.0 + GAUGE_OFFSET.y + travel * ratio)
 	draw_arc(center, GAUGE_RADIUS, 0.0, TAU, 32, GAUGE_BACK_COLOR, GAUGE_WIDTH + 4.0)
 	if ratio > 0.0:
-		draw_arc(center, GAUGE_RADIUS, -PI / 2.0, -PI / 2.0 + TAU * ratio, 32, ACCENT_COLOR, GAUGE_WIDTH)
+		draw_arc(center, GAUGE_RADIUS, -PI / 2.0, -PI / 2.0 + TAU * ratio, 32, Content.time_colour(), GAUGE_WIDTH)
 
 
 ## The housing's rect in this node's coordinates: it stays where it is while

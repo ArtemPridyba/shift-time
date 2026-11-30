@@ -76,7 +76,7 @@ const RAIL_SWITCH_KEYS: Array[String] = ["move_seconds"]
 ## brake and the start in px a second squared, its shape in px.
 const MINECART_KEYS: Array[String] = [
 	"speed_px", "accel_px", "brake_px", "creep_px", "launch_seconds", "bump_seconds", "bounce_px",
-	"shake_px", "hoist_speed_px", "length_px", "body_px", "platform_px", "platform_width_px", "seat_px", "board_px",
+	"shake_px", "hoist_speed_px", "length_px", "body_px", "wheelbase_px", "wheel_radius_px", "seat_px", "seat_height_px", "deck_px", "board_px", "step_seconds",
 ]
 const LEVER_KEYS: Array[String] = ["interact_radius_px"]
 ## The plug of level 02's pipe (D164): an item, like the flamethrower; all above 0.
@@ -147,6 +147,27 @@ static func objects() -> Dictionary:
 static func time_hud() -> Dictionary:
 	var data: Variant = load_json(TIME_HUD_PATH)
 	return data if data is Dictionary else {}
+
+
+## The time colour (D239): `colors` of time_hud.json as Colors, read once. accent is
+## the colour itself, core its light core, edge its dark edge (D86), glyph the arrow
+## on the gauntlet. Everything drawn in the time colour asks here, so one field in
+## the data recolours the heroine, her gauntlet, the HUD and the objects of time.
+const TIME_COLOUR_KEYS: Array[String] = ["accent", "core", "edge", "glyph"]
+static var _time_colours: Dictionary = {}
+
+
+static func time_colours() -> Dictionary:
+	if _time_colours.is_empty():
+		var colors: Variant = time_hud().get("colors")
+		for key: String in TIME_COLOUR_KEYS:
+			var value: Variant = colors.get(key) if colors is Dictionary else null
+			_time_colours[key] = Color.html(value) if value is String and Color.html_is_valid(value) else Color.WHITE
+	return _time_colours
+
+
+static func time_colour(key: String = "accent") -> Color:
+	return time_colours().get(key, Color.WHITE)
 
 
 static func art() -> Dictionary:
@@ -665,8 +686,14 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 		if 1000.0 / (float(data["rail_switch"]["move_seconds"]) * ticks) > max_step:
 			errors.append("objects.json: 'rail_switch.move_seconds' is too short: the blade would jump more than max_state_step per tick")
 		var cart: Dictionary = data["minecart"]
-		if float(cart["seat_px"]) + float(cart["platform_width_px"]) / 2.0 > float(cart["length_px"]) / 2.0 + 0.5:
-			errors.append("objects.json: 'minecart.seat_px' puts the platform past the back of the cart")
+		if float(cart["seat_px"]) > float(cart["length_px"]) / 2.0 - 16.0:
+			errors.append("objects.json: 'minecart.seat_px' puts her seat past the back of the tub")
+		if float(cart["deck_px"]) > float(cart["length_px"]) - 16.0:
+			errors.append("objects.json: 'minecart.deck_px' is longer than the tub's floor")
+		if float(cart["wheelbase_px"]) <= 0.0 or float(cart["wheelbase_px"]) + 2.0 * float(cart["wheel_radius_px"]) > float(cart["length_px"]):
+			errors.append("objects.json: 'minecart.wheelbase_px' must be above 0 and keep the wheels under the tub")
+		if float(cart["seat_height_px"]) >= float(cart["body_px"]):
+			errors.append("objects.json: 'minecart.seat_height_px' must be below 'body_px': she sits inside the tub")
 		if float(cart["creep_px"]) >= float(cart["speed_px"]):
 			errors.append("objects.json: 'minecart.creep_px' must be below 'speed_px': it is the last crawl to the station's buffer")
 		if float(data["lamp"]["break_seconds"]) < MIN_WINDOW_SECONDS:
@@ -823,9 +850,9 @@ static func validate_time_hud(data: Variant) -> PackedStringArray:
 	if not errors.is_empty():
 		return errors
 	var colors: Dictionary = data["colors"]
-	for key: String in ["accent", "core", "edge", "glyph"]:
+	for key: String in TIME_COLOUR_KEYS:
 		if not colors.get(key) is String or not Color.html_is_valid(colors[key]):
-			errors.append("time_hud.json: 'colors.%s' must be a color like \"#7FE8FF\"" % key)
+			errors.append("time_hud.json: 'colors.%s' must be a color like \"#RRGGBB\"" % key)
 	var device: Dictionary = data["device"]
 	for key: String in ["glyph_height_px", "stroke_px"]:
 		_check_range(errors, device, "device", key, 0.0, 1000.0, true)

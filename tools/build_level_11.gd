@@ -1,6 +1,6 @@
 extends SceneTree
 ## Builds level 11 «Wave» `levels/level_11.tscn` (card docs/levels/09_wave.md,
-## scheme docs/levels/09_wave.png, D238): a playtest variant of level 02
+## scheme docs/levels/09_wave.png, D247): a playtest variant of level 02
 ## «Dive» (scene level_09) in the free slot 09 that develops its idea: the
 ## water is one, and she records the future it takes, then follows it.
 ##
