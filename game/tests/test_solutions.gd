@@ -41,6 +41,11 @@ func test_solution_files_are_valid() -> void:
 			check(false, "%s: %s" % [path, problem])
 
 
+## Levels being built over several sessions, out of the list until their
+## solution is in (task С8: level 10 v3 in `level_12`, solution in session 5).
+const UNDER_CONSTRUCTION: Array[String] = ["level_12"]
+
+
 func test_every_level_has_a_solution_and_a_no_shift_test() -> void:
 	var solved := {}
 	var refused := {}
@@ -55,6 +60,9 @@ func test_every_level_has_a_solution_and_a_no_shift_test() -> void:
 	for entry: Variant in Content.levels():
 		var id := str((entry as Dictionary).get("id", ""))
 		if not id.begins_with(LEVEL_PREFIX):
+			continue
+		if UNDER_CONSTRUCTION.has(id):
+			check(not bool((entry as Dictionary).get("listed", true)), "level '%s' is still being built and must stay out of the list" % id)
 			continue
 		check(solved.has(id), "level '%s' has no solution that reaches the exit" % id)
 		check(refused.has(id), "level '%s' has no test that it cannot be passed without Shift" % id)

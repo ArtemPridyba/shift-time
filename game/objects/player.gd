@@ -45,6 +45,7 @@ var _carrier: Node2D = null
 
 
 func _ready() -> void:
+	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	# Live, never `temporal`: the look of water finds the player by this group.
 	add_to_group("player")
 	var params := Content.player()

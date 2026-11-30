@@ -43,7 +43,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	world = TimeWorld.from_config(Content.time())
+	world = TimeWorld.from_config(Content.time_for_level(_level_entry()))
 	var manager := get_node_or_null("/root/TimeManager")
 	if manager != null:
 		manager.direction_changed.connect(_on_direction_changed)
@@ -272,13 +272,18 @@ func _apply_object_settings(objects: Array) -> void:
 			object.call("apply_settings", settings)
 
 
+## The entry of levels.json (or of the test rooms) for this room's scene.
+func _level_entry() -> Dictionary:
+	var room := get_parent()
+	return Content.level_for_scene(room.scene_file_path if room != null else "")
+
+
 func _read_prelude() -> void:
 	var time_data := Content.time()
 	# World seconds (D96): the prelude runs as long as the faster world needs
 	# to reach the same picture.
 	var per_second := Content.world_ticks_per_second(time_data)
-	var room := get_parent()
-	var entry := Content.level_for_scene(room.scene_file_path if room != null else "")
+	var entry := _level_entry()
 	var settings: Variant = entry.get("objects", {})
 	_object_settings = settings if settings is Dictionary else {}
 	prelude_seconds = float(entry.get("prelude_seconds", time_data.get("default_prelude_seconds", 0)))
