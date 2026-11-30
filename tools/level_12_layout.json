@@ -414,7 +414,7 @@
     17.6
    ],
    [
-    18.2,
+    20.8,
     17.6
    ]
   ],
@@ -449,6 +449,76 @@
     15.85,
     30.5
    ]
-  ]
+  ],
+  "rope_r": {
+   "_about": "Rope R from its cleat on a post at her hand's height (the end a torch or the furnace's spark lights), up over a block and down to stone K; it burns 3 s to K and lets it fall.",
+   "points": [
+    [
+     20.2,
+     29.8
+    ],
+    [
+     20.2,
+     17.3
+    ],
+    [
+     17.45,
+     17.3
+    ],
+    [
+     17.45,
+     23.0
+    ]
+   ],
+   "post_bottom": 31,
+   "ember_from": [
+    11.2,
+    29.6
+   ]
+  },
+  "levers": {
+   "_about": "Floor points (base of the handle) of the levers that reach the parts: Y under the fork in the hall, S by cage L.",
+   "Y": [
+    22.6,
+    15
+   ],
+   "S": [
+    43.6,
+    31
+   ]
+  },
+  "z_rain": {
+   "_about": "The rains of fire pipe Z: [x from, x to, pipe row, floor row]; over the passage by fork Y and over rope R.",
+   "hall": [
+    21.5,
+    23.9,
+    4.6,
+    15
+   ],
+   "boiler": [
+    16.8,
+    20.8,
+    17.6,
+    31
+   ]
+  },
+  "flood": {
+   "_about": "The water over the boiler room's floor once sump A is full: [x, top row, width, height]; the pit of A is under it.",
+   "rect": [
+    1,
+    28.5,
+    43,
+    2.5
+   ]
+  },
+  "sump": {
+   "_about": "The pit of sump A under the floor: [x, top row, width, height].",
+   "rect": [
+    1,
+    31,
+    6,
+    1
+   ]
+  }
  }
 }

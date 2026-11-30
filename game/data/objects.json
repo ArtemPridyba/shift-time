@@ -153,6 +153,22 @@
     "gravity": 2200,
     "max_fall_speed": 1200
   },
+  "plant": {
+    "_about": "Level 10 v3 «Пуск» (PlantRules, card docs/levels/05_new.md): furnace F burns fuel_seconds without new wood and goes out after jet_seconds of the jet from a broken standpipe or under a flood of drown_fraction of the flood tank; tank C has c_divisions, starts with c_start_divisions, one fills in division_seconds of pumping and takes division_sump of the sump; fire pipe Z raises the lower water by one full tank in z_rise_seconds; the lamps follow the current in light_seconds. Seconds of the world clock (D96).",
+    "fuel_seconds": 30,
+    "jet_seconds": 1,
+    "c_divisions": 3,
+    "c_start_divisions": 2,
+    "division_seconds": 8,
+    "division_sump": 0.15,
+    "z_rise_seconds": 10,
+    "light_seconds": 1,
+    "drown_fraction": 0.3
+  },
+  "stone": {
+    "_about": "Stone K of level 10 v3: it falls from its burnt rope in fall_seconds (world clock).",
+    "fall_seconds": 0.5
+  },
   "exit_zone": {
     "delay_seconds": 0.6
   }

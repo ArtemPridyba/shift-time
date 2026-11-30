@@ -11,6 +11,9 @@ extends RefCounted
 ## Act 2, from the heroine's step onto the crane (`ride`, ticks since that
 ## step, -1 before it): the second quake, the crane breaks loose and rides down
 ## its sloping rail; the lamps over the rail fall as it passes under them.
+## Pieces of act 2 break off `second` after the crane sets off (after
+## `delay_seconds`): the jolt of its start shakes down the old walkway it
+## hung over (level 05 В2, D259), so the stair stands only while it waits.
 ## Act 3, from the crane's arrival at the end of the rail (or earlier, from the
 ## point `blast_way` of its ride, D176: then the crane rides on through act 3's
 ## slowed world and reaches the end later): the third quake, the crane sags
@@ -23,7 +26,8 @@ extends RefCounted
 ##
 ## Data: `collapse` of the level's entry in data/levels.json:
 ## { "quake_seconds": act 1's quake after the room's start,
-##   "pieces": [{"act": 1 or 3, "second": after the act's quake,
+##   "pieces": [{"act": 1, 2 or 3, "second": after the act's quake (act 2:
+##       after the crane sets off),
 ##       "fall_seconds", "kind": "drop" (falls faster and faster), "sink"
 ##       (slides down at an even speed) or "tumble" (a small chunk thrown
 ##       sideways: it drifts sideways at an even speed, falls faster and
@@ -230,13 +234,17 @@ func aim(start_x: float, travel: Vector2, lamp_x: Array) -> void:
 	for p in pieces:
 		if int(p["act"]) == 3:
 			last = maxi(last, int(p["at"]) + int(p["fall"]) + shatter_ticks)
+	var act2_end := 0
+	for p in pieces:
+		if int(p["act"]) == 2:
+			act2_end = maxi(act2_end, ride_delay + int(p["at"]) + int(p["fall"]) + shatter_ticks)
 	for l in lamps:
 		if int(l["act"]) == 3:
 			last = maxi(last, int(l["at"]) + int(l["fall"]) + shatter_ticks)
 	var real := 0
 	while slow_ticks(float(real)) < float(last) and real < 100000:
 		real += 1
-	ride_end = act3_at + real
+	ride_end = maxi(act3_at + real, act2_end)
 	for hit in crane_hits:
 		ride_end = maxi(ride_end, hit + lamp_fall_ticks + shatter_ticks)
 	brake = kept_brake
@@ -393,6 +401,8 @@ func since(k: int, clock: int, ride: int) -> float:
 		return since(int(p["follow"]), clock, ride)
 	if int(p["act"]) == 1:
 		return float(clock - quake_tick - int(p["at"]))
+	if int(p["act"]) == 2:
+		return -1.0 if ride < 0 else world_ride(_held(ride)) - float(ride_delay + int(p["at"]))
 	var t := act3(ride)
 	return -1.0 if t < 0.0 else t - float(p["at"])
 
@@ -558,8 +568,8 @@ static func problems(data: Variant, where: String, lamp_count: int) -> PackedStr
 	else:
 		for one: Variant in list:
 			var p: Dictionary = one if one is Dictionary else {}
-			if not (p.get("act") is float or p.get("act") is int) or not int(p.get("act")) in [1, 3]:
-				errors.append("%s: each of 'collapse.pieces' needs 'act' 1 or 3" % where)
+			if not (p.get("act") is float or p.get("act") is int) or not int(p.get("act")) in [1, 2, 3]:
+				errors.append("%s: each of 'collapse.pieces' needs 'act' 1, 2 or 3" % where)
 			if str(p.get("kind", "drop")) == "follow":
 				var f: Variant = p.get("follow")
 				var all: Array = list

@@ -10,8 +10,11 @@ extends SceneTree
 ## tools/level_12_layout.json.
 ##
 ## Session 1 of task С8 builds the walls and floors, the start in cage L, the
-## exit on the platform and grey labelled markers where the parts will stand;
-## the parts themselves come in the next sessions.
+## exit on the platform and grey labelled markers where the parts will stand.
+## Session 2 puts in the current and the water (`_add_current_and_water`):
+## sump A and the flood over the floor, plate D1, rope R and stone K, switch
+## S, fork Y, the plant (furnace F, pump M, standpipe, tank C), the rains of
+## fire pipe Z and the torch by the cage; the rest are still markers.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_12.gd
@@ -21,6 +24,14 @@ const SCENE_PATH := "res://levels/level_12.tscn"
 const LEVEL_ID := "level_12"
 ## The layout, next to this script (outside the Godot project).
 const LAYOUT_FILE := "../tools/level_12_layout.json"
+
+## Parts that are built (session 2: the current and the water), no markers.
+const BUILT := {
+	"hall": ["C", "Y", "Z"],
+	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S"],
+}
+## How high the torch's stand holds it over the floor (as in level 03).
+const TORCH_STAND_PX := 28.0
 
 ## Marker look: a grey box with its letter, never solid.
 const MARKER_FILL := Color(0.55, 0.57, 0.6, 0.35)
@@ -89,15 +100,17 @@ func _initialize() -> void:
 	var rails: Dictionary = parts_data["rails"]
 	for key: String in rails:
 		_line(root, markers, "Rail_" + key, rails[key], cell, LINE_COLOURS["rails"], 6.0)
-	for key: String in ["standpipe", "pipe_to_c", "pipe_z", "pipe_z_down", "cable", "rod_u"]:
+	for key: String in ["rod_u"]:
 		_line(root, markers, key.capitalize().replace(" ", ""), parts_data[key], cell, LINE_COLOURS[key], 4.0)
 	for floor_name: String in ["hall", "boiler"]:
 		var floor_parts: Dictionary = parts_data[floor_name]
 		for key: String in floor_parts:
-			if key.begins_with("_"):
+			if key.begins_with("_") or key in BUILT[floor_name]:
 				continue
 			var part: Dictionary = floor_parts[key]
 			_marker(root, markers, "%s_%s" % [floor_name.capitalize(), key], key, part["rect"], cell)
+
+	_add_current_and_water(root, parts_data, cell)
 
 	# The way out: the door in the back wall of the platform over the cage's
 	# shaft (it opens when she comes, until the door follows the current).
@@ -123,6 +136,124 @@ func _initialize() -> void:
 	root.free()
 	print("wrote ", SCENE_PATH)
 	quit()
+
+
+## Session 2: the current and the water, in the order the room ticks them:
+## the tanks before the plant (it pours into them), the plant before the
+## rains of Z (it powers them), the rope before the stone (it reads it).
+func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
+	var hall: Dictionary = parts["hall"]
+	var boiler: Dictionary = parts["boiler"]
+	# Neither lifts her: she drowns in them (`lifts_player` in levels.json).
+	_water(root, "A", parts["sump"]["rect"], cell, 8000)
+	_water(root, "flood", parts["flood"]["rect"], cell, 0)
+
+	var plate := WeightPlate.new()
+	plate.name = "PlateD1"
+	plate.object_id = "D1"
+	var d1: Array = boiler["D1"]["rect"]
+	plate.position = Vector2((float(d1[0]) + float(d1[2]) / 2.0) * cell, (float(d1[1]) + float(d1[3])) * cell)
+	plate.width = float(d1[2]) * cell
+	_own(root, plate)
+
+	var rope_data: Dictionary = parts["rope_r"]
+	var rope := FireRope.new()
+	rope.name = "RopeR"
+	rope.object_id = "R"
+	rope.points = _points(rope_data["points"], cell)
+	rope.post_bottom_y = float(rope_data["post_bottom"]) * cell
+	rope.ember_from = _point(rope_data["ember_from"], cell)
+	_own(root, rope)
+	var stone := HangingStone.new()
+	stone.name = "StoneK"
+	stone.object_id = "K"
+	stone.rope_id = "R"
+	var k: Array = boiler["K"]["rect"]
+	stone.size = Vector2(float(k[2]), float(k[3])) * cell * Vector2(0.9, 0.9)
+	stone.position = Vector2(float(k[0]) + float(k[2]) / 2.0, float(k[1]) + float(k[3]) / 2.0) * cell
+	var joint: Array = boiler["joint"]["rect"]
+	stone.land_y = float(joint[1]) * cell - stone.size.y / 2.0
+	_own(root, stone)
+
+	var levers: Dictionary = parts["levers"]
+	for key: String in ["S", "Y"]:
+		var lever: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
+		lever.name = "Lever" + key
+		lever.object_id = key
+		lever.target_id = "plant"
+		lever.power_key = "s_door" if key == "S" else "y_z"
+		lever.on = false
+		lever.position = _point(levers[key], cell)
+		_own(root, lever)
+
+	var plant := Plant.new()
+	plant.name = "Plant"
+	plant.object_id = "plant"
+	plant.plate_id = "D1"
+	plant.stone_id = "K"
+	plant.sump_id = "A"
+	plant.flood_id = "flood"
+	plant.z_ids = PackedStringArray(["z_hall", "z_boiler"])
+	plant.furnace_rect = _rect(boiler["F"]["rect"], cell)
+	plant.pump_rect = _rect(boiler["M"]["rect"], cell)
+	plant.tank_rect = _rect(hall["C"]["rect"], cell)
+	plant.joint_rect = _rect(joint, cell)
+	plant.standpipe = _points(parts["standpipe"], cell)
+	plant.pipe_to_c = _points(parts["pipe_to_c"], cell)
+	plant.pipe_z = _points(parts["pipe_z"], cell)
+	plant.pipe_z_down = _points(parts["pipe_z_down"], cell)
+	plant.cable = _points(parts["cable"], cell)
+	_own(root, plant)
+
+	var rains: Dictionary = parts["z_rain"]
+	for key: String in ["hall", "boiler"]:
+		var span: Array = rains[key]
+		var rain := Sprinkler.new()
+		rain.name = "Z" + key.capitalize()
+		rain.object_id = "z_" + key
+		rain.powered = false
+		rain.size = Vector2(float(span[1]) - float(span[0]), float(span[3]) - float(span[2])) * cell
+		rain.position = Vector2((float(span[0]) + float(span[1])) / 2.0, float(span[2])) * cell
+		_own(root, rain)
+
+	var torch := Torch.new()
+	torch.name = "Torch"
+	torch.object_id = "torch"
+	torch.mounted = true
+	torch.lit = true
+	var stand: Array = boiler["torch"]["rect"]
+	torch.position = Vector2((float(stand[0]) + float(stand[2]) / 2.0) * cell, (float(stand[1]) + float(stand[3])) * cell - TORCH_STAND_PX)
+	torch.floor_offset_px = TORCH_STAND_PX
+	_own(root, torch)
+
+
+func _water(root: Node, id: String, rect: Array, cell: int, level: int) -> Water:
+	var water: Water = (load("res://objects/water.tscn") as PackedScene).instantiate()
+	water.name = "Water" + id.capitalize()
+	water.object_id = id
+	var box := _rect(rect, cell)
+	water.position = Vector2(box.get_center().x, box.end.y)
+	water.size = box.size
+	water.level = level
+	water.powered = false
+	water.inlet_stub = false
+	_own(root, water)
+	return water
+
+
+func _rect(rect: Array, cell: int) -> Rect2:
+	return Rect2(float(rect[0]) * cell, float(rect[1]) * cell, float(rect[2]) * cell, float(rect[3]) * cell)
+
+
+func _point(point: Array, cell: int) -> Vector2:
+	return Vector2(float(point[0]), float(point[1])) * cell
+
+
+func _points(points: Array, cell: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for point: Array in points:
+		out.append(_point(point, cell))
+	return out
 
 
 ## A grey box with its letter where a part will stand (cells → room px).

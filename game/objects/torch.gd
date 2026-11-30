@@ -12,7 +12,8 @@ extends CharacterBody2D
 ## - In the hands it is out of time, like everything the player holds: the
 ##   frames never take it. Its fire is live: rain over it puts it out there
 ##   too, in either direction of time, and nothing lights it again in the
-##   hands. Carried past the lit end of a whole `FireRope` (group
+##   hands, except a fire of the room (group `torch_fire`, the furnace of
+##   level 10 v3). Carried past the lit end of a whole `FireRope` (group
 ##   `torch_lightable`) while it burns, it sets the rope burning, in normal
 ##   time or under Shift (the rope's change goes through `apply_change`).
 ## - Put back, it takes back the frames it spent in the hands
@@ -201,6 +202,8 @@ func sense(room: Object, _direction: int, player_rect: Rect2) -> void:
 				"position": home, "lit": lit, "mounted": true})
 			room.call("rewrite_past_where", object_id, "held")
 	_at_stand = at
+	if held and not lit:
+		_light_from_fire()
 	if held and lit:
 		_light_ropes(room)
 
@@ -211,6 +214,22 @@ func light_again() -> void:
 	if held and not lit:
 		lit = true
 		queue_redraw()
+
+
+## A fire in the room lights the torch in the hands again (group
+## `torch_fire`, `fire_rect()`: the burning furnace of level 10 v3). Live
+## fire: no frame changes.
+func _light_from_fire() -> void:
+	if not is_inside_tree():
+		return
+	var parent := get_parent()
+	var reach := flame_rect().grow(_reach)
+	for node in get_tree().get_nodes_in_group("torch_fire"):
+		if parent.is_ancestor_of(node) and node.has_method("fire_rect"):
+			var fire: Rect2 = node.call("fire_rect")
+			if fire.has_area() and reach.intersects(fire):
+				light_again()
+				return
 
 
 ## Back to the room as loaded: no step in progress.
