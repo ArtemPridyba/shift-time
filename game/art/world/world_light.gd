@@ -109,6 +109,32 @@ func shine(i: int) -> float:
 	return _shine[i] if i >= 0 and i < _shine.size() else 0.0
 
 
+## Where the bulb of lamp `i` is now, in room pixels: it swings on its chain
+## while the room shakes and drops with a falling lamp (the painted room's
+## cones follow it, D141).
+func bulb_at(i: int) -> Vector2:
+	if i < 0 or i >= _lamps.size():
+		return Vector2.ZERO
+	var at := WorldData.lamp_at(_lamps[i], _ceiling)
+	if _fallen(i):
+		return at + Vector2(0, _drop_px(i))
+	var top_y := WorldData.lamp_ceiling(_lamps[i], _ceiling) * WorldData.CELL
+	return Vector2(at.x, top_y) + Vector2(0, at.y - top_y).rotated(_swings[i])
+
+
+## How far lamp `i` leans from the plumb now, in radians (0 once it falls).
+func tilt(i: int) -> float:
+	if i < 0 or i >= _lamps.size() or _fallen(i):
+		return 0.0
+	return _swings[i]
+
+
+## Whether lamp `i` has torn loose: a lamp that will fall swings like the
+## others until its drop begins.
+func _fallen(i: int) -> bool:
+	return not _falls[i].is_empty() and float(_falls[i]["drop"]) > 0.0
+
+
 ## The room's clock (`RoomTime`, group `world_clock`).
 func on_world_tick(tick: int, _recorded: bool) -> void:
 	_read_quakes()
@@ -126,7 +152,8 @@ func show_at(seconds: float) -> void:
 			var shatter := float(fall["shatter"])
 			var flash := 0.9 * (1.0 - shatter) * (1.0 - shatter) if shatter > 0.0 else 0.0
 			e *= maxf(float(fall["light"]), flash)
-			lights[i].position = _bases[i] + Vector2(0, _drop_px(i))
+		# The island hangs under the bulb: it swings and drops with its lamp.
+		lights[i].position = bulb_at(i) + (_bases[i] - WorldData.lamp_at(_lamps[i], _ceiling)).rotated(tilt(i))
 		e *= _fault_factor(i)
 		lights[i].energy = e
 		# A dark lamp costs nothing to draw: its light and its dust are off
@@ -183,7 +210,7 @@ func _draw() -> void:
 	for i in _lamps.size():
 		var at := WorldData.lamp_at(_lamps[i], _ceiling)
 		var top_y := WorldData.lamp_ceiling(_lamps[i], _ceiling) * WorldData.CELL
-		if not _falls[i].is_empty() and float(_falls[i]["drop"]) > 0.0:
+		if _fallen(i):
 			_draw_fallen(i, at, picture, chain)
 			continue
 		# While the room shakes the lamp swings on its chain from the ceiling.
@@ -402,11 +429,8 @@ func _draw_glow() -> void:
 			_draw_sparks(i, at)
 			_draw_shards(_glow, i, WorldData.lamp_at(_lamps[i], _ceiling), Color("#cfe6ff"),
 					ObjectLook.number(ObjectLook.of("quake"), "shard_glint", 0.3))
-			at.y += _drop_px(i)
-		else:
-			# The bulb swings with its lamp.
-			var top_y := _ceiling * WorldData.CELL
-			at = Vector2(at.x, top_y) + Vector2(0, at.y - top_y).rotated(_swings[i])
+		# The bulb swings with its lamp and drops with it.
+		at = bulb_at(i) + Vector2(0, 7).rotated(tilt(i))
 		var halo := light_color
 		halo.a = halo_alpha * _shine[i]
 		_glow.draw_texture_rect(disc, Rect2(at - Vector2(halo_px, halo_px), Vector2(halo_px, halo_px) * 2.0), false, halo)

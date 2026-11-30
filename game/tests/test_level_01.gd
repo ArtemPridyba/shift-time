@@ -837,6 +837,47 @@ func test_level_01_quake_drops_the_lamp_and_shift_lifts_it_back_without_a_jump()
 	await _free(room)
 
 
+## Boris, 29.11 (to D248): the painted cone swings with its lamp while the room
+## shakes and drops with a falling lamp; at rest it is where the lamp hangs.
+func test_level_01_painted_cone_swings_with_its_lamp() -> void:
+	var room := await _load()
+	var time: RoomTime = room.get_node("RoomTime")
+	var quakes: Quakes = room.get_node("Quakes")
+	var light: WorldLight = room.get_node("WorldLight")
+	var painted: WorldBackdrop = room.get_node("WorldBack/Backdrop")
+	var lamp := 2
+	var rest := WorldData.lamp_at(WorldData.layout(WorldData.entry("level_01"))["lamps"][lamp],
+			WorldData.ceiling(WorldData.layout(WorldData.entry("level_01"))))
+	check(painted.lamp_bulbs()[lamp] == rest and painted.lamp_tilts()[lamp] == 0.0, "at the start the cone is under the lamp at rest")
+	var widest := 0.0
+	var leaned := 0.0
+	var steps: Array[float] = []
+	var last := rest
+	var follows := true
+	while time.world_seconds() < 9.0:
+		await _ticks(1)
+		var at: Vector2 = painted.lamp_bulbs()[lamp]
+		widest = maxf(widest, absf(at.x - rest.x))
+		leaned = maxf(leaned, absf(painted.lamp_tilts()[lamp]))
+		steps.append(at.distance_to(last))
+		last = at
+		var shown: PackedVector2Array = painted.picture.material.get_shader_parameter("lamp_at")
+		var leaning: PackedFloat32Array = painted.picture.material.get_shader_parameter("lamp_tilt")
+		var island := light.bulb_at(lamp) + Vector2(0, float(WorldData.look()["lamp"].get("below_px", 150))).rotated(light.tilt(lamp))
+		follows = follows and light.lights[lamp].position.distance_to(island) < 0.01 and shown[lamp] == light.bulb_at(lamp) and is_equal_approx(leaning[lamp], light.tilt(lamp)) \
+				and painted.object_material.get_shader_parameter("lamp_at") == shown
+	check(widest > 2.0 and leaned > 0.02, "the weak quake swings the cone with the lamp: %.1f px, %.3f rad" % [widest, leaned])
+	check(follows, "the picture, the objects drawn over it and the lamp's island of light follow the swinging bulb every frame")
+	check(_largest_step(steps) < 3.0, "it swings without a jump, largest step %.2f px" % _largest_step(steps))
+	check(quakes.shake_amount() == 0.0 and painted.lamp_bulbs()[lamp].distance_to(rest) < 0.01 and painted.lamp_tilts()[lamp] == 0.0,
+			"once the room is still the cone hangs where it did")
+	while time.world_seconds() < 15.0:
+		await _ticks(1)
+	check(float(quakes.lamp_fall(lamp)["drop"]) > 0.0 and painted.lamp_bulbs()[lamp].y > rest.y + 1.0,
+			"a falling lamp takes its cone down: %.0f px below" % (painted.lamp_bulbs()[lamp].y - rest.y))
+	await _free(room)
+
+
 func test_level_01_is_one_painted_room() -> void:
 	var layout := WorldData.layout(WorldData.entry("level_01"))
 	check(WorldData.validate_layout(layout, "level_01").is_empty(), "the painted room passes the data check")
