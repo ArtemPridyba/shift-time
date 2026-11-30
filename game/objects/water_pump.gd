@@ -160,23 +160,128 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var routed_out := not to_drain()
+	var kit := _kit_ready()
 	for pipe in [intake, outlet, drain]:
-		_draw_pipe(pipe as PackedVector2Array)
+		if kit:
+			_draw_kit_pipe(pipe as PackedVector2Array)
+		else:
+			_draw_pipe(pipe as PackedVector2Array)
 	# The marks run along the pipes the water takes, by the recorded count:
 	# forward as it flows, back under Shift.
 	var offset := fposmod(run * MARK_PX_PER_TICK, MARK_SPACING)
 	if run > 0:
-		_draw_marks(intake, offset)
-		_draw_marks(outlet if routed_out else drain, offset)
+		var mark := FLOW_MARK if not kit else Color(FLOW_MARK, ObjectLook.number(ObjectLook.of("water_pump"), "mark_alpha", 0.25))
+		_draw_marks(intake, offset, mark)
+		_draw_marks(outlet if routed_out else drain, offset, mark)
+	var turn := run * BLADE_TURN_PER_TICK
+	var way := target_arrow.normalized() if routed_out else Vector2.DOWN
+	if kit:
+		_draw_wall_end(intake, true)
+		_draw_wall_end(outlet, false)
+		_draw_kit_body(turn)
+		_draw_kit_arrow(arrow_at, way)
+		return
 	draw_circle(Vector2.ZERO, BODY_RADIUS + 3.0, PIPE_EDGE)
 	draw_circle(Vector2.ZERO, BODY_RADIUS, BODY_COLOR)
-	var turn := run * BLADE_TURN_PER_TICK
 	for i in 3:
 		var blade := Vector2.from_angle(turn + i * TAU / 3.0) * (BODY_RADIUS - 5.0)
 		draw_line(Vector2.ZERO, blade, BLADE_COLOR, 4.0, true)
 	draw_circle(Vector2.ZERO, 5.0, BLADE_COLOR)
-	var way := target_arrow.normalized() if routed_out else Vector2.DOWN
 	_draw_arrow(arrow_at, way)
+
+
+## True when the P-09 pictures are there (task C6); else the old drawing.
+func _kit_ready() -> bool:
+	for name: String in ["pump_casing", "pump_impeller", "pump_pipe", "pump_elbow", "flow_arrow"]:
+		if ObjectLook.picture(name) == null:
+			return false
+	return true
+
+
+## A pipe of the P-09 pipe piece repeated along every leg, an elbow over
+## every corner (the elbow opens left and down; it is turned to the corner).
+func _draw_kit_pipe(points: PackedVector2Array) -> void:
+	if points.size() < 2:
+		return
+	var look := ObjectLook.of("water_pump")
+	var thick := ObjectLook.number(look, "pipe_px", 16.0)
+	var pipe := ObjectLook.picture("pump_pipe")
+	var region := Rect2(Vector2.ZERO, Vector2(pipe.get_size()))
+	for i in points.size() - 1:
+		var a := points[i]
+		var b := points[i + 1]
+		var length := a.distance_to(b)
+		if length < 0.5:
+			continue
+		draw_set_transform(a, (b - a).angle(), Vector2.ONE)
+		ObjectLook.draw_region_across(self, pipe, region, Rect2(0.0, -thick / 2.0, length, thick))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# The elbow is cut at the pipe's scale (cut_kit.py): its pipe is pipe_px thick.
+	var elbow := ObjectLook.picture("pump_elbow")
+	var at := Vector2(0.72, 0.19)
+	var c: Variant = look.get("elbow_corner")
+	if c is Array and (c as Array).size() == 2:
+		at = Vector2(float(c[0]), float(c[1]))
+	var esize := Vector2(elbow.get_size()) / ObjectLook.texel("pump_elbow")
+	for i in range(1, points.size() - 1):
+		var into := (points[i] - points[i - 1]).normalized()
+		var out := (points[i + 1] - points[i]).normalized()
+		draw_set_transform(points[i], _elbow_turn(into, out), Vector2.ONE)
+		draw_texture_rect(elbow, Rect2(-esize * at, esize), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The turn of the elbow (which opens to the left and down) that makes it open
+## back along `into` and on along `out`.
+func _elbow_turn(into: Vector2, out: Vector2) -> float:
+	var back := -into
+	for k in 4:
+		var angle := k * PI / 2.0
+		var left := Vector2.LEFT.rotated(angle)
+		var down := Vector2.DOWN.rotated(angle)
+		if (left.dot(back) > 0.9 and down.dot(out) > 0.9) or (left.dot(out) > 0.9 and down.dot(back) > 0.9):
+			return angle
+	return 0.0
+
+
+## The P-09 pipe end with its wall flange where `points` meets a tank: the
+## first point (`first`) or the last, the flange facing away from the pipe.
+func _draw_wall_end(points: PackedVector2Array, first: bool) -> void:
+	var picture := ObjectLook.picture("pipe_wall")
+	if picture == null or points.size() < 2:
+		return
+	var end := points[0] if first else points[points.size() - 1]
+	var next := points[1] if first else points[points.size() - 2]
+	var size := Vector2(picture.get_size()) / ObjectLook.texel("pipe_wall")
+	var tint := Color.WHITE
+	var t: Variant = ObjectLook.of("water_pump").get("flange_tint")
+	if t is Array and (t as Array).size() == 3:
+		tint = Color(float(t[0]), float(t[1]), float(t[2]))
+	draw_set_transform(end, (end - next).angle(), Vector2.ONE)
+	draw_texture_rect(picture, Rect2(Vector2(-size.x / 2.0, -size.y / 2.0), size), false, tint)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The casing of P-09 centred on the pump, its impeller turning in its hole.
+func _draw_kit_body(turn: float) -> void:
+	var look := ObjectLook.of("water_pump")
+	var casing := ObjectLook.picture("pump_casing")
+	var size := ObjectLook.fit(casing, ObjectLook.number(look, "casing_px", 80.0))
+	var hole := Vector2(0.594, 0.545)
+	var h: Variant = look.get("hole")
+	if h is Array and (h as Array).size() == 2:
+		hole = Vector2(float(h[0]), float(h[1]))
+	var origin := -size * hole
+	draw_texture_rect(casing, Rect2(origin, size), false)
+	var r := size.x * ObjectLook.number(look, "hole_radius", 0.126)
+	ObjectLook.draw_turned(self, ObjectLook.picture("pump_impeller"), Vector2.ZERO, Vector2(r, r) * 2.0, turn)
+
+
+## The P-09 arrow plate turned to the way the water goes.
+func _draw_kit_arrow(at: Vector2, way: Vector2) -> void:
+	var plate := ObjectLook.picture("flow_arrow")
+	var size := ObjectLook.fit(plate, ObjectLook.number(ObjectLook.of("water_pump"), "arrow_px", 36.0))
+	ObjectLook.draw_turned(self, plate, at, size, way.angle())
 
 
 func _draw_pipe(points: PackedVector2Array) -> void:
@@ -187,7 +292,7 @@ func _draw_pipe(points: PackedVector2Array) -> void:
 
 
 ## Short light dashes every `MARK_SPACING` px along `points`, shifted by `offset`.
-func _draw_marks(points: PackedVector2Array, offset: float) -> void:
+func _draw_marks(points: PackedVector2Array, offset: float, color := FLOW_MARK) -> void:
 	var start := 0.0
 	for i in points.size() - 1:
 		var a := points[i]
@@ -197,7 +302,7 @@ func _draw_marks(points: PackedVector2Array, offset: float) -> void:
 		var d := fposmod(offset - start, MARK_SPACING)
 		while d < length:
 			var at := a + dir * d
-			draw_line(at - dir * minf(4.0, d), at + dir * minf(4.0, length - d), FLOW_MARK, 4.0)
+			draw_line(at - dir * minf(4.0, d), at + dir * minf(4.0, length - d), color, 4.0)
 			d += MARK_SPACING
 		start += length
 

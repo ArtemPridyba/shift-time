@@ -72,22 +72,26 @@ const FLOAT_M_CELLS := Vector2(17.5, 4.0)
 const FLOAT_T_CELLS := Vector2(24.5, 3.0)
 ## The grate of R by its left wall (V1 beside it), the pipes into M and T at
 ## their left walls.
-const R_OUTLET_INSET := 40.0
+const R_OUTLET_INSET := 44.0
 const M_OUTLET_INSET := 24.0
 const T_OUTLET_INSET := 20.0
 ## V1 on R's bottom, V2 on the walkway at R's edge (far from M: pressing V2
 ## and running loses the bridge, the card's wrong attempts).
-const V1_CELL := Vector2(5.5, 11.0)
-const V2_CELL := Vector2(11.5, 8.0)
+## V1 right over the drain pipe under R's bottom, left of the pipe opening
+## painted low in R's back wall (C6, Boris 29.11); V2 on the walkway plate, as far right as the 9 cells to the
+## ledge allow (C6, Boris 29.11).
+const V1_CELL := Vector2(4.6875, 11.0)
+const V2_CELL := Vector2(12.0, 8.0)
 ## Pumps in room px: P1 under R by the valve, P2 under the walkway.
 const P1_AT := Vector2(360.0, 832.0)
 const P2_AT := Vector2(800.0, 880.0)
-## The pipes run inside the ground; y of the stubs over M and T (the tank's
-## look draws a stub 18 px over its full surface).
+## The pipes run inside the ground; their ends in M and T sit just under the
+## floors' front faces, where the jet starts (the tanks draw no stub of
+## their own: `inlet_stub` off, the pumps draw the pipes, C6).
 const BOTTOM_Y := 1088.0
 const DRAIN_LINE_Y := 992.0
-## The beacon over the exit door, from the door's foot (as in level 06).
-const BEACON_FROM_DOOR := Vector2(-66.0, -118.0)
+## The beacon on the wall over the painted exit doorway (C6), from the door's foot.
+const BEACON_FROM_DOOR := Vector2(19.0, -196.0)
 
 
 func _initialize() -> void:
@@ -158,9 +162,9 @@ func _initialize() -> void:
 
 	# The pipes are drawn over the ground, the only signs of the level.
 	var r_grate := Vector2(TANK_R_COLUMNS.x * CELL + R_OUTLET_INSET, tank_r.position.y)
-	var m_stub := Vector2(TANK_M_COLUMNS.x * CELL + M_OUTLET_INSET, tank_m.position.y - tank_m.size.y - 9.0)
+	var m_stub := Vector2(TANK_M_COLUMNS.x * CELL + M_OUTLET_INSET, tank_m.position.y - tank_m.size.y + 4.0)
 	var m_bottom := Vector2(m_stub.x + 14.0, tank_m.position.y)
-	var t_stub := Vector2(TANK_T_COLUMNS.x * CELL + T_OUTLET_INSET, tank_t.position.y - tank_t.size.y - 9.0)
+	var t_stub := Vector2(TANK_T_COLUMNS.x * CELL + T_OUTLET_INSET, tank_t.position.y - tank_t.size.y + 8.0)
 	var walkway_x := float(TANK_M_COLUMNS.x * CELL) - 16.0
 	var ledge_x := float(TANK_T_COLUMNS.x * CELL) - 72.0
 	# P1 runs from the start: R drains in front of her (V1 «to the drain»).
@@ -230,6 +234,7 @@ func _add_water(root: Node, id: String, columns: Vector2i, top: float, floor_row
 	water.level = level
 	water.powered = false
 	water.open_flow = flow
+	water.inlet_stub = false
 	water.outlet_side = outlet_side
 	_own(root, water)
 	return water
