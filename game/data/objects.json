@@ -167,6 +167,24 @@
     "wood_seconds": 600,
     "door_seconds": 2
   },
+  "partner_look": {
+    "_about": "How the partner shows in level 10 v3 (card docs/levels/05_new.md, «Напарница видна»; only the look, nothing here changes the rules). The shop's board glows board_alpha from its emergency battery. A lever or plate that changes by itself in a replay flashes a spark of the time colour for spark_seconds, spark_px across; a plate she pressed in the recorded past shows a boot print print_alpha bright. Her silhouette walks her recorded path ghost_alpha bright and fades out within ghost_near_px of her; under Shift echo_count echoes trail her, one every echo_seconds, the first echo_alpha bright. The window of the other floor opens while something on it moves and stays window_hold_seconds after, window_width_px wide, showing window_zoom of the room, fading in window_fade_seconds. Wood pours from the cart into the hopper in pour_seconds. At the exit the shop comes alive and dawn rises in dawn_seconds before the next level. Real seconds.",
+    "board_alpha": 0.9,
+    "spark_seconds": 0.6,
+    "spark_px": 46,
+    "print_alpha": 0.8,
+    "ghost_alpha": 0.4,
+    "ghost_near_px": 60,
+    "echo_count": 5,
+    "echo_seconds": 0.12,
+    "echo_alpha": 0.35,
+    "window_hold_seconds": 2.5,
+    "window_width_px": 420,
+    "window_zoom": 0.45,
+    "window_fade_seconds": 0.3,
+    "pour_seconds": 1.2,
+    "dawn_seconds": 4
+  },
   "hoist": {
     "_about": "The crane of level 10 v3 (HoistCrane, HoistRules; card docs/levels/05_new.md): the hook goes between UP and DOWN in trip_seconds and takes trip_divisions of tank C a trip (twice with a heavy cart); in the prologue it sets off down by itself at auto_seconds; a hook with a cart waits stand_off_px above a station where another cart stands; E within interact_radius_px of lever T sends it; the cradle UP over the shaft is a one-way grating cradle_px thick. Seconds of the world clock (D96).",
     "trip_seconds": 4,

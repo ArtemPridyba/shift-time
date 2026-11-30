@@ -57,6 +57,8 @@ const DASH_SPEED := 160.0
 @export var pipe_z := PackedVector2Array()
 @export var pipe_z_down := PackedVector2Array()
 @export var cable := PackedVector2Array()
+## Where the wood of a cart set down at DOWN starts to pour from (its tub).
+@export var pour_from := Vector2.ZERO
 
 var rules := PlantRules.new()
 var fire := true
@@ -74,14 +76,25 @@ var door := 0
 var to_c := false
 var to_z := false
 var jet := false
+## The world tick of the last load of wood, -1 before one: the logs fall into
+## the hopper for `pour_seconds` after it, drawn from the world clock, so under
+## Shift they fly back up into the cart. Only this tick is recorded (it changes
+## with `fuel`), never a counter: a field that changes every tick would keep
+## the history from folding still stretches (`Timeline.hold`).
+var wood_at := -1
 
 var _world_tick := 0
 var _seconds_per_tick := 1.0 / 48.0
 var _glow: PointLight2D
+var _pour_ticks := 1
+## The world tick being simulated (the crane pours after the plant's own tick).
+var _sim_tick := 0
 
 
 func _init() -> void:
 	_seconds_per_tick = 1.0 / Content.world_ticks_per_second(Content.time())
+	var look := Content.objects().get("partner_look", {}) as Dictionary
+	_pour_ticks = maxi(int(round(float(look.get("pour_seconds", 1.2)) / _seconds_per_tick)), 1)
 	_configure({})
 
 
@@ -116,7 +129,7 @@ func _ready() -> void:
 func capture_state() -> Dictionary:
 	return {"fire": fire, "fuel": fuel, "soak": soak, "pipe": pipe, "c": c,
 		"run": run, "light": light, "s_door": s_door, "y_z": y_z,
-		"to_c": to_c, "to_z": to_z, "jet": jet, "door": door}
+		"to_c": to_c, "to_z": to_z, "jet": jet, "door": door, "wood_at": wood_at}
 
 
 func restore_state(state: Dictionary) -> void:
@@ -133,10 +146,12 @@ func restore_state(state: Dictionary) -> void:
 	to_z = bool(state.get("to_z", false))
 	jet = bool(state.get("jet", false))
 	door = int(state.get("door", 0))
+	wood_at = int(state.get("wood_at", -1))
 	_show()
 
 
-func simulate_tick(_tick: int) -> void:
+func simulate_tick(tick: int) -> void:
+	_sim_tick = tick
 	var sump := _find(sump_id) as Water
 	var flood := _find(flood_id) as Water
 	var lower := (sump.level if sump != null else 0) + (flood.level if flood != null else 0)
@@ -152,7 +167,7 @@ func simulate_tick(_tick: int) -> void:
 		"pipe": out["pipe"], "c": out["c"], "run": out["run"], "light": out["light"],
 		"s_door": out["s_door"], "y_z": out["y_z"],
 		"to_c": bool(out["up"]) and not bool(out["z"]), "to_z": out["z"], "jet": out["jet"],
-		"door": out["door"]})
+		"door": out["door"], "wood_at": wood_at})
 	_pour(int(out["pour"]), sump, flood)
 	for id in z_ids:
 		var rain := _find(id)
@@ -206,6 +221,7 @@ func spend_c(units: int) -> bool:
 ## The wood of a cart pours into the hopper (W2 set down at DOWN).
 func load_wood() -> void:
 	fuel = int(rules.load_wood(capture_state())["fuel"])
+	wood_at = _sim_tick
 	queue_redraw()
 
 
@@ -319,6 +335,7 @@ func _draw() -> void:
 	_draw_joint(t)
 	_draw_pump()
 	_draw_furnace(t)
+	_draw_pour()
 	_draw_tank()
 
 
@@ -417,6 +434,29 @@ func _draw_furnace(t: float) -> void:
 		for i in 3:
 			var f := fposmod(t * 0.5 + float(i) / 3.0, 1.0)
 			draw_circle(mouth.get_center() + Vector2(float(i - 1) * 18.0, -f * 60.0), 6.0 + f * 8.0, Color(0.8, 0.8, 0.8, 0.35 * (1.0 - f)))
+
+
+## The wood of a load on its way from the cart into the hopper: four logs
+## leave the tipped tub one after another and arc in, by the world clock since
+## `wood_at`.
+func _draw_pour() -> void:
+	if wood_at < 0 or not furnace_rect.has_area():
+		return
+	var done := float(_world_tick - wood_at) / float(_pour_ticks)
+	if done < 0.0 or done >= 1.0:
+		return
+	var into := furnace_rect.position + Vector2(furnace_rect.size.x * 0.5, furnace_rect.size.y * 0.15)
+	for k in 4:
+		var p := clampf((done - float(k) * 0.15) / 0.55, 0.0, 1.0)
+		if p >= 1.0:
+			continue
+		# The tub at DOWN tips: the logs go up over the hopper's lip and down in.
+		var lip := Vector2((pour_from.x + into.x) / 2.0, minf(pour_from.y, into.y) - 120.0)
+		var side := (float(k) - 1.5) * 10.0
+		var at := pour_from.lerp(lip, p).lerp(lip.lerp(into, p), p) + Vector2(side * (1.0 - p), 0.0)
+		var turn := p * 2.5 + float(k)
+		var half := Vector2(cos(turn), sin(turn)) * 16.0
+		draw_line(at - half, at + half, WOOD, 10.0)
 
 
 ## Tank C on the hall's wall: water to its level and three marks, the gauge

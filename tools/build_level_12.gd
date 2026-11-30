@@ -1,8 +1,8 @@
 extends SceneTree
 ## Builds level 10 «Partner» v3 «Пуск» `levels/level_12.tscn` (card
-## docs/levels/05_new.md, D244). The scene is `level_12` until v3 replaces
-## v2 in `level_10` (a separate decision, D-question in docs/decisions.md);
-## it stays out of the level list (`"listed": false`) while it is built.
+## docs/levels/05_new.md, D244). v3 has replaced v2 (D258: the files of v2
+## are gone); the scene keeps the name `level_12` and stays out of the level
+## list (`"listed": false`) until it is played through by hand.
 ##
 ## Two floors of one time, 52x34 cells: up top the crane's hall (rows 2-14),
 ## down below the boiler room (rows 17-30); between them only the shafts of
@@ -16,8 +16,9 @@ extends SceneTree
 ## S, fork Y, the plant (furnace F, pump M, standpipe, tank C), the rains of
 ## fire pipe Z and the torch by the cage. Session 3 puts in the recorded
 ## carts (`_add_carts`): the rails, carts V, G and W2, stop U with its rod and
-## lever, switch H at the cradle UP, plate D2, barrier B; the rest are still
-## markers.
+## lever, switch H at the cradle UP, plate D2, barrier B. Session 4 the crane,
+## the pan and cage, the door. Session 6 how the partner shows
+## (`_add_partner_look`) and the dawn at the exit.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_12.gd
@@ -30,8 +31,8 @@ const LAYOUT_FILE := "../tools/level_12_layout.json"
 
 ## Parts that are built (session 2: the current and the water), no markers.
 const BUILT := {
-	"hall": ["C", "Y", "Z", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E"],
-	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V", "L"],
+	"hall": ["C", "Y", "Z", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E", "board"],
+	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V", "L", "board"],
 }
 ## How high the torch's stand holds it over the floor (as in level 03).
 const TORCH_STAND_PX := 28.0
@@ -109,6 +110,7 @@ func _initialize() -> void:
 			_marker(root, markers, "%s_%s" % [floor_name.capitalize(), key], key, part["rect"], cell)
 
 	_add_current_and_water(root, parts_data, cell)
+	_add_partner_look(root, parts_data, cell, spawn.position)
 
 	# The way out: the door in the back wall of the platform over the cage's
 	# shaft, open while current goes to it (`Plant.door_fraction`).
@@ -122,6 +124,11 @@ func _initialize() -> void:
 	door.follow_path = NodePath("../../Plant")
 	exit.add_child(door)
 	door.owner = root
+	# The end: the shop comes alive and dawn comes in at the door.
+	var dawn := Dawn.new()
+	dawn.name = "Dawn"
+	dawn.glow_at = exit.position
+	_own(root, dawn)
 
 	var player: Node2D = (load("res://objects/player.tscn") as PackedScene).instantiate()
 	_own(root, player)
@@ -351,6 +358,8 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	crane.lever_point = Vector2((float(t[0]) + float(t[2]) / 2.0) * cell, (float(t[1]) + float(t[3])) * cell)
 	crane.cradle_width = float(hall["UP"]["rect"][2]) * cell
 	_own(root, crane)
+	# The wood of W2 pours from its tub at DOWN into the hopper.
+	(root.get_node("Plant") as Plant).pour_from = crane.down_point + Vector2(0.0, -40.0)
 
 	var d3 := WeightPlate.new()
 	d3.name = "PlateD3"
@@ -374,6 +383,38 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	pan.travel_px = (cage_floor - float(p_rect[1])) * cell
 	pan.pulley_rect = _rect(hall["pulley"]["rect"], cell)
 	_own(root, pan)
+
+
+## Session 6: how the partner shows (card «Напарница видна»): the shop's
+## board on both floors, the sparks on levers and plates and the boot prints,
+## her silhouette in the replay and the echoes under Shift, the window of the
+## other floor. Only the look; the trace is recorded but nothing reads it.
+func _add_partner_look(root: Node, parts: Dictionary, cell: int, spawn_at: Vector2) -> void:
+	for floor_name: String in ["hall", "boiler"]:
+		var board := ShopBoard.new()
+		board.name = "Board" + floor_name.capitalize()
+		var rect := _rect(parts[floor_name]["board"]["rect"], cell)
+		board.position = rect.position
+		board.size = rect.size
+		_own(root, board)
+	var marks := PartnerMarks.new()
+	marks.name = "PartnerMarks"
+	marks.watch = [
+		{"id": "U", "key": "on"}, {"id": "H", "key": "on"}, {"id": "S", "key": "on"}, {"id": "Y", "key": "on"},
+		{"id": "D1", "key": "pressed"}, {"id": "D2", "key": "pressed"}, {"id": "D3", "key": "pressed"},
+		{"id": "crane", "key": "to", "unless": "auto"}, {"id": "V", "key": "braked"},
+	]
+	_own(root, marks)
+	var trace := PartnerTrace.new()
+	trace.name = "PartnerTrace"
+	trace.home = spawn_at
+	_own(root, trace)
+	var window := FloorWindow.new()
+	window.name = "FloorWindow"
+	var floors: Array[Rect2] = [Rect2(0, 0, 52 * cell, 16 * cell), Rect2(0, 16 * cell, 52 * cell, 18 * cell)]
+	window.floors = floors
+	window.watch = PackedStringArray(["crane", "P", "V", "G", "W2"])
+	_own(root, window)
 
 
 ## How far along `segment` its line comes to `x` (the segments run one way

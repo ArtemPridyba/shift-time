@@ -111,6 +111,14 @@ func _run() -> void:
 			break
 	for action: Variant in all_actions:
 		Input.action_release(action)
+	# The plan ran out: keep the room going to `past` after the exit (a finale).
+	while exit_tick >= 0 and tick - exit_tick < past:
+		await physics_frame
+		tick += 1
+		if (tick % every == 0 or at.has(tick)) and tick >= from_tick and tick <= to_tick:
+			await RenderingServer.frame_post_draw
+			_save(out_dir, tick, manager, scale)
+			saved += 1
 	var ending := "exit reached at tick %d" % exit_tick if exit_tick >= 0 else "no exit"
 	print("SHOTS %d frames, %d ticks, %s -> %s" % [saved, tick, ending, out_dir])
 	quit(0)
