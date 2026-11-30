@@ -121,6 +121,13 @@ func _draw() -> void:
 func _draw_valve() -> void:
 	draw_rect(Rect2(Vector2(-6.0, -SIZE.y * 0.5), Vector2(12.0, SIZE.y * 0.5)), BODY_COLOR)
 	var hub := Vector2(0.0, -SIZE.y * 0.5)
+	# The yellow handwheel of the P-09 sheet (task C6) when it is there.
+	var wheel := ObjectLook.picture("valve_wheel")
+	if wheel != null:
+		var px := ObjectLook.number(ObjectLook.of("valve"), "wheel_px", 48.0)
+		ObjectLook.draw_turned(self, wheel, hub, ObjectLook.fit(wheel, px), _wheel_angle)
+		draw_circle(hub, 4.0, ON_COLOR if on else BODY_COLOR)
+		return
 	draw_arc(hub, WHEEL_RADIUS, 0.0, TAU, 32, METAL_COLOR, 5.0, true)
 	for i in 4:
 		var spoke := Vector2.from_angle(_wheel_angle + i * TAU / 4.0) * WHEEL_RADIUS
