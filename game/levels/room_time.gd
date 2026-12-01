@@ -14,6 +14,10 @@ extends Node
 ## Sent after `reset`: the room jumped back to its start, which is no event
 ## (the sound forgets what it heard, D206).
 signal was_reset
+## Sent after an action of the player or of a live source changed the room at
+## world tick `tick` (in the past that is a branch: what was after it is gone).
+## The partner's silhouette of level 10 v3 forgets her track after it.
+signal acted(tick: int)
 
 ## The player, for the crush check; empty means no player in the room.
 @export var player_path: NodePath
@@ -119,6 +123,11 @@ func _tell_live_sources(direction: int) -> void:
 			node.call("act", self, direction)
 
 
+## How many world ticks the prelude runs (0 without one).
+func prelude_ticks() -> int:
+	return _prelude_ticks
+
+
 ## The frame the world shows now.
 func cursor() -> int:
 	return world.timeline.cursor()
@@ -154,11 +163,19 @@ func temporal_objects() -> Array:
 
 
 func player_action(object_id: String, new_state: Dictionary) -> bool:
-	return world.player_action(temporal_objects(), object_id, new_state)
+	var tick := world.timeline.world_tick()
+	var done := world.player_action(temporal_objects(), object_id, new_state)
+	if done:
+		acted.emit(tick)
+	return done
 
 
 func live_action(object_id: String, new_state: Dictionary) -> bool:
-	return world.live_action(temporal_objects(), object_id, new_state)
+	var tick := world.timeline.world_tick()
+	var done := world.live_action(temporal_objects(), object_id, new_state)
+	if done:
+		acted.emit(tick)
+	return done
 
 
 ## Returns interaction candidates from buttons and levers in this room.

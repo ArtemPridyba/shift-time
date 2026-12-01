@@ -132,13 +132,33 @@ func tick_of(number: int) -> int:
 
 
 func _append(frame: Dictionary, tick: int) -> void:
+	var before: Variant = null if is_empty() else _slots[_head % _capacity]
 	_head += 1
-	_slots[_head % _capacity] = frame.duplicate(true)
+	_slots[_head % _capacity] = _kept(frame, before)
 	_ticks[_head % _capacity] = tick
 	_cursor = _head
 	_held = 0
 	if size() > _capacity:
 		_first += 1
+
+
+## How a frame is kept (D267): a part whose state is the same as in the frame
+## `before` it shares that state instead of a copy of its own, so a long
+## history of a room where few parts move at a time costs a few states a
+## frame. A kept state is never changed in place: every rewrite of the past
+## puts a new copy in its frame, and every read that may be changed copies.
+static func _kept(frame: Dictionary, before: Variant) -> Dictionary:
+	var kept := {}
+	var old: Dictionary = before if before is Dictionary else {}
+	for object_id: Variant in frame:
+		var state: Variant = frame[object_id]
+		if old.has(object_id) and typeof(old[object_id]) == typeof(state) and old[object_id] == state:
+			kept[object_id] = old[object_id]
+		elif state is Dictionary or state is Array:
+			kept[object_id] = state.duplicate(true)
+		else:
+			kept[object_id] = state
+	return kept
 
 
 ## The frame at the cursor (a copy), or an empty Dictionary while empty.
@@ -210,7 +230,8 @@ func replace_current(frame: Dictionary) -> bool:
 	if _held > 0:
 		_append(frame, world_tick())
 		return true
-	_slots[_cursor % _capacity] = frame.duplicate(true)
+	var before: Variant = _slots[(_cursor - 1) % _capacity] if _cursor > _first else null
+	_slots[_cursor % _capacity] = _kept(frame, before)
 	return true
 
 

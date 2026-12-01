@@ -106,6 +106,7 @@ const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
 const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
 const HOIST_KEYS: Array[String] = ["trip_seconds", "trip_divisions", "auto_seconds", "stand_off_px", "interact_radius_px", "cradle_px"]
 const PAN_LIFT_KEYS: Array[String] = ["ride_seconds", "grate_open_seconds", "grate_seconds", "floor_px", "bars_px"]
+const PARTNER_LOOK_KEYS: Array[String] = ["board_alpha", "spark_seconds", "spark_px", "print_alpha", "ghost_alpha", "ghost_near_px", "echo_count", "echo_seconds", "echo_alpha", "window_hold_seconds", "window_width_px", "window_zoom", "window_fade_seconds", "pour_seconds", "dawn_seconds"]
 const STONE_KEYS: Array[String] = ["fall_seconds"]
 const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px", "fall_accel_px", "fall_max_px"]
 const WINCH_RAMP_KEYS: Array[String] = ["thickness_px"]
@@ -523,8 +524,6 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 			var world: Variant = entry.get("world", {})
 			var lamps: Variant = world.get("lamps", []) if world is Dictionary else []
 			errors.append_array(QuakePlan.problems(entry["quakes"], where, lamps.size() if lamps is Array else 0))
-		if entry.has("partner"):
-			errors.append_array(PartnerPlan.validate(entry["partner"], where))
 		if entry.has("collapse"):
 			var collapse_world: Variant = entry.get("world", {})
 			var collapse_lamps: Variant = collapse_world.get("lamps", []) if collapse_world is Dictionary else []
@@ -696,7 +695,7 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 	# 10000 is Water.LEVEL_MAX (core/ does not refer to objects/).
 	if 10000.0 / (float(data["water"]["full_seconds"]) * ticks) > max_step:
 		errors.append("objects.json: 'water.full_seconds' is too short: the level would jump more than max_state_step per tick")
-	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS], ["rail_cart", RAIL_CART_KEYS], ["hoist", HOIST_KEYS], ["pan_lift", PAN_LIFT_KEYS]]:
+	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS], ["rail_cart", RAIL_CART_KEYS], ["hoist", HOIST_KEYS], ["pan_lift", PAN_LIFT_KEYS], ["partner_look", PARTNER_LOOK_KEYS]]:
 		var isec := interact_section as Array
 		var isec_name: String = isec[0]
 		var ientry: Variant = data.get(isec_name)
@@ -707,6 +706,9 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			if not ientry.has(key) or not _is_number(ientry[key]) or float(ientry[key]) <= 0.0:
 				errors.append("objects.json: '%s.%s' must be a number above 0" % [isec_name, key])
 	if errors.is_empty():
+		for alpha_key: String in ["board_alpha", "print_alpha", "ghost_alpha", "echo_alpha", "window_zoom"]:
+			if float(data["partner_look"][alpha_key]) > 1.0:
+				errors.append("objects.json: 'partner_look.%s' must be at most 1" % alpha_key)
 		if 1000.0 / (float(data["shutter"]["move_seconds"]) * ticks) > max_step:
 			errors.append("objects.json: 'shutter.move_seconds' is too short: the shutter would jump more than max_state_step per tick")
 		if 1000.0 / (float(data["rail_switch"]["move_seconds"]) * ticks) > max_step:

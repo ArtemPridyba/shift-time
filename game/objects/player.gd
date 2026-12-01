@@ -20,10 +20,6 @@ var _motion: PlayerMotion
 var _breath: Breath
 var _scorch: Scorch
 var _fall := FallGuard.new()
-## Seconds left of a knock (`knock`): the keys are ignored and she keeps the
-## knock's sideways speed.
-var _knock_left := 0.0
-var _knock := Vector2.ZERO
 var _in_fire := false
 var _facing := 1.0
 var _size := Vector2(44, 92)
@@ -96,14 +92,7 @@ func _physics_process(delta: float) -> void:
 	var water := water_contact()
 	if is_in_oil():
 		water["slow"] = true
-	var knocked := _knock_left > 0.0
-	if knocked:
-		_knock_left -= delta
-		axis = 0.0
-		jump = false
 	velocity = _motion.step(velocity, axis, jump, on_floor, delta, water)
-	if knocked:
-		velocity.x = _knock.x
 	move_and_slide()
 	if _fall.step(global_position.y, is_on_floor() or float(water.get("depth", 0.0)) > 0.0):
 		crashed.emit()
@@ -156,15 +145,6 @@ func _footing() -> Dictionary:
 			"slope": origin.y + stairs.surface_y(at.x - origin.x) - at.y,
 		}
 	return {}
-
-
-## The world throws her (level 10: the trolley strikes the gate while she
-## stands on its beam): she flies with `push` px/s for `seconds`, the keys
-## ignored, and gravity does the rest.
-func knock(push: Vector2, seconds: float) -> void:
-	velocity = push
-	_knock = push
-	_knock_left = seconds
 
 
 ## Falls from higher than `px` kill her (`fatal_fall_cells` of the level's
@@ -314,7 +294,6 @@ func respawn(at: Vector2) -> void:
 	if _scorch != null:
 		_scorch.reset()
 	_fall.reset()
-	_knock_left = 0.0
 	_camera.reset_smoothing()
 
 

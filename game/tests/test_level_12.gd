@@ -30,10 +30,10 @@ func check(condition: bool, message: String) -> void:
 		failures.append(message)
 
 
-func test_level_12_is_two_floors_out_of_the_list() -> void:
+func test_level_12_is_two_floors_in_the_list() -> void:
 	var entry := _entry()
 	check(not entry.is_empty(), "level_12 has its entry in levels.json")
-	check(entry.get("listed", true) == false, "v3 stays out of the level list while it is built")
+	check(entry.get("listed", true) == true and Content.listed_levels().back()["id"] == "level_12", "v3 is the last level of the list (D271)")
 	check(is_equal_approx(float(entry.get("fatal_fall_cells", 0.0)), 5.0), "a fall of more than 5 cells kills (card)")
 	var room := await _load()
 	var blocks: TileMapLayer = room.get_node("Blocks")

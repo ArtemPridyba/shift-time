@@ -163,6 +163,11 @@ func get_interaction_change(_room_objects: Array) -> Array:
 	return [{"id": object_id, "state": HoistRules.call_change(capture_state())}]
 
 
+## Where the window of the other floor looks while the crane moves (`FloorWindow`).
+func window_point() -> Vector2:
+	return hook_point()
+
+
 ## The cart's point under the hook now, room px.
 func hook_point() -> Vector2:
 	return Vector2(up_point.x, up_point.y + y)

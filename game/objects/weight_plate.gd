@@ -95,6 +95,11 @@ func forget_step() -> void:
 	_her = false
 
 
+## Whether a heavy body (not her) presses the plate now: a cart on it.
+func pressed_by_weight() -> bool:
+	return _weight_on()
+
+
 func _weight_on() -> bool:
 	if not is_inside_tree():
 		return false
