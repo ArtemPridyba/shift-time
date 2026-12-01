@@ -89,7 +89,7 @@ const LOW_BURNER_X := 19.5 * 64
 ## The winch under the roof: the chain's pulley over the pit and the drum
 ## over the entrance floor.
 const PULLEY := Vector2(11.25 * 64, 2.6 * 64)
-const DRUM := Vector2(4.5 * 64, 6 * 64)
+const DRUM := Vector2(2.4375 * 64, 6 * 64)
 ## The cage's stop rope (D236): from its cleat on a post inside the rain, along
 ## the deck, over the edge down to the cage's floor; lit under an armed
 ## detector, the rain reaches the fire while it is still on the deck.
@@ -117,7 +117,7 @@ const CAGE_AT := Vector2(26 * 64, 13 * 64)
 const CAGE_TRAVEL := 6 * 64
 ## The beacon over the middle of the painted exit doorway (D258), from the
 ## door's foot: 15 px over the top of the opening, as in level 02 «Dive».
-const BEACON_FROM_DOOR := Vector2(12.0, -202.0)
+const BEACON_FROM_DOOR := Vector2(13.0, -202.0)
 const MEZZANINE_COLOR := Color("#3a3f46")
 const MEZZANINE_EDGE := Color("#5a616b")
 

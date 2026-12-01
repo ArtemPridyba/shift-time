@@ -434,6 +434,30 @@ func test_level_03_painted_cones_light_the_near_plane_more_than_the_far_one() ->
 	await _free(room)
 
 
+func test_level_03_painted_objects_and_alignment() -> void:
+	var layout := WorldData.layout(WorldData.entry("level_03"))
+	check(WorldData.validate_layout(layout, "level_03").is_empty(), "level 03 world layout passes validation")
+	var backdrop := WorldData.backdrop(layout)
+	var fg: Variant = backdrop.get("foreground", [])
+	check(fg is Array and (fg as Array).size() >= 3, "level 03 masks the entrance jamb and both shaft concrete walls")
+	var room := await _load()
+	var painted: WorldBackdrop = room.get_node("WorldBack/Backdrop")
+	for path: String in ["Ramp", "Lift", "Cage", "AlarmSwitch", "Sprinkler", "Exit/ExitDoor"]:
+		var node := room.get_node(path) as CanvasItem
+		check(node != null and node.material == painted.object_material, "%s uses picture_light" % path)
+	for rope_name: String in ["LiftRope", "StopRope"]:
+		var post := room.get_node(rope_name + "/Post") as CanvasItem
+		check(post != null and post.material == painted.object_material, "%s cleat post uses picture_light" % rope_name)
+	var ramp: WinchRamp = room.get_node("Ramp")
+	check(ramp.drum.x < 3.0 * 64.0, "the winch drum is bolted to the left wall, not floating in air")
+	var lift: CounterweightCage = room.get_node("Lift")
+	var counterweight_x := lift.position.x + lift.width / 2.0 - 14.0
+	var lamps: Array = layout["lamps"]
+	var lamp2_x := float((lamps[2] as Dictionary)["x"]) * 64.0
+	check(absf(lamp2_x - counterweight_x) > 48.0, "lamp 2 stays clear of the lift counterweight")
+	await _free(room)
+
+
 func test_level_03_prelude_leaves_the_picture_of_the_card() -> void:
 	var room := await _load()
 	await _ticks(150)

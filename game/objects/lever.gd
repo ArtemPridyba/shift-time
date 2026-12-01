@@ -110,6 +110,17 @@ func get_interaction_change(room_objects: Array) -> Array:
 	return [{"id": object_id, "state": {"on": new_on}}] + InteractionSystem.power_changes(targets, room_objects, new_on, power_key)
 
 
+## Painted room (`world.backdrop`, D131): the lever takes the picture's light
+## cones and haze via `use_picture_light` so overlapping lamp islands never blow
+## out its yellow paint.
+func use_backdrop(_config: Dictionary) -> void:
+	queue_redraw()
+
+
+func use_picture_light(light: ShaderMaterial) -> void:
+	material = light
+
+
 func _draw() -> void:
 	if look == 1:
 		_draw_valve()

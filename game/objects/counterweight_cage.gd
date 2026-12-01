@@ -157,6 +157,16 @@ func _apply() -> void:
 	queue_redraw()
 
 
+## Painted room (`world.backdrop`, D131): the cage, pulleys, chain and weight
+## take the picture's light cones and haze via `use_picture_light`.
+func use_backdrop(_config: Dictionary) -> void:
+	queue_redraw()
+
+
+func use_picture_light(light: ShaderMaterial) -> void:
+	material = light
+
+
 func _draw() -> void:
 	var half := width / 2.0
 	var lift := travel_px * risen()
@@ -167,14 +177,21 @@ func _draw() -> void:
 	if cage != null and weight != null:
 		# Sheet P-03 (D258): the yellow floor plate's top on y 0, the hanger
 		# eye on top where the cable is tied, the weight hanging by its eye.
+		# Two overhead pulleys keep both vertical runs plumb (no slanted lines).
 		var size := Vector2(cage.get_size()) / ObjectLook.texel("cage") * (width / 128.0)
 		var eye := Vector2(0.0, -size.y * CAGE_FLOOR_AT)
+		var pulley_px := 26.0
+		var r := 11.0
+		var wheel1 := Vector2(wheel.x + r, wheel.y)
+		var wheel2 := Vector2(weight_top.x - r, wheel.y)
 		draw_texture_rect(cage, Rect2(Vector2(-size.x / 2.0, eye.y), size), false)
-		draw_line(eye, wheel + Vector2(-12.0, 0.0), CABLE_COLOR, 3.0)
-		draw_line(wheel + Vector2(12.0, 0.0), weight_top, CABLE_COLOR, 3.0)
+		WinchRamp.draw_chain(self, eye, Vector2(0.0, wheel1.y), 5.0)
+		WinchRamp.draw_chain(self, Vector2(wheel1.x, wheel1.y - r), Vector2(wheel2.x, wheel2.y - r), 5.0)
+		WinchRamp.draw_chain(self, Vector2(weight_top.x, wheel2.y), weight_top + Vector2(0.0, 3.0), 5.0)
 		var wsize := Vector2(weight.get_size()) / ObjectLook.texel("counterweight")
 		draw_texture_rect(weight, Rect2(weight_top - Vector2(wsize.x / 2.0, 2.0), wsize), false)
-		WinchRamp.draw_pulley(self, wheel, 28.0, lift / 14.0)
+		WinchRamp.draw_pulley(self, wheel1, pulley_px, lift / 13.0)
+		WinchRamp.draw_pulley(self, wheel2, pulley_px, lift / 13.0)
 		return
 	# Bars behind her, the roof frame and the floor.
 	for k in 5:
