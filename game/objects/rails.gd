@@ -99,7 +99,7 @@ func _draw() -> void:
 				KitTextures.draw_across(self, picture, Rect2(-1.0, -3.0, along.length() + 2.0, GIRDER_PX + 4.0))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			if buffer != Vector2.INF:
-				_buffer(buffer, iron, outline)
+				_buffer_iron(buffer, iron, light, shadow, outline)
 			continue
 		var girder := PackedVector2Array()
 		for one in pts:
@@ -131,6 +131,22 @@ func _buffer(at: Vector2, iron: Color, outline: Color) -> void:
 		var x := beam.position.x + 4.0 + k * 10.0
 		draw_colored_polygon(PackedVector2Array([Vector2(x, beam.end.y), Vector2(x + 4.0, beam.end.y),
 				Vector2(x + 8.0, beam.position.y), Vector2(x + 4.0, beam.position.y)]), BUFFER_STRIPE)
+
+
+## The buffer stop in a painted room (level 04): the same frame and beam in
+## plain cast iron, the colours of the hall, with no stripes that would
+## outshine the painted room or read as something to press (D65).
+func _buffer_iron(at: Vector2, iron: Color, light: Color, shadow: Color, outline: Color) -> void:
+	var frame := Rect2(at + Vector2(-8.0, -40.0), Vector2(16.0, 40.0))
+	draw_rect(frame.grow(2.0), outline)
+	draw_rect(frame, shadow)
+	draw_rect(Rect2(frame.position, Vector2(3.0, frame.size.y)), iron)
+	var beam := Rect2(at + Vector2(-16.0, -34.0), Vector2(32.0, 14.0))
+	draw_rect(beam.grow(2.0), outline)
+	draw_rect(beam, iron)
+	draw_rect(Rect2(beam.position, Vector2(beam.size.x, 3.0)), light)
+	for x: float in [beam.position.x + 4.0, beam.end.x - 4.0]:
+		draw_circle(Vector2(x, beam.get_center().y + 1.0), 1.5, outline)
 
 
 ## Where the trestles stand: every POST_STEP along each segment, the lowest
