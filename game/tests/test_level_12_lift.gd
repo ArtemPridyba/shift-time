@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 10 «Partner» v3 «Пуск» (card docs/levels/05_new.md, D244),
+## Tests of level 10 «Partner» v3 «Пуск» (card docs/levels/05.md, D244),
 ## scene `level_12`, session 4 of task С8: the crane between UP and DOWN (T,
 ## the pressure of tank C, the dropped load, the wood poured into the hopper,
 ## the prologue's run), the carts on the hook, pan P and cage L with lock D3,

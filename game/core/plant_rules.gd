@@ -1,7 +1,7 @@
 class_name PlantRules
 extends RefCounted
 ## The rules of the shop's current and water in level 10 «Partner» v3
-## «Пуск» (card docs/levels/05_new.md, D244), plain data for `Plant`: one
+## «Пуск» (card docs/levels/05.md, D244), plain data for `Plant`: one
 ## tick of furnace F, the current, pump M, the standpipe, tank C and the
 ## fork Y at the head of history. No nodes: the plant hands in what it read
 ## from its neighbours (plate D1, stone K, the flood) and pours what comes out.

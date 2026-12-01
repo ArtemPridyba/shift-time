@@ -1,7 +1,7 @@
 class_name PanRules
 extends RefCounted
 ## The rules of the counterweight of level 10 «Partner» v3 «Пуск» (card
-## docs/levels/05_new.md, D244; С8 session 4), plain data for `PanLift`: pan P
+## docs/levels/05.md, D244; С8 session 4), plain data for `PanLift`: pan P
 ## in the hall and cage L in the boiler room hang on one rope over a pulley
 ## under the roof. `pos` is how far the pan has gone down (0 up … `travel`
 ## down); the cage has risen as far.

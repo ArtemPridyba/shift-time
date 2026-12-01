@@ -1,6 +1,6 @@
 class_name PartnerMarks
 extends Node2D
-## How her recorded work shows in level 10 v3 (card docs/levels/05_new.md,
+## How her recorded work shows in level 10 v3 (card docs/levels/05.md,
 ## «Напарница видна»): a lever, a plate, the crane's lever T or a cart's brake
 ## that changes by itself while the room replays or rewinds (the cursor left
 ## of the head) flashes a spark of the time colour; a plate held down in the

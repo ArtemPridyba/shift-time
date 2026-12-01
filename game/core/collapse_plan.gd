@@ -1,6 +1,6 @@
 class_name CollapsePlan
 extends RefCounted
-## The collapse of level 05 «Crane» (card docs/levels/05.md, D144): three
+## The collapse of level 05 «Crane» (card docs/levels/later/05_crane.md, D144): three
 ## quakes, three acts. Pure numbers, no nodes: `Collapse` (objects/) records
 ## two counters and asks this plan where everything is.
 ##

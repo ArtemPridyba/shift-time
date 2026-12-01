@@ -1,6 +1,6 @@
 class_name HangingStone
 extends Node2D
-## Stone K on rope R (level 10 «Partner» v3, card docs/levels/05_new.md,
+## Stone K on rope R (level 10 «Partner» v3, card docs/levels/05.md,
 ## D244): it hangs over the standpipe's joint and plate D1 until its rope
 ## (`FireRope`) has burnt through, then it falls in `fall_seconds`. It lands
 ## in what lies under it then (group `stone_catcher`: `catch_rect()` in room

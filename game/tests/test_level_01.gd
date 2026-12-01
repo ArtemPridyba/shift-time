@@ -908,8 +908,8 @@ func test_level_01_is_one_painted_room() -> void:
 	var weights := painted.lamp_weights()
 	check(weights.size() == 5 and weights[0] > 0.5, "five lamps light five cones")
 	await _free(room)
-	var later := WorldData.layout(WorldData.entry("level_05"))
-	check(WorldData.backdrop(later).is_empty(), "level 05 keeps the kit for now")
+	var later := WorldData.layout(WorldData.entry("level_12"))
+	check(WorldData.backdrop(later).is_empty(), "level 05 «Partner» keeps the kit for now")
 
 
 func _largest_step(values: Array[float]) -> float:

@@ -189,6 +189,41 @@ func test_levels_open_in_order_only_when_asked() -> void:
 	check(progress.first_unpassed(ids) == "a", "with every level passed Start goes to the first")
 
 
+## The jam build (D285): five levels in the order of play, every entry of
+## levels.json is one of them (nothing hidden is shipped), «Partner» is the
+## fifth and the last: after it comes the final screen. The list shows exactly
+## five buttons, and a save that names a removed level forgets it.
+func test_the_game_is_five_levels_ending_with_partner() -> void:
+	var loader := _loader()
+	if loader == null:
+		failures.append("no /root/LevelLoader node")
+		return
+	var ids: Array = loader.order()
+	check(ids == ["level_01", "level_09", "level_03", "level_04", "level_12"], "the five levels in the order of play: %s" % [ids])
+	check(Content.levels().size() == 5, "levels.json holds only the five: %d entries" % Content.levels().size())
+	var titles: Array = []
+	for entry: Variant in Content.listed_levels():
+		titles.append(str((entry as Dictionary)["title"]))
+	check(titles == ["01 Effect", "02 Dive", "03 Thread", "04 Plates", "05 Partner"], "titles are numbered 01–05: %s" % [titles])
+	check(LevelProgress.next_after("level_12", ids) == "", "nothing follows «Partner»: the final screen comes")
+	var progress := LevelProgress.new()
+	progress.from_dict({"passed": ["level_01", "level_05", "level_07"]})
+	progress.keep_only(ids)
+	check(progress.passed.keys() == ["level_01"], "removed levels are forgotten, passed ones kept: %s" % [progress.passed.keys()])
+	await _reset(loader)
+	var select: Node = (load(LIST_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(select)
+	await _frames(2)
+	select.call("build_list")
+	var buttons := 0
+	for child: Node in (select.get("_list") as Node).get_children():
+		if child.has_meta("level_id"):
+			buttons += 1
+	check(buttons == 5, "the list shows five level buttons, got %d" % buttons)
+	select.queue_free()
+	await _frames(2)
+
+
 func test_menu_opens_levels_with_a_fade() -> void:
 	var loader := _loader()
 	if loader == null:

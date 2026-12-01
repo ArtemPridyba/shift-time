@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 10 «Partner» v3 «Пуск» (card docs/levels/05_new.md, D244),
+## Tests of level 10 «Partner» v3 «Пуск» (card docs/levels/05.md, D244),
 ## scene `level_12`, session 6 of task С8: how the partner shows. The shop's
 ## board on both floors, the wood poured into the hopper, the sparks on levers
 ## and plates and the boot prints, her silhouette in the replay and the echoes

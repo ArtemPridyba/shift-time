@@ -9,7 +9,7 @@ extends SceneTree
 ##
 ##   godot --headless --fixed-fps 60 --path game --script $PWD/tools/profile_ticks.gd
 ##   godot --headless --path game --script $PWD/tools/profile_ticks.gd -- level_01 level_03
-##   ... -- level_05 --children   # also every child of the level, the 8 dearest
+##   ... -- level_12 --children   # also every child of the level, the 8 dearest
 ##
 ## Without `--fixed-fps` the frames come at the speed of the wall clock (60 a
 ## second), so a run lasts as long as the solutions themselves. Prints one line

@@ -1,6 +1,6 @@
 class_name HoistCrane
 extends Node2D
-## The crane of level 10 «Partner» v3 «Пуск» (card docs/levels/05_new.md,
+## The crane of level 10 «Partner» v3 «Пуск» (card docs/levels/05.md,
 ## D244; С8 session 4): the hook in the shaft between the store's cradle UP
 ## and the cradle DOWN over the furnace's hopper, lever T in the cab. The rules
 ## are `HoistRules` (core/); this node reads its neighbours at the head (the

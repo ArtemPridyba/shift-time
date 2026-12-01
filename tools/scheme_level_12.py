@@ -1,5 +1,5 @@
 """Draws the scheme of level 10 «Partner» v3 «Пуск» (D244) from tools/level_12_layout.json:
-python3 tools/scheme_level_12.py docs/levels/05_new.png"""
+python3 tools/scheme_level_12.py docs/levels/05.png"""
 import json
 import os
 import sys

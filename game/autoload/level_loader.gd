@@ -198,6 +198,7 @@ func load_progress() -> void:
 	var file := FileAccess.open(save_path, FileAccess.READ)
 	if file != null:
 		progress.from_dict(JSON.parse_string(file.get_as_text()))
+	progress.keep_only(order())
 
 
 func save_progress() -> void:

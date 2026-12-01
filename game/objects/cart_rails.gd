@@ -1,7 +1,7 @@
 class_name CartRails
 extends Node2D
 ## The rails of the recorded carts of level 10 «Partner» v3 (card
-## docs/levels/05_new.md; С8 session 3): a `RailTrack` whose segments are laid
+## docs/levels/05.md; С8 session 3): a `RailTrack` whose segments are laid
 ## downhill from their start (`CartRoll`), each a line of the cart's middle
 ## over the rails, ending at a buffer. Not recorded: it only holds the track
 ## and draws it.

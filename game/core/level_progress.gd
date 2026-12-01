@@ -21,6 +21,15 @@ func clear() -> void:
 	passed.clear()
 
 
+## Forgets passed ids that are not in `order`: a save from a playtest build
+## may name levels taken out of the game (D285), which would show «Continue»
+## with nothing passed in the list.
+func keep_only(order: Array) -> void:
+	for id: Variant in passed.keys():
+		if not order.has(str(id)):
+			passed.erase(id)
+
+
 ## True when the menu may start this level. Without `in_order` every level is
 ## open (playtests); with it the first level, every passed one and the one
 ## right after a passed one are open.

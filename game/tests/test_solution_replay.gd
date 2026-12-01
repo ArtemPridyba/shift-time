@@ -44,9 +44,9 @@ func test_a_solution_reads_into_actions_per_tick() -> void:
 
 
 func test_a_request_names_levels_in_order() -> void:
-	var order := ["level_01", "level_02", "level_03"]
-	check(SolutionScript.levels_for("chapter", order) == ["level_01", "level_02", "level_03"], "chapter is every level")
-	check(SolutionScript.levels_for("level_02", order) == ["level_02"], "one level by its id")
+	var order := ["level_01", "level_09", "level_03"]
+	check(SolutionScript.levels_for("chapter", order) == ["level_01", "level_09", "level_03"], "chapter is every level")
+	check(SolutionScript.levels_for("level_09", order) == ["level_09"], "one level by its id")
 	check(SolutionScript.levels_for(" level_03.json , level_01,level_01 ", order) == ["level_03", "level_01"],
 		"ids by commas, in the order given, once each")
 	check(SolutionScript.levels_for("level_99,nothing", order).is_empty(), "unknown ids play nothing")

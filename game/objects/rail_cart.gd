@@ -1,6 +1,6 @@
 class_name RailCart
 extends Node2D
-## A recorded cart of level 10 «Partner» v3 (card docs/levels/05_new.md, D244;
+## A recorded cart of level 10 «Partner» v3 (card docs/levels/05.md, D244;
 ## С8 session 3): V on its brake on the lower rails, G in the dead end of the
 ## store, W2 on the station DOWN. Recorded like a crate: it rolls by the rules
 ## of `CartRoll` only at the head, and under Shift the frames take it back. It
