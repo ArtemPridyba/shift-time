@@ -215,7 +215,7 @@
    },
    "stop_U": {
     "rect": [
-     15.7,
+     16.625,
      30.5,
      0.3,
      0.5
@@ -407,11 +407,11 @@
     16.8
    ],
    [
-    15.85,
+    16.775,
     16.8
    ],
    [
-    15.85,
+    16.775,
     30.5
    ]
   ],
@@ -464,11 +464,11 @@
    ]
   },
   "flood": {
-   "_about": "The water over the boiler room's floor once sump A is full: [x, top row, width, height]; the pit of A is under it.",
+   "_about": "The water over the lower floor once sump A is full, wall to wall with the cage's shaft: [x, top row, width, height]; the pit of A is under it.",
    "rect": [
     1,
     28.5,
-    43,
+    50,
     2.5
    ]
   },
@@ -563,11 +563,11 @@
        17.03
       ],
       [
-       16.1,
+       16.55,
        17.03
       ],
       [
-       16.1,
+       16.55,
        30.08
       ]
      ]

@@ -76,6 +76,8 @@ static func draw_link(item: CanvasItem, points: PackedVector2Array, colour: Colo
 	var gap := number("link_gap_px", 8.0)
 	var period := dash + gap + dot + gap
 	item.draw_polyline(points, Color(DARK, colour.a * 0.5), width + 3.0)
+	# Every dash and dot of the line in one command (one draw call, not one a dash).
+	var pieces := PackedVector2Array()
 	var walked := 0.0
 	for i in range(points.size() - 1):
 		var a := points[i]
@@ -86,18 +88,21 @@ static func draw_link(item: CanvasItem, points: PackedVector2Array, colour: Colo
 		# The first piece that starts on this leg, by its distance along the path.
 		var s := walked + fposmod(offset - walked, period) - period
 		while s < walked + length:
-			_piece(item, a, b, walked, length, s, dash, colour, width)
-			_piece(item, a, b, walked, length, s + dash + gap, dot, colour, width)
+			_piece(pieces, a, b, walked, length, s, dash)
+			_piece(pieces, a, b, walked, length, s + dash + gap, dot)
 			s += period
 		walked += length
+	if not pieces.is_empty():
+		item.draw_multiline(pieces, colour, width)
 
 
-static func _piece(item: CanvasItem, a: Vector2, b: Vector2, walked: float, length: float, from: float, size: float, colour: Color, width: float) -> void:
+static func _piece(pieces: PackedVector2Array, a: Vector2, b: Vector2, walked: float, length: float, from: float, size: float) -> void:
 	var lo := maxf(from - walked, 0.0)
 	var hi := minf(from + size - walked, length)
 	if hi <= lo:
 		return
-	item.draw_line(a.lerp(b, lo / length), a.lerp(b, hi / length), colour, width)
+	pieces.append(a.lerp(b, lo / length))
+	pieces.append(a.lerp(b, hi / length))
 
 
 ## Tank C's divisions as the board shows them (D280: the same cells on the

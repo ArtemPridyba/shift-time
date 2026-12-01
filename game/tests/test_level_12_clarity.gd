@@ -86,9 +86,12 @@ func test_links_run_while_the_control_acts() -> void:
 	var plant: Plant = room.get_node("Plant")
 	check(not links.acts("U") and not links.acts("D2") and not links.acts("crane"), "after the prologue U, D2 and the crane are idle")
 	check(not plant.has_power() and not links.acts("S"), "without current S feeds nothing")
+	await _ticks(1)
+	for id: String in ["U", "D2", "crane", "S"]:
+		check(not id in links.shown(), "idle %s: its line is not drawn, only its badges (Artem 1.12)" % id)
 	room_time.apply_change("U", {"on": true})
 	await _ticks(2)
-	check(links.acts("U"), "lever U on: its link runs to the stop")
+	check(links.acts("U") and "U" in links.shown(), "lever U on: its link runs to the stop")
 	await _stand_on(room, "PlateD2", 4)
 	check(links.acts("D2"), "she on D2: its link runs to the stop at UP")
 	_put_player_away(room)
