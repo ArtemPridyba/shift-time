@@ -39,6 +39,10 @@ const BASE_COLOR := Color("#3c4148")
 @export var rod_top := Vector2(0, -384)
 @export var label := ""
 
+## The box and the blade of a painted room (level 04), or null: drawn by code.
+var _box_kit: Texture2D
+var _blade_kit: Texture2D
+
 var blade := DOWN
 var target := DOWN
 
@@ -66,6 +70,8 @@ func apply_settings(settings: Dictionary) -> void:
 func _ready() -> void:
 	add_to_group("temporal")
 	add_to_group("rail_switch")
+	_box_kit = ObjectLook.painted_picture(self, "switch_box")
+	_blade_kit = ObjectLook.painted_picture(self, "switch_blade")
 
 
 func capture_state() -> Dictionary:
@@ -118,13 +124,23 @@ func _draw() -> void:
 	draw_rect(Rect2(slider - Vector2(10, 6), Vector2(20, 12)), BLADE_COLOR)
 	# The lever box beside the rails and the blade: it points along the main
 	# or the side segment.
-	draw_rect(Rect2(Vector2(6, -40), Vector2(28, 28)), BASE_COLOR)
+	if _box_kit != null:
+		draw_texture_rect(_box_kit, Rect2(Vector2(6, -40), Vector2(28, 28)), false)
+	else:
+		draw_rect(Rect2(Vector2(6, -40), Vector2(28, 28)), BASE_COLOR)
 	var main_dir := main_direction.normalized()
 	var side_dir := side_direction.normalized()
 	var to_main := down if main_when == START_DOWN else 1.0 - down
 	var dir := side_dir.slerp(main_dir, to_main)
-	draw_line(Vector2.ZERO, dir * 80.0, BLADE_COLOR, 6.0)
-	draw_circle(Vector2.ZERO, 7.0, BASE_COLOR)
+	if _blade_kit != null:
+		# The blade of sheet P-04: its pivot ring on the switch's point.
+		var h := 88.0 * float(_blade_kit.get_height()) / float(_blade_kit.get_width())
+		draw_set_transform(Vector2.ZERO, dir.angle(), Vector2.ONE)
+		draw_texture_rect(_blade_kit, Rect2(-8.0, -h / 2.0, 88.0, h), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		draw_line(Vector2.ZERO, dir * 80.0, BLADE_COLOR, 6.0)
+		draw_circle(Vector2.ZERO, 7.0, BASE_COLOR)
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(10, -48), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, BLADE_COLOR)
 

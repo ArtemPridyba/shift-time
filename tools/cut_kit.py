@@ -39,6 +39,7 @@ P09 = "p09_pieces_v1.jpg"
 P09B = "p09_pieces_v2.jpg"
 P03 = "p03_pieces_v1.jpg"
 P03B = "p03_pieces_v2.jpg"
+P04 = "p04_sheet_v2.jpg"  # level 04
 N14_SCALE = 0.19
 
 
@@ -457,6 +458,29 @@ PIECES = {
                        "trim": (0.02, 0.98), "period": (0.22, 0.3)},
     # The second P-03 sheet: the bridge board as thin as its body (373 x 14 px).
     "ramp_board": {"make": "piece", "src": P03B, "px_box": (50, 680, 2702, 886), "fit": {"width": 402}},
+    # Level 04 Plates (sheet P-04, its second version: the first had the room
+    # behind the pieces). Boxes in source px; the buffer stop (three-quarter
+    # view), the thick post and the ladder are not used.
+    "time_plate": {"make": "piece", "src": P04, "px_box": (75, 156, 827, 228), "fit": {"width": 196}},
+    "rail_girder": {"make": "strip", "src": P04, "px_box": (1627, 89, 2684, 255), "axis": 1, "cross": 18,
+                    "trim": (0.02, 0.98), "period": (0.45, 0.55)},
+    "trestle_post": {"make": "strip", "src": P04, "px_box": (757, 333, 827, 831), "axis": 0, "cross": 12,
+                     "trim": (0.08, 0.92), "period": (0.4, 0.6)},
+    "hoist_beam": {"make": "strip", "src": P04, "px_box": (1342, 334, 2684, 499), "axis": 1, "cross": 14,
+                   "trim": (0.02, 0.98), "period": (0.45, 0.55)},
+    "barrier_bar": {"make": "piece", "src": P04, "px_box": (411, 338, 500, 1212), "fit": {"height": 160}},
+    "cart_step": {"make": "piece", "src": P04, "px_box": (1362, 578, 1786, 760), "fit": {"width": 48}},
+    "switch_box": {"make": "piece", "src": P04, "px_box": (1885, 562, 2094, 773), "fit": {"longest": 28}},
+    "switch_blade": {"make": "piece", "src": P04, "px_box": (2152, 623, 2678, 710), "fit": {"width": 88}},
+    "cart_tub": {"make": "piece", "src": P04, "px_box": (1338, 842, 1807, 1105), "fit": {"width": 100}},
+    "cart_wheel": {"make": "piece", "src": P04, "px_box": (1860, 881, 2095, 1116), "fit": {"longest": 22}},
+    # The hoist: trolley on the beam (its rollers turn over the painted ones),
+    # the chain from its lug and the hook block that holds the tub's slings.
+    "hoist_trolley": {"make": "piece", "src": P04, "px_box": (2195, 820, 2423, 1008), "fit": {"width": 40}},
+    "hoist_roller": {"make": "piece", "src": P04, "px_box": (2160, 1025, 2290, 1155), "fit": {"longest": 14}},
+    "hoist_chain": {"make": "strip", "src": P04, "px_box": (606, 340, 656, 1022), "axis": 0, "cross": 7,
+                    "trim": (0.02, 0.98), "period": (0.45, 0.55)},
+    "hoist_hook": {"make": "piece", "src": P04, "px_box": (2522, 814, 2660, 1157), "fit": {"height": 44}},
 }
 
 

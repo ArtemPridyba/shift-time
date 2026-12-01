@@ -46,7 +46,10 @@ const PIECE_TEXTURES: Array[String] = ["window", "column", "truss", "crane", "cr
 	"pump_casing", "pump_impeller", "pump_pipe", "pump_elbow", "valve_wheel", "flow_arrow",
 	"float_bridge", "float_lift", "pipe_wall",
 	# Level 03 Thread (sheet P-03, D258).
-	"winch_body", "winch_drum", "pulley_wheel", "pulley_fork", "cage", "counterweight", "sprinkler_riser", "sprinkler_elbow", "gas_burner", "rope_cleat", "torch", "fire_detector", "sprinkler_pipe", "ramp_board"]
+	"winch_body", "winch_drum", "pulley_wheel", "pulley_fork", "cage", "counterweight", "sprinkler_riser", "sprinkler_elbow", "gas_burner", "rope_cleat", "torch", "fire_detector", "sprinkler_pipe", "ramp_board",
+	# Level 04 Plates (sheet P-04).
+	"time_plate", "rail_girder", "trestle_post", "hoist_beam", "barrier_bar", "cart_step", "switch_box", "switch_blade", "cart_tub", "cart_wheel",
+	"hoist_trolley", "hoist_roller", "hoist_chain", "hoist_hook"]
 
 const COLORS: Array[String] = ["brick", "mortar", "masonry", "iron", "iron_edge", "concrete",
 	"sky_top", "sky_bottom", "glass", "machine", "rust", "lamp_shade", "bulb", "darkness",

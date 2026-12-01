@@ -263,6 +263,9 @@ func test_data_check_knows_the_minecart() -> void:
 	data = Content.load_json(Content.OBJECTS_PATH).duplicate(true)
 	data["minecart"]["seat_px"] = 200
 	check(not Content.validate_objects(data, Content.time()).is_empty(), "a seat past the back of the cart is broken data")
+	data = Content.load_json(Content.OBJECTS_PATH).duplicate(true)
+	data["minecart"]["sling_px"] = 0
+	check(not Content.validate_objects(data, Content.time()).is_empty(), "hoist slings of 0 px are broken data")
 	check(Content._object_settings_problems({"switch_1": {"start": "up"}}, "x").is_empty(), "'start': 'up' is valid level data")
 
 
