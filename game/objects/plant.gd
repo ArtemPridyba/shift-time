@@ -356,22 +356,27 @@ func _draw_path(points: PackedVector2Array, colour: Color, width: float) -> void
 		draw_polyline(points, colour, width)
 
 
-## Dashes running along `points` by world time: back under Shift.
+## Dashes running along `points` by world time: back under Shift. All of
+## them in one command (one draw call, not one a dash; Artem 1.12, fps).
 func _draw_dashes(points: PackedVector2Array, colour: Color, t: float, width: float) -> void:
 	var period := DASH_PX + GAP_PX
 	var offset := fposmod(t * DASH_SPEED, period)
 	var walked := 0.0
+	var pieces := PackedVector2Array()
 	for i in range(points.size() - 1):
 		var a := points[i]
 		var b := points[i + 1]
 		var length := a.distance_to(b)
+		if length <= 0.0:
+			continue
 		var d := fposmod(offset - walked, period)
 		while d < length:
-			var from := a.lerp(b, d / length)
-			var to := a.lerp(b, minf(d + DASH_PX, length) / length)
-			draw_line(from, to, colour, width)
+			pieces.append(a.lerp(b, d / length))
+			pieces.append(a.lerp(b, minf(d + DASH_PX, length) / length))
 			d += period
 		walked += length
+	if not pieces.is_empty():
+		draw_multiline(pieces, colour, width)
 
 
 ## The valve on the standpipe after the joint: open while plate D1 is pressed.
