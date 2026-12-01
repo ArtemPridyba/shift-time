@@ -117,7 +117,7 @@ game/
   autoload/        # узлы-синглтоны: time_manager.gd, level_loader.gd, art.gd, sound.gd (звук, D183)
   core/            # RefCounted без узлов: timeline.gd, temporal_recorder.gd, time_world.gd, content.gd, level_data.gd, input_log.gd, sound_rules.gd
   objects/         # временные объекты и игрок: player.tscn/.gd, platform_moving, door, button, lever, water, water_float, crate
-  levels/          # только уровни: level_01.tscn … level_05.tscn; test_room.gd (база всех уровней), level_room.gd, room_time.gd
+  levels/          # только уровни: level_01, level_09, level_03, level_04, level_12 (.tscn, D285); test_room.gd (база всех уровней), level_room.gd, room_time.gd
   ui/              # HUD, устройство на руке, меню
   data/            # time.json, player.json, objects.json, levels.json, texts.json, audio.json (звук)
   art/             # backgrounds, decals, characters, objects, ui, particles
