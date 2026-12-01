@@ -293,3 +293,25 @@ func _reset_time() -> void:
 	var manager := _tree.root.get_node_or_null("TimeManager")
 	if manager != null:
 		manager.call("reset")
+
+
+## 1.12: the carts, the stone, pan P and cage L wear kit pictures (LevelSkins),
+## and broken skins data is reported.
+func test_level_12_objects_wear_kit_pictures() -> void:
+	var room := await _load_skins_room()
+	for path: String in ["CartV/Skin", "CartG/Skin", "CartW2/Skin", "StoneK/Skin"]:
+		check(room.get_node_or_null(path) is LevelSkins, "%s is drawn" % path)
+	var lift := room.get_node("PanLift")
+	check(lift.get_child(0).get_node_or_null("Skin") is LevelSkins and lift.get_child(1).get_node_or_null("Skin") is LevelSkins,
+		"pan P and cage L wear their pictures")
+	room.queue_free()
+	await room.get_tree().process_frame
+	for broken: Variant in [{}, [{"node": "CartV"}], [{"node": "CartV", "picture": "cage", "rect": [0, 0, 0, 5]}]]:
+		check(not WorldData.validate_skins(broken, "test").is_empty(), "broken skins %s are reported" % [broken])
+
+
+func _load_skins_room() -> Node:
+	var room: Node = load("res://levels/level_12.tscn").instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(room)
+	await room.get_tree().process_frame
+	return room

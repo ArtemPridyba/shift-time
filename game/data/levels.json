@@ -247,6 +247,11 @@
 		"world": {
 			"_about": "Level 10 «Partner» v3 «Пуск» (D244) in the Night shop, 52x34 cells (layout in tools/level_12_layout.json): the crane's hall (rows 2-14) over the boiler room (rows 17-30). Lamps 0-4 hang from the boiler room's ceiling (row 17): by sump A, by furnace F, by rope R, over the lower rails, by S and cage L; lamps 5-10 from the roof: by tank C, over UP and the cab, by the riser, by barrier B, over pan P, by door E.",
 			"backdrop": {"_about": "The painted room of level 05 Partner (1.12, Boris): Gemini F-05 from the numbered scheme, two marked edits, then fixed by code (crane shaft from attempt 1, cage shaft cut like the pan shaft, boiler room floor lowered onto its line), upscaled to 4000 px wide. lit evenly lit, dark the same room at night; the lamps' cones are the game's.", "lit": "res://assets/art/backdrop/level_12_lit.jpg", "dark": "res://assets/art/backdrop/level_12_dark.jpg", "rect": [0, 0, 52, 34], "cone": {"top_px": 30, "spread": 0.42, "length_px": 760, "soft": 0.35, "above_px": 60, "far": 0.3, "near_band_px": 96}},
+			"skins": [
+				{"node": "CartV", "picture": "cart_tub", "rect": [-58, -60, 116, 52]}, {"node": "CartG", "picture": "cart_tub", "rect": [-58, -60, 116, 52]}, {"node": "CartW2", "picture": "cart_tub", "rect": [-58, -60, 116, 52]},
+				{"node": "StoneK", "picture": "lump", "rect": [-40, -33, 80, 66]},
+				{"node": "Cab", "picture": "crane_cab", "rect": [531, 692, 230, 197]},
+				{"node": "PanLift", "child": 0, "picture": "platform_deck_a", "rect": [0, -4, 256, 28]}, {"node": "PanLift", "child": 1, "picture": "cage", "rect": [0, -160, 256, 182], "repeat": 2}],
 			"ceiling": 2,
 			"back": [
 				{ "kind": "truss", "rect": [1, 2, 42, 0.5] },

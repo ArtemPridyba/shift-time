@@ -33,6 +33,9 @@ static func shine(light: PointLight2D, at: Vector2, t: float, on: bool) -> void:
 	light.position = at
 	var energy := ObjectLook.number(ObjectLook.of("flame"), "light_energy", 0.7)
 	light.energy = energy * (0.85 + 0.1 * sin(t * 11.0) + 0.05 * sin(t * 23.0)) if on else 0.0
+	# A light at zero energy still costs a pass over everything it reaches
+	# in the web build (Compatibility): off while there is no flame (1.12).
+	light.enabled = on
 
 
 ## A flame on `canvas` standing on `root` (canvas pixels), `height` px tall

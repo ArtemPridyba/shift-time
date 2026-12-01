@@ -59,6 +59,7 @@ func _ready() -> void:
 	_light.texture_scale = ObjectLook.number(_look, "light_radius_px", 180.0) * 2.0 / float(KitTextures.DISC_SIZE)
 	_light.position = opening_rect().get_center()
 	_light.energy = 0.0
+	_light.enabled = false
 	add_child(_light)
 	var zone := get_parent() as ExitZone
 	if zone != null:
@@ -77,6 +78,7 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	_light.energy = ObjectLook.number(_look, "light_energy", 0.9) * clampf(slide_fraction() + out_fraction() * 0.3, 0.0, 1.0)
+	_light.enabled = _light.energy > 0.001
 	queue_redraw()
 	if is_open():
 		opened.emit()
@@ -94,6 +96,7 @@ func _follow() -> void:
 		return
 	elapsed = next
 	_light.energy = ObjectLook.number(_look, "light_energy", 0.9) * clampf(slide_fraction() + out_fraction() * 0.3, 0.0, 1.0)
+	_light.enabled = _light.energy > 0.001
 	queue_redraw()
 	if is_open() and not was_open:
 		opened.emit()

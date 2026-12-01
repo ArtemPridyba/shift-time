@@ -260,6 +260,14 @@ def piece_from(raw, spec):
         alpha = select(alpha, spec["seed"], spec.get("grow", 0))
     if "erase" in spec:
         alpha = erase(alpha, spec)
+    if "clear_black" in spec:
+        # A see-through opening (the furnace's firebox, 1.12): near-black
+        # pixels inside this rect of source pixels let the code's fire show.
+        bx0, by0, bx1, by1 = spec["clear_black"]
+        ox, oy = spec["px_box"][:2]
+        sub = rgb[by0 - oy:by1 - oy, bx0 - ox:bx1 - ox].astype(np.float32)
+        dark = sub.max(axis=2) < 40
+        alpha[by0 - oy:by1 - oy, bx0 - ox:bx1 - ox][dark] = 0
     if spec.get("crop", True):
         rgb, alpha = crop(rgb, alpha)
     if spec.get("rotate"):
@@ -472,6 +480,10 @@ PIECES = {
     "cart_step": {"make": "piece", "src": P04, "px_box": (1362, 578, 1786, 760), "fit": {"width": 48}},
     "switch_box": {"make": "piece", "src": P04, "px_box": (1885, 562, 2094, 773), "fit": {"longest": 28}},
     "switch_blade": {"make": "piece", "src": P04, "px_box": (2152, 623, 2678, 710), "fit": {"width": 88}},
+    # Level 05 (1.12): the furnace with its open firebox and the crane's cab.
+    "furnace": {"make": "piece", "src": "p12_sheet_v1.jpg", "px_box": (95, 80, 895, 1025),
+                "clear_black": (360, 630, 620, 820), "fit": {"width": 205}},
+    "crane_cab": {"make": "piece", "src": "p12_sheet_v1.jpg", "px_box": (965, 150, 1925, 970), "fit": {"width": 230}},
     "cart_tub": {"make": "piece", "src": P04, "px_box": (1338, 842, 1807, 1105), "fit": {"width": 100}},
     "cart_wheel": {"make": "piece", "src": P04, "px_box": (1860, 881, 2095, 1116), "fit": {"longest": 22}},
     # The hoist: trolley on the beam (its rollers turn over the painted ones),

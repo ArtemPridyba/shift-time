@@ -436,8 +436,16 @@ func _draw_furnace(t: float) -> void:
 			var log_rect := Rect2(hopper.position + Vector2(8.0 + i * hopper.size.x * 0.3, hopper.size.y * 0.45), Vector2(hopper.size.x * 0.26, hopper.size.y * 0.4))
 			draw_rect(log_rect, WOOD)
 	var body := Rect2(furnace_rect.position + Vector2(0, furnace_rect.size.y * 0.3), Vector2(furnace_rect.size.x, furnace_rect.size.y * 0.7))
-	draw_rect(body, IRON)
-	draw_rect(body, IRON_EDGE, false, 4.0)
+	var picture := KitTextures.piece("furnace")
+	if picture != null:
+		# The painted furnace (1.12), its aspect kept, standing on the floor;
+		# the hopper above and the mouth with its fire stay the code's.
+		var h := body.size.y * 1.15
+		var w := h * picture.get_size().x / picture.get_size().y
+		draw_texture_rect(picture, Rect2(Vector2(body.get_center().x - w / 2.0, body.end.y - h), Vector2(w, h)), false)
+	else:
+		draw_rect(body, IRON)
+		draw_rect(body, IRON_EDGE, false, 4.0)
 	var mouth := _mouth()
 	draw_rect(mouth, Color("#120c0a"))
 	if fire:
