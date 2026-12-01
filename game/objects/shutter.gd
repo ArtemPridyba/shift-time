@@ -29,6 +29,9 @@ const STRIPE_COLOR := Color("#d9b400")
 ## The letter shared with its plate, drawn on both (blockout look).
 @export var label := ""
 
+## The kit's slab in a painted room (level 04), or null: drawn by code.
+var _kit: Texture2D
+
 var closed := CLOSED_MAX
 var target := CLOSED_MAX
 
@@ -67,6 +70,7 @@ func apply_settings(settings: Dictionary) -> void:
 
 func _ready() -> void:
 	add_to_group("temporal")
+	_kit = ObjectLook.painted_picture(self, "shutter_slab")
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = size
@@ -135,6 +139,9 @@ func _base() -> Vector2:
 
 
 func _draw() -> void:
+	if _kit != null and travel.y < 0.0:
+		_draw_kit()
+		return
 	var rect := Rect2(-size / 2.0, size)
 	draw_rect(rect, BODY_COLOR)
 	draw_rect(rect, EDGE_COLOR, false, 3.0)
@@ -147,3 +154,20 @@ func _draw() -> void:
 	if label != "":
 		var font := ThemeDB.fallback_font
 		draw_string(font, Vector2(-8.0, 8.0), label, HORIZONTAL_ALIGNMENT_CENTER, 16.0, 22, Color.WHITE)
+
+
+## In a painted room (level 04) the shutter is the slab of the kit (N-5), a
+## strip of it as wide as the body, and only its part below the closed top
+## shows: the rest has gone up into the painted masonry.
+func _draw_kit() -> void:
+	var top := maxf(-size.y / 2.0, _base().y - size.y / 2.0 - position.y)
+	var bottom := size.y / 2.0
+	if bottom - top < 0.5:
+		return
+	var w := float(_kit.get_width()) * 0.42
+	var k := float(_kit.get_height()) / size.y
+	var region := Rect2(0.0, (top + size.y / 2.0) * k, w, (bottom - top) * k)
+	draw_texture_rect_region(_kit, Rect2(-size.x / 2.0, top, size.x, bottom - top), region)
+	draw_rect(Rect2(-size.x / 2.0, bottom - 10.0, size.x, 10.0), STRIPE_COLOR)
+	if label != "" and bottom - top > 30.0:
+		draw_string(ThemeDB.fallback_font, Vector2(-8.0, bottom - 18.0), label, HORIZONTAL_ALIGNMENT_CENTER, 16.0, 22, Color.WHITE)

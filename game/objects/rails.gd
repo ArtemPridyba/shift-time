@@ -29,6 +29,8 @@ const BUFFER_PAST := 100.0
 @export var ground_y := 0.0
 
 var _track: RailTrack
+## Pictures of sheet P-04 in a painted room (level 04), or null: drawn by code.
+var _kit := {}
 
 
 func track() -> RailTrack:
@@ -39,6 +41,9 @@ func track() -> RailTrack:
 
 func _ready() -> void:
 	z_index = -2
+	for name: String in ["rail_girder", "trestle_post", "hoist_beam"]:
+		_kit[name] = ObjectLook.painted_picture(self, name)
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	queue_redraw()
 
 
@@ -52,13 +57,21 @@ func _draw() -> void:
 	# The hoist's I-beam under the walkway.
 	if hoist_to_x > hoist_from_x:
 		var beam := Rect2(Vector2(hoist_from_x, hoist_rail_y - 6.0), Vector2(hoist_to_x - hoist_from_x, 12.0))
-		draw_rect(beam.grow(2.0), outline)
-		draw_rect(beam, shadow)
-		draw_rect(Rect2(beam.position, Vector2(beam.size.x, 3.0)), light)
+		var picture: Texture2D = _kit.get("hoist_beam")
+		if picture != null:
+			KitTextures.draw_across(self, picture, beam.grow(2.0))
+		else:
+			draw_rect(beam.grow(2.0), outline)
+			draw_rect(beam, shadow)
+			draw_rect(Rect2(beam.position, Vector2(beam.size.x, 3.0)), light)
 	# Trestles first, behind the girders: one post per place, never through a
 	# track below it (the main line over the dead ends stands on fewer posts).
 	for post: Vector2 in _posts(rails):
 		var r := Rect2(Vector2(post.x - POST_PX / 2.0, post.y + GIRDER_PX), Vector2(POST_PX, ground_y - post.y - GIRDER_PX))
+		var picture: Texture2D = _kit.get("trestle_post")
+		if picture != null:
+			KitTextures.draw_down(self, picture, r.grow_individual(1.0, 0.0, 1.0, 0.0))
+			continue
 		draw_rect(r.grow(2.0), outline)
 		draw_rect(r, shadow)
 		draw_rect(Rect2(r.position, Vector2(3.0, r.size.y)), iron)
@@ -76,6 +89,18 @@ func _draw() -> void:
 			buffer = last - back * BUFFER_PAST
 			pts.append(buffer)
 		# A riveted girder under the rail, the rail on its top.
+		var picture: Texture2D = _kit.get("rail_girder")
+		if picture != null:
+			# The rail on its riveted girder of sheet P-04, along every piece of
+			# the track, the rail's top on the track line.
+			for k in range(1, pts.size()):
+				var along := pts[k] - pts[k - 1]
+				draw_set_transform(pts[k - 1], along.angle(), Vector2.ONE)
+				KitTextures.draw_across(self, picture, Rect2(-1.0, -3.0, along.length() + 2.0, GIRDER_PX + 4.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if buffer != Vector2.INF:
+				_buffer(buffer, iron, outline)
+			continue
 		var girder := PackedVector2Array()
 		for one in pts:
 			girder.append(one + Vector2(0.0, GIRDER_PX / 2.0))

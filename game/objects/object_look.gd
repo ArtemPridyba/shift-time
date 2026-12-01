@@ -133,3 +133,18 @@ static func draw_riveted_frame(item: CanvasItem, r: Rect2, px: float, iron: Colo
 	while x < r.end.x - px:
 		item.draw_circle(Vector2(x, r.end.y - px / 2.0), rivet_px / 2.0, rivet)
 		x += step
+
+
+## `picture(name)` only when the level of `item` has a painted room
+## (`world.backdrop`, level 04): pieces of a Gemini sheet sit on its picture;
+## the same object in a blockout level keeps its look drawn by code.
+static func painted_picture(item: Node, name: String) -> Texture2D:
+	var room: Node = item.owner if item.owner != null else item.get_parent()
+	while room != null and room.scene_file_path.is_empty():
+		room = room.get_parent()
+	if room == null:
+		return null
+	var world: Variant = Content.level_for_scene(room.scene_file_path).get("world", {})
+	if not world is Dictionary or WorldData.backdrop(world as Dictionary).is_empty():
+		return null
+	return picture(name)

@@ -18,3 +18,4 @@ Thumbs.db
 
 # Local
 *.tmp
+__pycache__/
