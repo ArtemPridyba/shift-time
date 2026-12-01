@@ -114,10 +114,10 @@
    },
    "board": {
     "rect": [
-     27,
-     4,
-     4.5,
-     2
+     25.5,
+     7.9,
+     6.5,
+     3.2
     ],
     "name": "board"
    },
@@ -278,10 +278,10 @@
    },
    "board": {
     "rect": [
-     27,
-     20,
-     4.5,
-     2
+     25.5,
+     23.2,
+     6.5,
+     3.2
     ],
     "name": "board"
    },
@@ -479,6 +479,241 @@
     31,
     6,
     1
+   ]
+  },
+  "links": {
+   "_about": "D279, after Artem's play: what drives what (PartnerLinks). A running dash and dot line from each control to its machine, in cells, from a badge by the control; it runs while the control acts (`key` of its state equals `value`, true by default; `method` of the control instead; `also` must hold too; no key: always). `badges`: the machines the board names (pump M, the furnace = light, tank C of the crane) and the standpipe's valve wear their icon.",
+   "lines": [
+    {
+     "id": "crane",
+     "method": "stands",
+     "value": false,
+     "role": "crane",
+     "icon": "crane",
+     "end_icon": "crane",
+     "points": [
+      [
+       11.3,
+       12.6
+      ],
+      [
+       11.3,
+       2.44
+      ],
+      [
+       12.9,
+       2.44
+      ]
+     ]
+    },
+    {
+     "id": "H",
+     "role": "switch",
+     "icon": "switch",
+     "end_icon": "switch",
+     "points": [
+      [
+       10.2,
+       14.34
+      ],
+      [
+       12.19,
+       14.34
+      ],
+      [
+       12.19,
+       14.6
+      ]
+     ]
+    },
+    {
+     "id": "D2",
+     "key": "pressed",
+     "role": "stop",
+     "icon": "stop",
+     "end_icon": "stop",
+     "points": [
+      [
+       9.0,
+       14.34
+      ],
+      [
+       9.0,
+       14.88
+      ],
+      [
+       13.75,
+       14.88
+      ]
+     ]
+    },
+    {
+     "id": "U",
+     "key": "on",
+     "role": "stop",
+     "icon": "stop",
+     "end_icon": "stop",
+     "points": [
+      [
+       26.17,
+       14.45
+      ],
+      [
+       26.17,
+       17.03
+      ],
+      [
+       16.1,
+       17.03
+      ],
+      [
+       16.1,
+       30.08
+      ]
+     ]
+    },
+    {
+     "id": "D1",
+     "key": "pressed",
+     "role": "pump",
+     "icon": "pump",
+     "points": [
+      [
+       17.5,
+       31.4
+      ],
+      [
+       19.35,
+       31.4
+      ],
+      [
+       19.35,
+       30.95
+      ]
+     ]
+    },
+    {
+     "id": "S",
+     "key": "on",
+     "value": false,
+     "also": [
+      {
+       "id": "plant",
+       "key": "fire"
+      }
+     ],
+     "role": "power",
+     "icon": "pump",
+     "points": [
+      [
+       43.1,
+       29.7
+      ],
+      [
+       43.1,
+       26.64
+      ],
+      [
+       7.2,
+       26.64
+      ],
+      [
+       7.2,
+       28.55
+      ]
+     ]
+    },
+    {
+     "id": "S",
+     "key": "on",
+     "value": true,
+     "also": [
+      {
+       "id": "plant",
+       "key": "fire"
+      }
+     ],
+     "role": "power",
+     "icon": "door",
+     "end_icon": "door",
+     "points": [
+      [
+       44.14,
+       29.7
+      ],
+      [
+       44.14,
+       16.1
+      ],
+      [
+       51.4,
+       16.1
+      ],
+      [
+       51.4,
+       12.19
+      ],
+      [
+       50.1,
+       12.19
+      ]
+     ]
+    },
+    {
+     "id": "D3",
+     "key": "pressed",
+     "role": "stop",
+     "icon": "stop",
+     "end_icon": "stop",
+     "points": [
+      [
+       36.9,
+       15.6
+      ],
+      [
+       38.85,
+       15.6
+      ]
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "icon": "pump",
+     "role": "pump",
+     "at": [
+      7.2,
+      28.9
+     ],
+     "radius": 18
+    },
+    {
+     "icon": "light",
+     "role": "power",
+     "at": [
+      10.0,
+      27.1
+     ],
+     "radius": 16
+    },
+    {
+     "icon": "crane",
+     "role": "crane",
+     "at": [
+      2.3,
+      4.5
+     ],
+     "radius": 16
+    },
+    {
+     "icon": "pump",
+     "role": "pump",
+     "at": [
+      19.35,
+      29.9
+     ],
+     "radius": 12
+    }
    ]
   }
  }

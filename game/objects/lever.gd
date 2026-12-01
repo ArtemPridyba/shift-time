@@ -31,6 +31,12 @@ const WHEEL_RADIUS := 22.0
 ## The handle leans the other way: a rail switch whose `on` sends the cart
 ## left shows where the cart will go (switch H of level 10 v3, D277).
 @export var handle_flip := false
+## Level 10 v3 (D279): the lever wears the colour of its purpose
+## (`PartnerLook` role: crane, switch, stop, power …) instead of signal
+## yellow; empty keeps the yellow kit.
+@export var role := ""
+## The knob glows in its colour: switch H, whose handle shows the way.
+@export var glow := false
 
 ## Interaction radius in pixels, read from objects.json.
 var _radius := 80.0
@@ -108,6 +114,9 @@ func _draw() -> void:
 	if look == 1:
 		_draw_valve()
 		return
+	if not role.is_empty():
+		_draw_role()
+		return
 	if _draw_kit():
 		return
 	# Draw the base.
@@ -159,3 +168,25 @@ func _draw_kit() -> bool:
 	ObjectLook.draw_turned(self, handle, centre, handle_size, angle)
 	draw_texture_rect(base, Rect2(Vector2(-base_size.x / 2.0, -base_h), base_size), false)
 	return true
+
+
+## A lever in the colour of its purpose (D279), drawn in code: an iron base
+## with a band of the colour, the handle and its knob in the colour.
+func _draw_role() -> void:
+	var colour := PartnerLook.colour(role)
+	var iron := Color("#2e3034")
+	var base := Rect2(Vector2(-18.0, -16.0), Vector2(36.0, 16.0))
+	draw_rect(base, iron)
+	draw_rect(Rect2(base.position, Vector2(base.size.x, 5.0)), colour)
+	draw_rect(base, PartnerLook.DARK, false, 2.0)
+	var pivot := Vector2(0.0, -14.0)
+	var angle := (0.55 if on else -0.55) * (-1.0 if handle_flip else 1.0)
+	var tip := pivot + Vector2(0.0, -46.0).rotated(angle)
+	if glow:
+		draw_circle(tip, 20.0, Color(colour, 0.25))
+		draw_circle(tip, 14.0, Color(colour, 0.35))
+	draw_line(pivot, tip, PartnerLook.DARK, 10.0)
+	draw_line(pivot, tip, colour, 6.0)
+	draw_circle(tip, 9.0, PartnerLook.DARK)
+	draw_circle(tip, 7.0, colour)
+	draw_circle(pivot, 4.0, PartnerLook.DARK)

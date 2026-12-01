@@ -23,6 +23,11 @@ const POST_PX := 8.0
 @export var box := Rect2()
 ## Where the rods it hangs on go up to (the roof truss), room px.
 @export var hangers_to := 0.0
+## The plant whose tank C feeds the crane: its divisions show on a panel on
+## the cab's roof as the same cells as on the board (D279).
+@export var plant_path := NodePath("../Plant")
+
+var _cells := -1
 
 
 func _ready() -> void:
@@ -37,6 +42,26 @@ func _ready() -> void:
 	body.add_child(shape)
 	add_child(body)
 	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	var now := shown_cells()
+	if now != _cells:
+		_cells = now
+		queue_redraw()
+
+
+## How many divisions tank C has (3 by the plant's rules).
+func _total() -> int:
+	var plant := get_node_or_null(plant_path)
+	var rules: Variant = plant.get("rules") if plant != null else null
+	return int(rules.get("divisions")) if rules is Object else 3
+
+
+## The divisions of tank C the cab's panel shows now, -1 without a plant.
+func shown_cells() -> int:
+	var plant := get_node_or_null(plant_path)
+	return int(plant.call("divisions")) if plant != null and plant.has_method("divisions") else -1
 
 
 ## The cab's floor top, room px (where she stands, and its levers and plate).
@@ -60,3 +85,10 @@ func _draw() -> void:
 	draw_rect(Rect2(right - POST_PX, box.position.y, POST_PX, box.size.y * 0.45), IRON)
 	draw_rect(Rect2(left, box.end.y, box.size.x, FLOOR_PX), IRON)
 	draw_rect(Rect2(left, box.end.y, box.size.x, FLOOR_PX), IRON_EDGE, false, 2.0)
+	# The pressure panel under the roof: the crane's icon and tank C's cells.
+	if _cells >= 0:
+		var panel := Rect2(left + 14.0, box.position.y + 16.0, 116.0, 34.0)
+		draw_rect(panel, PartnerLook.DARK)
+		draw_rect(panel, PartnerLook.colour("crane"), false, 2.0)
+		PartnerLook.draw_icon(self, "crane", panel.position + Vector2(18.0, 17.0), 24.0, PartnerLook.colour("crane"))
+		PartnerLook.draw_cells(self, panel.position + Vector2(38.0, 8.0), _cells, _total(), Vector2(18.0, 18.0))

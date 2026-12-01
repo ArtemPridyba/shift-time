@@ -64,6 +64,10 @@ var _walked := 0.0
 var _last_feet := Vector2.INF
 ## The room clock whose actions and resets cut the track.
 var _watched: RoomTime = null
+## When she touches the past, her old self there scatters into sparks (D281):
+## {"feet", "face", "air", "walk", "left"} while it lasts, else empty.
+var _scatter := {}
+var _scatter_seconds := 0.9
 
 
 func _ready() -> void:
@@ -76,6 +80,7 @@ func _ready() -> void:
 	_echo_alpha = float(data.get("echo_alpha", 0.35))
 	_join_ticks = maxi(int(round(float(data.get("ghost_join_seconds", 0.3)) * Content.world_ticks_per_second(Content.time()))), 1)
 	_colour = Content.time_colour()
+	_scatter_seconds = float(data.get("scatter_seconds", 0.9))
 	var unshaded := CanvasItemMaterial.new()
 	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = unshaded
@@ -147,7 +152,16 @@ func join_count() -> int:
 ## tick and all after it, so the pose she takes there in the new branch is
 ## written again; a reset (-1) forgets everything.
 func _cut_from(tick: int) -> void:
+	# In the past her old self was there and walks on no more: it scatters.
+	if tick >= 0 and track_end() > tick:
+		_show_at(tick)
+		_scatter = {"feet": feet, "face": face, "air": air, "walk": walk, "left": _scatter_seconds}
 	_cut_after(tick - 1 if tick >= 0 else -1)
+
+
+## Seconds the scatter of her erased old self still shows, 0 without (tests).
+func scatter_left() -> float:
+	return float(_scatter.get("left", 0.0))
 
 
 ## Forgets the track after world tick `tick`.
@@ -212,6 +226,10 @@ func echo_count() -> int:
 
 
 func _process(delta: float) -> void:
+	if not _scatter.is_empty():
+		_scatter["left"] = float(_scatter["left"]) - delta
+		if float(_scatter["left"]) <= 0.0:
+			_scatter = {}
 	var manager := get_node_or_null("/root/TimeManager")
 	var rewinding := manager != null and int(manager.get("direction")) < 0
 	var player := get_node_or_null(player_path)
@@ -246,6 +264,23 @@ func _draw() -> void:
 	var alpha := ghost_alpha()
 	if alpha > 0.0:
 		draw_figure(self, feet, face, air, walk, Color(_colour, alpha))
+	_draw_scatter()
+
+
+## Her erased old self: the figure fades while sparks fly off it and fall.
+func _draw_scatter() -> void:
+	if _scatter.is_empty():
+		return
+	var f := clampf(float(_scatter["left"]) / maxf(_scatter_seconds, 0.01), 0.0, 1.0)
+	var at: Vector2 = _scatter["feet"]
+	draw_figure(self, at, int(_scatter["face"]), bool(_scatter["air"]), float(_scatter["walk"]), Color(_colour, _ghost_alpha * f * f))
+	var gone := 1.0 - f
+	for i in 18:
+		var dir := Vector2.from_angle(float(i) * TAU / 18.0 + 0.3 * float(i % 3))
+		var start := at + Vector2(0.0, -BODY.y * (0.15 + 0.7 * float((i * 7) % 18) / 18.0))
+		var speed := 70.0 + float((i * 5) % 7) * 18.0
+		var p := start + dir * speed * gone + Vector2(0.0, 160.0 * gone * gone)
+		draw_circle(p, 2.0 + 3.0 * f, Color(_colour, f))
 
 
 ## A figure of her drawn on `item` with its feet at `at`: the hard-hat head
