@@ -309,12 +309,48 @@ Flat even light, no text, no numbers, no logos.
 **Запрос Ф-05** (приложить `level05_scheme.png`): «Начало запроса Ф» из раздела 1, затем:
 
 ```text
-This room: a dark crane hall, one screen, darker than the others. A high ledge at the left, a long sloping crane rail across the hall, a floor at the bottom.
-1: the entrance, an empty doorway in the left wall of the ledge.
-2, 3, 8: the game draws a crane and its sloping rail with the end stop; paint only the back wall along the rail.
-4: a doorway in a thick brick wall pier, with cold dim light behind it; the game draws a heavy slab on two chains in front of it.
-5, 6, 7: the game draws ceiling chunks hanging and falling; above them paint a ragged hole in the roof with broken trusses.
-9: a plain concrete floor with dust and rubble along the wall.
+Paint a finished background for a 2D side-view puzzle-platformer, aspect ratio 3:2, at least 3840 px wide, over the attached layout scheme.
+
+THE MOST IMPORTANT THING: DEPTH. The picture must read as a real deep space, like a lit theatre stage or a dollhouse cut open, never as a flat wall or a facade. The camera looks from the side and very slightly from above. There are three planes:
+1. NEAR PLANE, the walkable cross-section: the floor of the upper hall, the thick concrete slab between the two storeys, the floor of the boiler room, the outer walls, the narrow shaft wall at the upper right and the foundation. Every floor shows its top face as a worn strip going back into depth, about a quarter of a cell deep, with a dark front edge. Where the near plane is cut open, at the slab between the storeys and at the foundation, we see the cut face of massive dark concrete and rubble, plain and in shadow. No brick facade on the cut faces.
+2. MIDDLE: the air of both storeys with dim silhouettes of old machinery at different distances in the haze: idle pipes, valves, a disused boiler, girders, chains. Nothing here is sharp, and nothing stands where the scheme has an orange outline.
+3. FAR PLANE: the back walls of both storeys, several metres away: sooty red brick, brick pilasters, iron roof trusses and hanging cables under the roof of the upper hall, one tall arched window with broken panes and night outside high in the upper hall; in the boiler room a lower, darker brick wall with soot above the furnace place and old pipe brackets. It is darker, hazier and smaller in detail than the near plane.
+Dust hangs in the air between the planes.
+
+THE LAYOUT IS EXACT. The scheme shows where everything is; keep every edge in the same place and the same size, only add depth to it. The cyan lines are where the heroine walks: the middle of each floor's top face lies exactly on its cyan line. Grey is solid: the outer walls, the slab between the storeys, the shaft wall at the upper right, the small exit platform at the right and the foundation. The dark brown area is open air; the darker band at the top is the roof. The slab between the storeys has three open shafts through it: one under number 4, one under number 9, and one under the exit platform at the right above number 25. Paint each shaft as a dark open well through the slab, its cut concrete sides in shadow; the heroine and the machines go up and down through them. The two low steps in the boiler room floor (under 14 and under 17) are shallow pits in the floor. Magenta rectangles are empty dark doorways. Orange outlines and orange lines are where the game draws machines, levers, carts, rails and pipes on top of your picture: paint there only what is behind them, nothing standing in front. Blue outlines are where the game draws water: paint there only the dry, empty basin or tank wall behind it. The small yellow dots on thin lines are lamp bulbs: paint no lamp. The white circles with numbers are notes for you, listed below. Leave no circles, numbers, text, lines or coloured marks in the picture.
+
+WHAT THIS ROOM IS. An old two-storey factory building at night, cut open so we see both storeys at once. Upper storey: the crane hall, a high hall with a long concrete floor, a crane cab and a cart track along the floor, a status board on the wall, and at the right a narrow brick shaft wall going from the roof down to the floor, with the exit door on a small platform beyond it. Lower storey: the boiler room, a lower, darker space with a furnace, a pump, a sump in the floor at the left, a cart track along the floor rising gently to the right, and a cage lift at the right. The heroine, 1.4 cells tall, starts in the cage at the lower right, works the machines on both storeys, rides the cage and the crane through the shafts and leaves through the door at the upper right. When the player rewinds time, the machines run backwards. This is only so you understand the room. Your picture is the building itself, still and empty: no machines, no cab, no levers, no plates, no carts, no rails, no pipes, no rope, no stone, no cage, no boards, no water, no door leaf, no signs or text. The game draws all of these on top of your picture, exactly where the scheme shows them.
+
+NUMBERS:
+1: the game draws a water tank on the left wall of the upper hall. Paint only the brick wall behind it, with old rust stains where a tank has stood for years.
+2: the game draws the crane cab here, with two levers and a pressure plate inside. Paint only the hall behind it.
+3: the game draws a small cart at the dead end of the track. Paint only the floor.
+4: the game draws a cradle hanging over the crane's shaft. Paint the shaft below it open and dark, through the slab.
+5: the game draws a lever. Paint only the floor and the wall.
+6: the game hangs a status board on the wall here. Paint there a plain, even patch of old plaster on the brick, with no marks on it.
+7: the game draws a wooden barrier. Paint only the floor and the wall behind it.
+8: the game draws a pressure plate set in the floor. Paint only the plain floor.
+9: the game draws a pan hanging over its shaft. Paint the shaft below it open and dark, through the slab.
+10: the game draws a large pulley here at the top of the shaft wall. Paint only the top of the brick shaft wall and the roof.
+11: the exit: an empty dark doorway in a flat rusty steel frame, set straight into a brick wall that faces us, its threshold on the cyan line of the small platform at the right. The game draws the door leaf.
+12: the game draws the rails of the upper hall along this line. Paint only the floor.
+13: the game draws a water pipe along this line, from the tank down through the slab into the boiler room. Paint only the walls behind it.
+14: the game draws a sump with water here. Paint a dry, dark concrete basin sunk into the floor.
+15: the game draws a pump. Paint only the wall and the floor behind it.
+16: the game draws a furnace. Paint only the brick wall behind it, blackened with old soot above it.
+17: the game draws a small station with a cart in the shallow pit. Paint only the pit and the wall.
+18: the game draws a pressure plate, a buffer stop and a pipe joint. Paint only the floor.
+19: the game draws a rope hanging from the slab and a heavy stone on it. Paint only the open air of the boiler room and the underside of the slab.
+20: the game hangs a second status board here. Paint there a plain, even patch of old plaster on the brick, with no marks on it.
+21: the game draws the rails of the boiler room along this line. Paint only the floor.
+22: the game draws a cart. Paint only the floor.
+23: the game draws a wall torch. Paint only the wall.
+24: the game draws a lever. Paint only the floor and the wall.
+25: the game draws a cage lift; above it is the third shaft through the slab. Paint only the wall and floor behind the cage.
+
+LIGHT. The picture has no light source of its own: paint no lamps, no light beams, no light cones, no glowing points and no pools of light; the yellow dots are only notes. Light the whole building evenly and softly, like a neutral reference photo: everything visible in its true colours, soft shadows only in corners, under the slab, inside the shafts and in the floor pits. The game adds its own lamps and light on top.
+PALETTE. An old abandoned factory, decades without care, warm, dark and rusty: back walls dark red-brown brick #322121 to #945331, sooty and damp, patches of fallen plaster; floor tops worn reddish brown #512D29 to #6B3D33; steel black cast iron under heavy rust #281E1A to #553A29 with orange-brown rust streaks #8A4A26; concrete old dirty warm grey-brown #4A3A32 to #7A6250 with wet stains, cracks and rust drips, never clean light grey; foundation and deep shadows warm near-black #130E0D; roof #0A0A0B; window glass night blue-violet #1A1924; warm brown haze. No clean grey, no yellow cast. Nothing glows; no cyan, purple or magenta anywhere. No people, no text.
+DOORWAY. The exit (11) faces us straight on: set flat into a wall that faces the camera, like a door seen from the front, not turned sideways and not in a side wall.
 ```
 
 **Детали 05:**
