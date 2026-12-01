@@ -14,6 +14,7 @@ var _exit_ticks_left := 0
 func _ready() -> void:
 	super._ready()
 	_begin_intro()
+	LevelSkins.apply(self, WorldData.layout(Content.level_for_scene(scene_file_path)).get("skins", []))
 	var player := get_node_or_null("Player") as Player
 	if player != null:
 		var zoom: Variant = Content.level_for_scene(scene_file_path).get("camera_zoom")

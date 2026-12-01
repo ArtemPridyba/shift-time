@@ -234,6 +234,8 @@ static func validate_layout(layout: Variant, where: String) -> PackedStringArray
 		errors.append("%s: world.ceiling must be a row, 0 or more" % where)
 	if layout.has("backdrop"):
 		errors.append_array(validate_backdrop(layout["backdrop"], where))
+	if layout.has("skins"):
+		errors.append_array(validate_skins(layout["skins"], where))
 	return errors
 
 
@@ -335,3 +337,22 @@ static func _number(errors: PackedStringArray, section: Dictionary, where: Strin
 
 static func _is_number(value: Variant) -> bool:
 	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+
+
+## `skins` of a level's world (LevelSkins): {node, child?, picture, rect, repeat?}.
+static func validate_skins(skins: Variant, where: String) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if not skins is Array:
+		errors.append("%s: 'skins' must be a list" % where)
+		return errors
+	for skin: Variant in skins:
+		if not skin is Dictionary or not skin.get("node") is String or not skin.get("picture") is String:
+			errors.append("%s: a skin needs 'node' and 'picture' strings: %s" % [where, skin])
+			continue
+		var r: Variant = skin.get("rect")
+		if not r is Array or (r as Array).size() != 4 or not (r as Array).all(func(v: Variant) -> bool: return v is float or v is int) \
+				or float(r[2]) <= 0.0 or float(r[3]) <= 0.0:
+			errors.append("%s: skin %s needs 'rect' [x, y, w, h] with w, h above 0" % [where, skin["node"]])
+		if skin.has("child") and not (skin["child"] is float or skin["child"] is int):
+			errors.append("%s: skin %s: 'child' must be an index" % [where, skin["node"]])
+	return errors
