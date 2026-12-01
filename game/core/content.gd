@@ -80,6 +80,7 @@ const RAIL_SWITCH_KEYS: Array[String] = ["move_seconds"]
 const MINECART_KEYS: Array[String] = [
 	"speed_px", "accel_px", "brake_px", "creep_px", "launch_seconds", "bump_seconds", "bounce_px",
 	"shake_px", "hoist_speed_px", "length_px", "body_px", "wheelbase_px", "wheel_radius_px", "seat_px", "seat_height_px", "deck_px", "board_px", "step_seconds",
+	"sling_px",
 ]
 const LEVER_KEYS: Array[String] = ["interact_radius_px"]
 ## The plug of level 02's pipe (D164): an item, like the flamethrower; all above 0.
@@ -732,6 +733,8 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			errors.append("objects.json: 'minecart.wheelbase_px' must be above 0 and keep the wheels under the tub")
 		if float(cart["seat_height_px"]) >= float(cart["body_px"]):
 			errors.append("objects.json: 'minecart.seat_height_px' must be below 'body_px': she sits inside the tub")
+		if float(cart["sling_px"]) <= 0.0 or float(cart["sling_px"]) > float(cart["body_px"]):
+			errors.append("objects.json: 'minecart.sling_px' (the hoist's slings from hook to tub) must be above 0 and at most 'body_px'")
 		if float(cart["creep_px"]) >= float(cart["speed_px"]):
 			errors.append("objects.json: 'minecart.creep_px' must be below 'speed_px': it is the last crawl to the station's buffer")
 		if float(data["lamp"]["break_seconds"]) < MIN_WINDOW_SECONDS:

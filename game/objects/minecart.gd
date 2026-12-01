@@ -40,6 +40,14 @@ const RIVET_COLOR := Color("#8a7660")
 const WHEEL_COLOR := Color("#2b2e33")
 const CHAIN_COLOR := Color("#5a5f66")
 const STOPPER_COLOR := Color("#b8352a")
+## Where the parts of sheet P-04's hoist are in their pictures, as fractions
+## of the picture: the left and right rollers' axles and the lug of the
+## trolley; the top of the hook block's straps and the bow of the hook.
+const TROLLEY_ROLLER := Vector2(0.26, 0.27)
+const TROLLEY_ROLLER_RIGHT := 0.75
+const TROLLEY_LUG := Vector2(0.5, 0.9)
+const HOOK_EYE := 0.03
+const HOOK_BOW := Vector2(0.49, 0.83)
 
 @export var object_id := "minecart"
 ## The rails (`Rails`), a sibling.
@@ -108,7 +116,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group("minecart")
-	for name: String in ["cart_tub", "cart_wheel", "cart_step", "barrier_bar"]:
+	for name: String in ["cart_tub", "cart_wheel", "cart_step", "barrier_bar", "hoist_trolley", "hoist_roller", "hoist_chain", "hoist_hook"]:
 		_kit[name] = ObjectLook.painted_picture(self, name)
 	var rails := get_node_or_null(rails_path) as Rails
 	var track := rails.track() if rails != null else RailTrack.from_data([])
@@ -474,9 +482,10 @@ func _draw() -> void:
 	# The chain of the hoist while it carries the cart.
 	if ride.mode == CartRide.Mode.HOISTED:
 		var top := to_local(Vector2(global_position.x, _hoist_rail_y if _hoist_rail_y < global_position.y - body_h else 0.0))
-		draw_line(Vector2(-axle, -body_h), top, CHAIN_COLOR, 3.0)
-		draw_line(Vector2(axle, -body_h), top, CHAIN_COLOR, 3.0)
-		draw_circle(top, 8.0, CHAIN_COLOR)
+		if _kit.get("hoist_hook") != null and _kit.get("hoist_trolley") != null and _kit.get("hoist_chain") != null:
+			_draw_hoist(top, axle, body_h)
+		else:
+			_draw_hoist_plain(top, axle, body_h)
 	# The far wall of the tub, seen inside above her seat.
 	draw_colored_polygon(_tub(half, body_h, radius), INNER_COLOR)
 	# Wheels, turning with the ride, on the rails at the ends of the chord.
@@ -493,6 +502,54 @@ func _draw() -> void:
 	if ride.is_held():
 		var drop := ride.stopper_fraction() * 26.0
 		draw_rect(Rect2(Vector2(-half - 14.0, -26.0 + drop), Vector2(10.0, 26.0 - drop)), STOPPER_COLOR)
+
+
+## The hoist drawn by code: two chains from the tub's corners to a hook block.
+func _draw_hoist_plain(top: Vector2, axle: float, body_h: float) -> void:
+	draw_line(Vector2(-axle, -body_h), top, CHAIN_COLOR, 3.0)
+	draw_line(Vector2(axle, -body_h), top, CHAIN_COLOR, 3.0)
+	draw_circle(top, 8.0, CHAIN_COLOR)
+
+
+## The hoist of sheet P-04 (level 04): the trolley on the beam, its rollers
+## turning as it travels, the chain from its lug down to the hook and two
+## short slings from the hook's bow to the tub's corners. `top` is the
+## middle of the beam over the cart.
+func _draw_hoist(top: Vector2, axle: float, body_h: float) -> void:
+	var trolley: Texture2D = _kit["hoist_trolley"]
+	var chain: Texture2D = _kit["hoist_chain"]
+	var hook: Texture2D = _kit["hoist_hook"]
+	var roller: Texture2D = _kit.get("hoist_roller")
+	var ts := trolley.get_size() / KitTextures.texel("hoist_trolley")
+	var hs := hook.get_size() / KitTextures.texel("hoist_hook")
+	var chain_w := chain.get_size().x / KitTextures.texel("hoist_chain")
+	var whole := Rect2(Vector2.ZERO, chain.get_size())
+	# The rollers' axles on the beam's middle line; the lug under the body.
+	var corner := top - Vector2(TROLLEY_ROLLER.x * ts.x, TROLLEY_ROLLER.y * ts.y)
+	var lug := corner + Vector2(TROLLEY_LUG.x * ts.x, TROLLEY_LUG.y * ts.y)
+	# The hook hangs `sling_px` over the rim; close under the beam the chain
+	# shortens to nothing and the slings take the rest.
+	var bow_y := -body_h - _number("sling_px")
+	var hook_top := maxf(bow_y - HOOK_BOW.y * hs.y, lug.y - HOOK_EYE * hs.y)
+	bow_y = minf(hook_top + HOOK_BOW.y * hs.y, -body_h - 2.0)
+	var hook_at := Vector2(top.x - HOOK_BOW.x * hs.x, hook_top)
+	var bow := Vector2(top.x, bow_y)
+	for x: float in [-axle, axle]:
+		var to := Vector2(x, -body_h) - bow
+		draw_set_transform(bow, to.angle() - PI / 2.0, Vector2.ONE)
+		ObjectLook.draw_region_down(self, chain, whole, Rect2(-chain_w / 2.0, 0.0, chain_w, to.length()))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var drop := hook_top + HOOK_EYE * hs.y - lug.y
+	if drop > 0.5:
+		ObjectLook.draw_region_down(self, chain, whole, Rect2(lug.x - chain_w / 2.0, lug.y, chain_w, drop))
+	draw_texture_rect(hook, Rect2(hook_at, hs), false)
+	draw_texture_rect(trolley, Rect2(corner, ts), false)
+	if roller == null:
+		return
+	var rs := roller.get_size() / KitTextures.texel("hoist_roller")
+	var turn := global_position.x / maxf(rs.x / 2.0, 1.0)
+	for fx: float in [TROLLEY_ROLLER.x, TROLLEY_ROLLER_RIGHT]:
+		ObjectLook.draw_turned(self, roller, corner + Vector2(fx * ts.x, TROLLEY_ROLLER.y * ts.y), rs, turn)
 
 
 ## The near wall of the tub, over her legs: a trapezoid, wider at the top,

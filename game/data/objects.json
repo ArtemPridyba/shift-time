@@ -59,7 +59,8 @@
     "seat_height_px": 18,
     "deck_px": 80,
     "board_px": 6,
-    "step_seconds": 0.3
+    "step_seconds": 0.3,
+    "sling_px": 22
   },
   "water": {
     "full_seconds": 12,
