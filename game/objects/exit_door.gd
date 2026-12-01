@@ -31,11 +31,15 @@ var _look := {}
 ## The painted opening in this node's coordinates when the level's picture
 ## has the frame (`world.backdrop`, D131); empty: the kit draws it.
 var _opening := Rect2()
+## Optional vertical shear (dy per dx) when the painted doorway sits in a side
+## wall seen in slight perspective (level 04).
+var _skew_y := 0.0
 var _light: PointLight2D
 
 
 ## The level's picture has the frame (D131): {"opening": [x, y, w, h]} in room
-## pixels. The leaf covers that opening; frame and rail are not drawn.
+## pixels, and optional "skew_y" for a doorway seen in perspective. The leaf
+## covers that opening; frame and rail are not drawn.
 func use_backdrop(config: Dictionary) -> void:
 	var r: Variant = config.get("opening")
 	if r is Array and (r as Array).size() == 4:
@@ -43,6 +47,7 @@ func use_backdrop(config: Dictionary) -> void:
 		var at := Vector2(float(r[0]), float(r[1]))
 		var corner := to_local(level.to_global(at)) if level != null else at - global_position
 		_opening = Rect2(corner, Vector2(float(r[2]), float(r[3])))
+	_skew_y = float(config.get("skew_y", 0.0))
 	queue_redraw()
 
 
@@ -134,10 +139,11 @@ func opening_rect() -> Rect2:
 	return Rect2(f.position + f.size * Vector2(0.27, 0.14), f.size * Vector2(0.46, 0.72))
 
 
-## The leaf at rest: it covers the frame's rim.
+## The leaf at rest: it covers the frame's rim, or fits flush inside a skewed
+## painted doorway so it never overflows the brick jambs.
 func leaf_rect() -> Rect2:
 	if _opening.has_area():
-		return _opening.grow(3.0)
+		return _opening if absf(_skew_y) > 0.001 else _opening.grow(3.0)
 	var f := frame_rect()
 	var leaf := ObjectLook.picture("exit_leaf")
 	var h := f.size.y * 0.87
@@ -148,6 +154,13 @@ func leaf_rect() -> Rect2:
 func _draw() -> void:
 	var f := frame_rect()
 	var open := opening_rect()
+	var skewed := _opening.has_area() and absf(_skew_y) > 0.001
+	var base_xf := Transform2D.IDENTITY
+	if skewed:
+		var pivot := open.get_center()
+		var shear := Transform2D(Vector2(1.0, _skew_y), Vector2(0.0, 1.0), Vector2.ZERO)
+		base_xf = Transform2D(0.0, pivot) * shear * Transform2D(0.0, -pivot)
+		draw_set_transform_matrix(base_xf)
 	var stairs := ObjectLook.picture("exit_stairs")
 	if stairs != null:
 		draw_texture_rect(stairs, open, false)
@@ -175,14 +188,27 @@ func _draw() -> void:
 		draw_rect(Rect2(leaf_at.position + Vector2(-out, 0.0), Vector2(out, leaf_at.size.y)), Color("#2a2a30"))
 	var leaf := ObjectLook.picture("exit_leaf")
 	if leaf != null:
-		draw_texture_rect(leaf, leaf_at, false)
+		if skewed:
+			# Trim the rounded outer bezel so the leaf sits crisply inside the stone doorway.
+			var lw := float(leaf.get_width())
+			var lh := float(leaf.get_height())
+			draw_texture_rect_region(leaf, leaf_at, Rect2(lw * 0.07, lh * 0.05, lw * 0.86, lh * 0.90))
+		else:
+			draw_texture_rect(leaf, leaf_at, false)
 	else:
 		draw_rect(leaf_at, Color("#4c4c53"))
 	var wheel := ObjectLook.picture("exit_wheel")
 	if wheel != null:
 		var px := _num("wheel_px", 30.0)
-		ObjectLook.draw_turned(self, wheel, leaf_at.get_center() + Vector2(0.0, leaf_at.size.y * 0.06),
-				Vector2(px, px), wheel_turns_done() * TAU)
+		var hub := leaf_at.get_center() + Vector2(0.0, leaf_at.size.y * 0.06)
+		if skewed:
+			draw_set_transform_matrix(base_xf * Transform2D(wheel_turns_done() * TAU, hub))
+			draw_texture_rect(wheel, Rect2(-Vector2(px, px) / 2.0, Vector2(px, px)), false)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+		else:
+			ObjectLook.draw_turned(self, wheel, hub, Vector2(px, px), wheel_turns_done() * TAU)
+	elif skewed:
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _player_near() -> bool:

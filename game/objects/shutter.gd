@@ -31,6 +31,8 @@ const STRIPE_COLOR := Color("#d9b400")
 
 ## The kit's slab in a painted room (level 04), or null: drawn by code.
 var _kit: Texture2D
+## The painted room's doorway slot (`world.backdrop.painted`): {"clip_y", "x_offset"}.
+var _painted := {}
 
 var closed := CLOSED_MAX
 var target := CLOSED_MAX
@@ -156,18 +158,28 @@ func _draw() -> void:
 		draw_string(font, Vector2(-8.0, 8.0), label, HORIZONTAL_ALIGNMENT_CENTER, 16.0, 22, Color.WHITE)
 
 
-## In a painted room (level 04) the shutter is the slab of the kit (N-5), a
-## strip of it as wide as the body, and only its part below the closed top
-## shows: the rest has gone up into the painted masonry.
+## The level's picture has the doorway frame (`world.backdrop`): the blade
+## hangs down from `clip_y` and hides above it, shifted by `x_offset` visually.
+func use_backdrop(config: Dictionary) -> void:
+	_painted = config
+	queue_redraw()
+
+
+## In a painted room (level 04) the shutter is the riveted steel slab of the
+## kit (N-5) hanging down from the doorway header (`clip_y`) with no blockout
+## stripe or letter.
 func _draw_kit() -> void:
-	var top := maxf(-size.y / 2.0, _base().y - size.y / 2.0 - position.y)
+	var clip_room := float(_painted.get("clip_y", _base().y - size.y / 2.0))
+	var top := clip_room - position.y
 	var bottom := size.y / 2.0
 	if bottom - top < 0.5:
 		return
-	var w := float(_kit.get_width()) * 0.42
-	var k := float(_kit.get_height()) / size.y
-	var region := Rect2(0.0, (top + size.y / 2.0) * k, w, (bottom - top) * k)
-	draw_texture_rect_region(_kit, Rect2(-size.x / 2.0, top, size.x, bottom - top), region)
-	draw_rect(Rect2(-size.x / 2.0, bottom - 10.0, size.x, 10.0), STRIPE_COLOR)
-	if label != "" and bottom - top > 30.0:
-		draw_string(ThemeDB.fallback_font, Vector2(-8.0, bottom - 18.0), label, HORIZONTAL_ALIGNMENT_CENTER, 16.0, 22, Color.WHITE)
+	var x_off := float(_painted.get("x_offset", 0.0))
+	var tw := float(_kit.get_width())
+	var th := float(_kit.get_height())
+	# Pure riveted dark steel plate from shutter_slab.png (skipping the left rack
+	# teeth and the bottom painted yellow stripes).
+	var plate := Rect2(tw * 0.16, th * 0.04, tw * 0.72, th * 0.74)
+	var dest := Rect2(-size.x / 2.0 + x_off, top, size.x, bottom - top)
+	ObjectLook.draw_region_down(self, _kit, plate, dest, Color(0.85, 0.82, 0.78))
+	draw_rect(Rect2(dest.position.x, bottom - 3.0, dest.size.x, 3.0), Color("#1c1c20"))

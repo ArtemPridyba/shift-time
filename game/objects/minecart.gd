@@ -116,7 +116,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group("minecart")
-	for name: String in ["cart_tub", "cart_wheel", "cart_step", "barrier_bar", "hoist_trolley", "hoist_roller", "hoist_chain", "hoist_hook"]:
+	for name: String in ["cart_tub", "cart_wheel", "cart_step", "barrier_bar", "hoist_trolley", "hoist_roller", "hoist_chain", "hoist_hook", "column", "switch_box"]:
 		_kit[name] = ObjectLook.painted_picture(self, name)
 	var rails := get_node_or_null(rails_path) as Rails
 	var track := rails.track() if rails != null else RailTrack.from_data([])
@@ -450,13 +450,18 @@ func _make_gate() -> void:
 		bar.texture = picture
 		bar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bar.stretch_mode = TextureRect.STRETCH_SCALE
+		bar.modulate = Color(0.76, 0.72, 0.68)
 		_gate_bar = bar
+		# Extend slightly into the doorway lintel above and tuck inside the opening
+		# behind the foreground jamb (collision stays gate_rect.size).
+		_gate_bar.position = -gate_rect.size / 2.0 + Vector2(2.0, -14.0)
+		_gate_bar.size = gate_rect.size + Vector2(-4.0, 14.0)
 	else:
 		var plain := ColorRect.new()
 		plain.color = STOPPER_COLOR
 		_gate_bar = plain
-	_gate_bar.position = -gate_rect.size / 2.0
-	_gate_bar.size = gate_rect.size
+		_gate_bar.position = -gate_rect.size / 2.0
+		_gate_bar.size = gate_rect.size
 	_gate_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gate.add_child(_gate_bar)
 	add_child(_gate)
@@ -501,7 +506,16 @@ func _draw() -> void:
 	# The stopper at the park, dropping when she boards.
 	if ride.is_held():
 		var drop := ride.stopper_fraction() * 26.0
-		draw_rect(Rect2(Vector2(-half - 14.0, -26.0 + drop), Vector2(10.0, 26.0 - drop)), STOPPER_COLOR)
+		var stop_h := 26.0 - drop
+		var stopper_tex: Texture2D = _kit.get("column")
+		if stopper_tex != null and stop_h > 0.5:
+			var stop_r := Rect2(Vector2(-half - 14.0, -26.0 + drop), Vector2(10.0, stop_h))
+			KitTextures.draw_down(self, stopper_tex, stop_r, Color(0.85, 0.78, 0.72))
+			var cap: Texture2D = _kit.get("switch_box")
+			if cap != null and stop_h > 6.0:
+				draw_texture_rect(cap, Rect2(Vector2(-half - 16.0, -26.0 + drop), Vector2(14.0, minf(12.0, stop_h))), false, Color(0.85, 0.72, 0.6))
+		else:
+			draw_rect(Rect2(Vector2(-half - 14.0, -26.0 + drop), Vector2(10.0, stop_h)), STOPPER_COLOR)
 
 
 ## The hoist drawn by code: two chains from the tub's corners to a hook block.

@@ -997,6 +997,7 @@ const LOOK_KIT_OBJECTS := {
 	"lever": ["base_px", "handle_px", "pivot_from_top", "angle_degrees"],
 	"button": ["base_px", "cap_px", "pressed_px"],
 	"crate": ["size_px"],
+	"plate_links": ["shutter_a", "switch_1", "switch_2", "switch_3"],
 	"crane": ["rail_px", "rail_over_px", "cable_px", "cable_color", "sling_inset_px", "hook_eye_px", "stop_px"],
 	"collapse": ["stub_px", "flange_px", "chain", "rust", "chunk", "shake_seconds", "shake_px"],
 }

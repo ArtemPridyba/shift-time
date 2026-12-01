@@ -279,15 +279,25 @@ static func validate_backdrop(painted: Variant, where: String) -> PackedStringAr
 			var node: Dictionary = nodes[path]
 			if node.has("hide") and not node["hide"] is bool:
 				errors.append("%s.painted.%s.hide must be true or false" % [at, path])
-			for key: String in ["clip_y"]:
+			for key: String in ["clip_y", "x_offset"]:
 				if node.has(key) and not _is_number(node[key]):
 					errors.append("%s.painted.%s.%s must be a number" % [at, path, key])
+			if node.has("skew_y") and (not _is_number(node["skew_y"]) or absf(float(node["skew_y"])) > 0.5):
+				errors.append("%s.painted.%s.skew_y must be a number in -0.5..0.5" % [at, path])
 			for key: String in ["wheel", "gear"]:
 				if node.has(key) and not _is_circle(node[key]):
 					errors.append("%s.painted.%s.%s must be [x, y, size] in room px" % [at, path, key])
 			for key: String in ["opening"]:
 				if node.has(key) and not _is_rect(node[key]):
 					errors.append("%s.painted.%s.%s must be [x, y, w, h] in room px" % [at, path, key])
+	if painted.has("foreground"):
+		var fg: Variant = painted["foreground"]
+		if not fg is Array:
+			errors.append("%s.foreground must be a list of rects" % at)
+		else:
+			for rect: Variant in fg:
+				if not _is_rect(rect):
+					errors.append("%s.foreground: %s must be [x, y, w, h] in room px" % [at, rect])
 	return errors
 
 

@@ -39,9 +39,12 @@ const BASE_COLOR := Color("#3c4148")
 @export var rod_top := Vector2(0, -384)
 @export var label := ""
 
-## The box and the blade of a painted room (level 04), or null: drawn by code.
+## The box, blade and linkage parts of a painted room (level 04), or null: drawn by code.
 var _box_kit: Texture2D
 var _blade_kit: Texture2D
+var _chain_kit: Texture2D
+var _pulley_kit: Texture2D
+var _link_color := Color.TRANSPARENT
 
 var blade := DOWN
 var target := DOWN
@@ -72,6 +75,14 @@ func _ready() -> void:
 	add_to_group("rail_switch")
 	_box_kit = ObjectLook.painted_picture(self, "switch_box")
 	_blade_kit = ObjectLook.painted_picture(self, "switch_blade")
+	if _box_kit != null:
+		z_index = -1
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_chain_kit = ObjectLook.painted_picture(self, "hoist_chain")
+		_pulley_kit = ObjectLook.painted_picture(self, "pulley_wheel")
+		var links := ObjectLook.of("plate_links")
+		if links.has(object_id):
+			_link_color = ObjectLook.color(links, object_id, Color.TRANSPARENT)
 
 
 func capture_state() -> Dictionary:
@@ -111,6 +122,9 @@ func mech_fraction() -> float:
 
 
 func _draw() -> void:
+	if _box_kit != null:
+		_draw_kit()
+		return
 	# The tie rod from the plate above: a pull rod that rides up and down with
 	# the blade, so the link between plate and switch reads by motion.
 	var down := mech_fraction()
@@ -124,25 +138,84 @@ func _draw() -> void:
 	draw_rect(Rect2(slider - Vector2(10, 6), Vector2(20, 12)), BLADE_COLOR)
 	# The lever box beside the rails and the blade: it points along the main
 	# or the side segment.
-	if _box_kit != null:
-		draw_texture_rect(_box_kit, Rect2(Vector2(6, -40), Vector2(28, 28)), false)
+	draw_rect(Rect2(Vector2(6, -40), Vector2(28, 28)), BASE_COLOR)
+	var main_dir := main_direction.normalized()
+	var side_dir := side_direction.normalized()
+	var to_main := down if main_when == START_DOWN else 1.0 - down
+	var dir := side_dir.slerp(main_dir, to_main)
+	draw_line(Vector2.ZERO, dir * 80.0, BLADE_COLOR, 6.0)
+	draw_circle(Vector2.ZERO, 7.0, BASE_COLOR)
+	if label != "":
+		draw_string(ThemeDB.fallback_font, Vector2(10, -48), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, BLADE_COLOR)
+
+
+## Painted room look (level 04): rusted iron chain linkage running cleanly
+## from under the walkway slab (or via an under-girder pulley from plate B) to
+## the switch box seated directly on the rail, colour-coded to its plate with
+## worn factory paint and no blockout numbers.
+func _draw_kit() -> void:
+	var down := mech_fraction()
+	var chain_tint := Color(0.76, 0.72, 0.68)
+	var box_anchor := Vector2(18.0, -14.0)
+	if rod_top.y < -100.0:
+		# Overhead plate (switches 1 and 2): chain emerges cleanly under the
+		# walkway concrete slab and hoist beam instead of cutting across concrete.
+		var emerge := Vector2(rod_top.x, rod_top.y + 72.0)
+		var link_end := Vector2(rod_top.x, -14.0)
+		_draw_chain(emerge, link_end, chain_tint)
+		_draw_chain(link_end, box_anchor, chain_tint)
+		# Cast-iron wall bracket where the chain comes out from under the walkway.
+		draw_texture_rect(_box_kit, Rect2(emerge - Vector2(9.0, 6.0), Vector2(18.0, 12.0)), false, chain_tint)
+		if _link_color.a > 0.0:
+			draw_rect(Rect2(emerge - Vector2(7.0, 2.0), Vector2(14.0, 4.0)), _link_color)
+		# Small moving cast-iron coupling riding up and down with the throw.
+		var slider := link_end.lerp(emerge, 0.14) + Vector2(0.0, 20.0 * down)
+		draw_texture_rect(_box_kit, Rect2(slider - Vector2(8.0, 6.0), Vector2(16.0, 12.0)), false, chain_tint)
+		if _link_color.a > 0.0:
+			draw_rect(Rect2(slider - Vector2(6.0, 2.0), Vector2(12.0, 3.5)), _link_color)
 	else:
-		draw_rect(Rect2(Vector2(6, -40), Vector2(28, 28)), BASE_COLOR)
+		# Lower plate (switch 3 <- plate B): vertical chain up to a pulley under
+		# the main rail girder, then horizontally along the girder to the box.
+		var corner := Vector2(rod_top.x, 12.0)
+		_draw_chain(rod_top, corner, chain_tint)
+		_draw_chain(corner, Vector2(box_anchor.x, 12.0), chain_tint)
+		_draw_chain(Vector2(box_anchor.x, 12.0), box_anchor, chain_tint)
+		if _pulley_kit != null:
+			ObjectLook.draw_turned(self, _pulley_kit, corner, Vector2(18.0, 18.0), down * PI, chain_tint)
+		if _link_color.a > 0.0:
+			draw_circle(corner, 3.5, _link_color)
+	# Switch box seated directly onto the rail girder (no floating air gap).
+	var box_r := Rect2(Vector2(4.0, -26.0), Vector2(28.0, 28.0))
+	draw_texture_rect(_box_kit, box_r, false)
+	if _link_color.a > 0.0:
+		draw_rect(Rect2(box_r.position + Vector2(4.0, 4.0), Vector2(box_r.size.x - 8.0, 4.5)), _link_color)
 	var main_dir := main_direction.normalized()
 	var side_dir := side_direction.normalized()
 	var to_main := down if main_when == START_DOWN else 1.0 - down
 	var dir := side_dir.slerp(main_dir, to_main)
 	if _blade_kit != null:
-		# The blade of sheet P-04: its pivot ring on the switch's point.
 		var h := 88.0 * float(_blade_kit.get_height()) / float(_blade_kit.get_width())
+		var blade_tint := Color.WHITE if _link_color.a <= 0.0 else _link_color.lerp(Color.WHITE, 0.45)
 		draw_set_transform(Vector2.ZERO, dir.angle(), Vector2.ONE)
-		draw_texture_rect(_blade_kit, Rect2(-8.0, -h / 2.0, 88.0, h), false)
+		draw_texture_rect(_blade_kit, Rect2(-8.0, -h / 2.0, 88.0, h), false, blade_tint)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		draw_line(Vector2.ZERO, dir * 80.0, BLADE_COLOR, 6.0)
 		draw_circle(Vector2.ZERO, 7.0, BASE_COLOR)
-	if label != "":
-		draw_string(ThemeDB.fallback_font, Vector2(10, -48), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, BLADE_COLOR)
+
+
+func _draw_chain(from: Vector2, to: Vector2, tint: Color) -> void:
+	var delta := to - from
+	var length := delta.length()
+	if length < 0.5:
+		return
+	if _chain_kit != null:
+		var w := 6.0
+		draw_set_transform(from, delta.angle() - PI / 2.0, Vector2.ONE)
+		ObjectLook.draw_region_down(self, _chain_kit, Rect2(Vector2.ZERO, _chain_kit.get_size()), Rect2(-w / 2.0, 0.0, w, length), tint)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		draw_line(from, to, Color("#35353a"), 4.0)
 
 
 func _rod(from: Vector2, to: Vector2) -> void:
