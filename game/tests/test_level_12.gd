@@ -282,17 +282,23 @@ func test_level_12_overfilled_tank_bursts_and_floods() -> void:
 		ticks += 1
 	check(sump.level == Water.LEVEL_MAX and flood.level >= plant.rules.drown_level, "the sump overflows and the floor floods")
 	check(not plant.fire, "the flood puts the furnace out")
-	# She stands in the boiler room while it fills: the water closes over her head.
+	# Artem 1.12: the whole lower floor floods, the cage's shaft too.
+	var water := flood.tank_global_rect()
+	var spawn: Vector2 = (room.get_node("SpawnPoint") as Node2D).position
+	check(water.position.x <= 1.0 * CELL + 1.0 and water.end.x >= 51.0 * CELL - 1.0, "the flood runs wall to wall: %s" % water)
+	check(water.has_point(Vector2(spawn.x, spawn.y - 8.0)), "the water stands in the cage's shaft")
+	# She stands in cage L down in the shaft while it fills: the water closes
+	# over her head there too.
 	var drowned := [false]
 	room_time.was_reset.connect(func() -> void: drowned[0] = true)
 	var player: CharacterBody2D = room.get_node("Player")
 	ticks = 0
 	while not drowned[0] and ticks < 60 * 20:
-		player.position = Vector2(25.0, 31.0) * CELL
+		player.position = spawn
 		player.velocity = Vector2.ZERO
 		await _tree.physics_frame
 		ticks += 1
-	check(drowned[0], "she drowns in the flooded boiler room (%d ticks)" % ticks)
+	check(drowned[0], "she drowns in the cage in the flooded boiler room (%d ticks)" % ticks)
 	await _free(room)
 
 
@@ -439,7 +445,13 @@ func test_level_12_v_let_go_in_the_prologue_catches_k() -> void:
 		check(v.get_interaction_change([]) == [{"id": "V", "state": {"braked": false}}], "E lets its brake go")
 		room_time.apply_change("V", {"braked": false})
 		check(room_time.cursor() == room_time.world.timeline.head(), "letting V go in the past cuts the history there")
-		await _ticks(head + 60)
+		var hang_x := stone.position.x
+		var drift := 0.0
+		for i in head + 60:
+			await _tree.physics_frame
+			drift = maxf(drift, absf(stone.position.x - hang_x))
+		if case[1]:
+			check(drift < 1.0, "K falls straight down into V: off the plumb line by %.1f px" % drift)
 		if case[1]:
 			var d1: WeightPlate = room.get_node("PlateD1")
 			check(stone.in_catcher("V") and v.is_heavy(), "τ %.1f: K falls into V" % case[0])

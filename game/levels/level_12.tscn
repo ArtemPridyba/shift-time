@@ -115,10 +115,10 @@ inlet_stub = false
 [node name="WaterFlood" type="Node2D" parent="." unique_id=857660700 instance=ExtResource("6_3netu")]
 process_physics_priority = -40
 z_index = -1
-position = Vector2(1440, 1984)
+position = Vector2(1664, 1984)
 script = ExtResource("7_kqxvw")
 object_id = "flood"
-size = Vector2(2752, 160)
+size = Vector2(3200, 160)
 level = 0
 inlet_stub = false
 
@@ -197,13 +197,13 @@ fork = {
 }
 
 [node name="StopU" type="Node2D" parent="." unique_id=855663550]
-position = Vector2(1004.8, 1981.8241)
+position = Vector2(1064, 1980.6401)
 script = ExtResource("15_p238v")
 object_id = "stop_U"
 segments = PackedStringArray("boiler")
-distance = 1372.06
+distance = 1312.84
 follow_id = "U"
-rod = PackedVector2Array(614.39996, -1021.8241, 614.39996, -906.62415, 9.600037, -906.62415, 9.600037, -29.824097)
+rod = PackedVector2Array(555.19995, -1020.64014, 555.19995, -905.4402, 9.599976, -905.4402, 9.599976, -28.640137)
 
 [node name="StopUP" type="Node2D" parent="." unique_id=1574427168]
 position = Vector2(896, 960)
@@ -360,7 +360,7 @@ links = [{
 "icon": "stop",
 "id": "U",
 "key": "on",
-"points": PackedVector2Array(1674.88, 924.8, 1674.88, 1089.92, 1030.4, 1089.92, 1030.4, 1925.12),
+"points": PackedVector2Array(1674.88, 924.8, 1674.88, 1089.92, 1059.2, 1089.92, 1059.2, 1925.12),
 "role": "stop"
 }, {
 "icon": "pump",
