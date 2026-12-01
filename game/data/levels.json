@@ -149,7 +149,23 @@
 				"dark": "res://assets/art/backdrop/level_03_dark.jpg",
 				"rect": [0, -0.3, 30.22, 17.74],
 				"cone": {"top_px": 30, "spread": 0.42, "length_px": 760, "soft": 0.35, "above_px": 60, "far": 0.3, "near_band_px": 96},
-				"painted": {"Entrance": {}, "MezzanineLook": {"hide": true}, "MezzanineEdge": {"hide": true}, "StockPile1": {}, "StockPile2": {}, "SprinklerRiser": {"hide": true}, "Exit/ExitDoor": {"opening": [1754, 261, 100, 185]}}
+				"foreground": [[0, 580, 72, 270], [1554, 650, 53, 260], [1726, 456, 36, 460]],
+				"painted": {
+					"Entrance": {},
+					"MezzanineLook": {"hide": true},
+					"MezzanineEdge": {"hide": true},
+					"StockPile1": {},
+					"StockPile2": {},
+					"SprinklerRiser": {"hide": true},
+					"Ramp": {},
+					"Lift": {},
+					"Cage": {},
+					"AlarmSwitch": {},
+					"Sprinkler": {},
+					"LiftRope": {},
+					"StopRope": {},
+					"Exit/ExitDoor": {"opening": [1755, 258, 100, 189]}
+				}
 			},
 			"_about": "Level 03 «Нить» in the Night shop (same kit and scale as level 01, D112), one screen of 30x17 cells, the roof on rows 0-1. The entrance floor (columns 0-8) with the winch over it; the pit (columns 9-13); the lower floor right of it with the lift (columns 15-16) and the torch's burner, the lift rope's cleat on a post in the middle of the pit (D236), and the steel mezzanine over it (row 10, columns 17-24, drawn by the level) with the gas cylinders the detector guards, closed by a wall at column 24; the cage's shaft (columns 25-26); the gallery with the exit (columns 27-29 from row 7). Lamps: 0 over the winch, 1 over the lift rope's cleat at the pit's edge (D258), 2 over the lift, 3 over the fire detector and the lower floor, 4 over the shaft, 5 by the exit. Objects (D178, D193): ramp.keys: the winch's schedule, [world seconds, pose] (flat: a bridge over the pit; up: closed), the board turns smoothly between keys. lift_rope: the rope that ties the lift down, its cleat over the pit, reached only from the bridge; burn_seconds (real seconds) from its cleat to the lift once a torch has lit it. lift: a counterweight cage; rise_seconds (world seconds) from the floor to the mezzanine once its rope has burnt through. sprinkler: the fire detector's rain over the cage rope's cleat; rain_seconds (real seconds) it runs once fire has come under the detector while time runs forward, spin_up_seconds to full rain; the switch past the rain (alarm_switch, E) turns the detector off (D236).",
 			"ceiling": 2,
@@ -171,12 +187,12 @@
 				{ "kind": "beam", "rect": [19.0, 12.84, 1.5, 0.16] }
 			],
 			"lamps": [
-				{ "x": 4.0, "drop": 3.0, "radius_px": 340 },
+				{ "x": 2.6, "drop": 2.4, "radius_px": 360 },
 				{ "x": 8.6, "drop": 6.6, "radius_px": 400 },
-				{ "x": 16.6, "drop": 3.2, "radius_px": 360 },
+				{ "x": 15.0, "drop": 3.2, "radius_px": 380 },
 				{ "x": 20.5, "drop": 1.0, "radius_px": 540 },
 				{ "x": 25.0, "drop": 4.0, "radius_px": 430 },
-				{ "x": 27.3, "drop": 1.4, "radius_px": 260 }
+				{ "x": 28.2, "drop": 1.0, "radius_px": 280 }
 			],
 			"ground": {
 				"concrete": [[0, 13, 9, 4], [14, 13, 11, 4], [24, 10, 1, 3], [25, 14, 2, 3], [27, 7, 3, 10]],

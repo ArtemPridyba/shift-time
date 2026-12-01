@@ -219,12 +219,31 @@ func _apply() -> void:
 	queue_redraw()
 
 
+## Painted room (`world.backdrop`, D131): the winch, board and chain take the
+## picture's light cones and haze via `use_picture_light`.
+func use_backdrop(_config: Dictionary) -> void:
+	queue_redraw()
+
+
+func use_picture_light(light: ShaderMaterial) -> void:
+	material = light
+
+
 func _draw() -> void:
 	var board := ObjectLook.picture("ramp_board")
+	var tip_at := Vector2(length_px, 0.0)
 	if board != null:
 		# Sheet P-03 (D258): the riveted board, its yellow top face on the
 		# local x axis, the hinge eye round the pivot, the chain ring at the tip.
-		draw_texture_rect(board, Rect2(BOARD_FROM, BOARD_SIZE * length_px / BOARD_BODY_PX), false)
+		# Trim the bottom dangling chain link below the ring (rows 38..58) so it
+		# never pokes into the right concrete bank or sticks sideways when upright.
+		var scale := length_px / BOARD_BODY_PX
+		var tex_w := float(board.get_width())
+		var crop_h := minf(38.0, float(board.get_height()))
+		var draw_h := BOARD_SIZE.y * (crop_h / maxf(float(board.get_height()), 1.0))
+		draw_texture_rect_region(board, Rect2(BOARD_FROM, Vector2(BOARD_SIZE.x, draw_h) * scale),
+			Rect2(0.0, 0.0, tex_w, crop_h))
+		tip_at = Vector2(length_px + 6.0, 8.5)
 	else:
 		# The board: two rails and rungs, its top face on the local x axis.
 		draw_rect(Rect2(0.0, 0.0, length_px, _thickness), BOARD_COLOR)
@@ -250,8 +269,16 @@ func _draw() -> void:
 		draw_set_transform(barrel, -rotation, Vector2.ONE)
 		draw_texture_rect(body, Rect2(-size * WINCH_HOLE, size), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_line(Vector2(length_px, 0.0), wheel, CHAIN_COLOR, 3.0)
-	draw_line(wheel, barrel, CHAIN_COLOR, 3.0)
+	var d_dir := (pulley - drum).normalized()
+	var d_up := Vector2(d_dir.y, -d_dir.x)
+	var tip_room := position + tip_at.rotated(rotation)
+	var t_dir := (tip_room - pulley).normalized()
+	var t_side := Vector2(t_dir.y, -t_dir.x)
+	var chain_drum_a: Vector2 = to_local.call(drum + d_up * 19.0)
+	var chain_pulley_a: Vector2 = to_local.call(pulley + d_up * 11.0)
+	var chain_pulley_b: Vector2 = to_local.call(pulley + t_side * 11.0)
+	draw_chain(self, tip_at, chain_pulley_b, 5.5)
+	draw_chain(self, chain_pulley_a, chain_drum_a, 5.5)
 	if body != null and drum_picture != null:
 		ObjectLook.draw_turned(self, drum_picture, barrel, Vector2(DRUM_PX, DRUM_PX), turn - rotation)
 		draw_pulley(self, wheel, PULLEY_PX, turn * 2.0, -rotation)
@@ -262,8 +289,26 @@ func _draw() -> void:
 		var a := turn + k * TAU / 8.0
 		draw_line(barrel + Vector2.from_angle(a) * 14.0, barrel + Vector2.from_angle(a) * 24.0, CHAIN_COLOR, 3.0)
 	var pawl := barrel + Vector2(-30.0, -18.0).rotated(-rotation)
-	var tip_at := barrel + (Vector2(-18.0, -6.0) if locked else Vector2(-24.0, -30.0)).rotated(-rotation)
-	draw_line(pawl, tip_at, PAWL_COLOR, 5.0)
+	var tip_pawl := barrel + (Vector2(-18.0, -6.0) if locked else Vector2(-24.0, -30.0)).rotated(-rotation)
+	draw_line(pawl, tip_pawl, PAWL_COLOR, 5.0)
+
+
+## A rusty iron chain from `from` to `to` using `hoist_chain` from the kit
+## (fallback: a dark steel line).
+static func draw_chain(item: CanvasItem, from: Vector2, to: Vector2, width_px := 5.5,
+		tint := Color(0.84, 0.80, 0.76)) -> void:
+	var delta := to - from
+	var length := delta.length()
+	if length < 0.5:
+		return
+	var chain := ObjectLook.picture("hoist_chain")
+	if chain != null:
+		item.draw_set_transform(from, delta.angle() - PI / 2.0, Vector2.ONE)
+		ObjectLook.draw_region_down(item, chain, Rect2(Vector2.ZERO, Vector2(chain.get_size())),
+			Rect2(-width_px / 2.0, 0.0, width_px, length), tint)
+		item.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		item.draw_line(from, to, CHAIN_COLOR, 3.0)
 
 
 ## A grooved pulley of sheet P-03 (D258) on `item` at `at`, `px` across,

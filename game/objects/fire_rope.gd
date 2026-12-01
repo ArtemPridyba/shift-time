@@ -72,6 +72,7 @@ var _reach := 24.0
 var _per_second := 60.0
 var _clock := 0
 var _post: Node2D
+var _post_material: ShaderMaterial
 ## The fire's own light while the rope burns (FlameDraw, D258).
 var _flame_light: PointLight2D
 
@@ -92,6 +93,8 @@ func _ready() -> void:
 		_post = Node2D.new()
 		_post.name = "Post"
 		_post.z_index = -1
+		if _post_material != null:
+			_post.material = _post_material
 		_post.draw.connect(_draw_post)
 		add_child(_post)
 	add_to_group("temporal")
@@ -261,6 +264,20 @@ func is_wet() -> bool:
 	return false
 
 
+## Painted room (`world.backdrop`, D131): the cleat post takes the picture's
+## light cones and haze while the live flame stays bright.
+func use_backdrop(_config: Dictionary) -> void:
+	queue_redraw()
+	if _post != null:
+		_post.queue_redraw()
+
+
+func use_picture_light(light: ShaderMaterial) -> void:
+	_post_material = light
+	if _post != null:
+		_post.material = light
+
+
 func _draw() -> void:
 	if points.size() < 2:
 		return
@@ -269,11 +286,14 @@ func _draw() -> void:
 	else:
 		draw_rect(Rect2(points[0] - Vector2(6.0, 4.0), Vector2(12.0, 8.0)), CLEAT_COLOR)
 	if is_broken():
-		# Two loose ends: a charred stub at the cleat, one hanging at the far end.
+		# Two loose ends: a charred stub at the cleat, one lying/hanging at the far end.
 		var stub := points[0].lerp(points[1], minf(20.0 / maxf(points[0].distance_to(points[1]), 1.0), 1.0))
 		draw_line(points[0], stub, CHAR_COLOR, ROPE_PX)
 		var last := points[points.size() - 1]
-		draw_line(last, last + Vector2(0.0, 22.0), CHAR_COLOR, ROPE_PX)
+		var prev := points[points.size() - 2]
+		var tail := last - prev
+		var far_end := last + (Vector2(0.0, 14.0) if absf(tail.y) >= absf(tail.x) else Vector2(-signf(tail.x) * 16.0, 2.0))
+		draw_line(last, far_end, CHAR_COLOR, ROPE_PX)
 		return
 	var burnt := charred_fraction() * length()
 	var walked := 0.0

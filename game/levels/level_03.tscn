@@ -84,7 +84,7 @@ position = Vector2(576, 832)
 script = ExtResource("6_q5run")
 brake_id = ""
 pulley = Vector2(720, 166.4)
-drum = Vector2(288, 384)
+drum = Vector2(156, 384)
 
 [node name="Lift" type="AnimatableBody2D" parent="." unique_id=1607793855]
 position = Vector2(1024, 832)
@@ -168,7 +168,7 @@ position = Vector2(0, 64)
 script = ExtResource("17_67065")
 
 [node name="Beacon" type="Node2D" parent="Exit" unique_id=1961453701]
-position = Vector2(12, -138)
+position = Vector2(13, -138)
 script = ExtResource("18_4110e")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=1148967458 instance=ExtResource("19_b6mm4")]
