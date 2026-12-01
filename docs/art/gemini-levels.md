@@ -533,6 +533,24 @@ Leave no numbers, outlines or coloured lines of the scheme in the picture.
 The same image, exactly the same, at night with every light out: the whole building in deep darkness, only faint cold moonlight from the window, details still faintly visible. Change nothing else.
 ```
 
+**Попытка 1 (1.12, `raw/g12_room_v1.jpg`, 2000×1342):** верх по местам: пол зала на голубой линии, шахта под 4 и под 9, стена шахты, окно, пятна штукатурки под табло, проход выхода лицом к нам. Не так: лишняя дыра в полу зала и висящая бетонная колонна у 19; шахта клети справа закрыта перекрытием (у выхода стена вместо подъёма); полка поперёк котельной; пол котельной идёт в гору вправо, справа приподнят и с ямой у клети (там, где начинает героиня), а должен быть ровным на голубой линии; ямы 14 и 17 слишком глубокие. Правка — разметкой [gemini/level12_fix_mark.png](gemini/level12_fix_mark.png), как у 04 (тот же чат, приложить только её):
+
+```text
+Keep everything exactly: the style, the colours, the depth, the brick walls, the window, the roof trusses, the upper hall floor, the slab between the storeys, the shaft wall at the upper right, the exit doorway and the two plaster patches. In this copy I marked areas to change; change only them.
+RED areas become open space: the air of the room with the plain sooty brick back wall behind it, exactly like the wall right next to each red area. Remove every column, box, shaft, ledge, shelf and floor inside the red.
+- The tall red block under the upper floor, left of the middle: no hollow concrete column hangs there; it is open air of the boiler room down to the back wall.
+- The long thin red band across the boiler room: there is no ledge or gallery; the back wall goes straight down there.
+- The red area at the right of the slab, between the concrete shaft wall and the small exit platform: it is an open dark shaft right through the slab, from the upper hall down into the boiler room, with the cut concrete sides of the slab in shadow. A cage lift goes up and down through it. The exit platform at the far right stays, small, under the doorway.
+- The big red wedge over the boiler room floor at the bottom right: the boiler room floor is completely FLAT and level from the furnace to the right wall. Its top face lies exactly at the bottom edge of the red, at the same height as the floor at the left of the red. No slope, no ramp, no raised part at the right.
+YELLOW areas become solid: plain dark concrete and rubble of the foundation, like the foundation next to them.
+- The yellow block in the slab, left of the middle: the slab is solid and whole there, no hole in the upper floor; only the one shaft at its left stays open.
+- The yellow area at the bottom right: no pit in the floor there; the flat floor goes on over it.
+- The two yellow areas at the bottom left: the two pits in the floor are shallow, about knee deep, their bottoms at the top edge of the yellow.
+Leave no red or yellow in the picture.
+```
+
+**Попытка 2 (1.12, `raw/g12_room_v1b.jpg` — ответ Gemini на разметку):** убрал колонну у 19 и яму у клети, но закрыл шахту крана под 4, не открыл шахту клети и оставил пол котельной в горку. Дальше — кодом, как у 04 (D273): **`raw/g12_room_v2.jpg`** — шахта крана взята из попытки 1, шахта клети вырезана по образцу шахты чаши, пол котельной опущен на голубую линию (сдвиг столбцов картинки ниже шва). Осталось как есть: полка поперёк котельной (дальний план), ямы 14 и 17 глубже схемы. Её и вставлять.
+
 ## 3. Что делает Claude Code, когда картинка готова
 
 - Проверка: `python3 tools/gemini_scheme.py level_NN --check raw/…jpg [--part K]`.
