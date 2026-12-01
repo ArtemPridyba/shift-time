@@ -250,6 +250,7 @@
 			"skins": [
 				{"node": "CartV", "picture": "cart_tub", "rect": [-58, -60, 116, 52]}, {"node": "CartG", "picture": "cart_tub", "rect": [-58, -60, 116, 52]}, {"node": "CartW2", "picture": "cart_tub", "rect": [-58, -60, 116, 52]},
 				{"node": "StoneK", "picture": "lump", "rect": [-40, -33, 80, 66]},
+				{"node": "Cab", "picture": "crane_cab", "rect": [531, 692, 230, 197]},
 				{"node": "PanLift", "child": 0, "picture": "platform_deck_a", "rect": [0, -4, 256, 28]}, {"node": "PanLift", "child": 1, "picture": "cage", "rect": [0, -160, 256, 182], "repeat": 2}],
 			"ceiling": 2,
 			"back": [

@@ -486,6 +486,8 @@
       "switch_box": "res://assets/art/kit/switch_box.png",
       "switch_blade": "res://assets/art/kit/switch_blade.png",
       "cart_tub": "res://assets/art/kit/cart_tub.png",
+      "furnace": "res://assets/art/kit/furnace.png",
+      "crane_cab": "res://assets/art/kit/crane_cab.png",
       "cart_wheel": "res://assets/art/kit/cart_wheel.png",
       "hoist_trolley": "res://assets/art/kit/hoist_trolley.png",
       "hoist_roller": "res://assets/art/kit/hoist_roller.png",
