@@ -32,6 +32,11 @@ const OBJECT_SHADER := preload("res://art/world/object_light.gdshader")
 
 var layer: CanvasLayer
 var picture: Node2D
+## Foreground strips of the same painted picture drawn over the heroine so she
+## walks through painted doorways instead of over their front jambs.
+var fg_layer: CanvasLayer
+var fg_picture: Node2D
+var _foreground: Array[Rect2] = []
 var _data: Dictionary
 var _lit: Texture2D
 var _rect := Rect2()
@@ -99,6 +104,23 @@ func _ready() -> void:
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.draw.connect(_draw_picture)
 	layer.add_child(picture)
+	var fg_raw: Variant = _data.get("foreground", [])
+	if fg_raw is Array:
+		for item: Variant in fg_raw:
+			if item is Array and (item as Array).size() == 4:
+				_foreground.append(Rect2(float(item[0]), float(item[1]), float(item[2]), float(item[3])))
+	if not _foreground.is_empty():
+		fg_layer = CanvasLayer.new()
+		fg_layer.name = "BackdropForeground"
+		fg_layer.layer = 1
+		fg_layer.follow_viewport_enabled = true
+		add_child(fg_layer)
+		fg_picture = Node2D.new()
+		fg_picture.name = "Foreground"
+		fg_picture.material = _material
+		fg_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		fg_picture.draw.connect(_draw_foreground)
+		fg_layer.add_child(fg_picture)
 	_follow_level.call_deferred()
 	_paint_nodes()
 	_shine()
@@ -168,11 +190,23 @@ func _draw_picture() -> void:
 		picture.draw_texture_rect(_lit, _rect, false)
 
 
+func _draw_foreground() -> void:
+	if _lit == null or _rect.size.x <= 0.0 or _rect.size.y <= 0.0:
+		return
+	var tex_size := Vector2(_lit.get_size())
+	for piece: Rect2 in _foreground:
+		var src_pos := (piece.position - _rect.position) / _rect.size * tex_size
+		var src_size := piece.size / _rect.size * tex_size
+		fg_picture.draw_texture_rect_region(_lit, piece, Rect2(src_pos, src_size))
+
+
 ## The layer has no parent transform: it takes the level's own.
 func _follow_level() -> void:
 	var level := get_parent() as Node2D
 	if level != null and picture != null:
 		picture.transform = level.global_transform
+		if fg_picture != null:
+			fg_picture.transform = level.global_transform
 		object_material.set_shader_parameter("level_origin", level.global_position)
 
 

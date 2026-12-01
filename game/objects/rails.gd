@@ -14,7 +14,8 @@ const POST_PX := 10.0
 const POST_STEP := 192.0
 const POST_GAP := 96.0
 const RIVET_STEP := 24.0
-const BUFFER_PAST := 100.0
+## Visual overhang past the rail end where the cart's nose meets the buffer.
+const BUFFER_PAST := 54.0
 
 ## The segments, in the format of `RailTrack.from_data`, in the parent's pixels.
 @export var segments: Array = []
@@ -41,7 +42,7 @@ func track() -> RailTrack:
 
 func _ready() -> void:
 	z_index = -2
-	for name: String in ["rail_girder", "trestle_post", "hoist_beam"]:
+	for name: String in ["rail_girder", "trestle_post", "hoist_beam", "column", "pipe_wall", "switch_box"]:
 		_kit[name] = ObjectLook.painted_picture(self, name)
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	queue_redraw()
@@ -133,10 +134,20 @@ func _buffer(at: Vector2, iron: Color, outline: Color) -> void:
 				Vector2(x + 8.0, beam.position.y), Vector2(x + 4.0, beam.position.y)]), BUFFER_STRIPE)
 
 
-## The buffer stop in a painted room (level 04): the same frame and beam in
-## plain cast iron, the colours of the hall, with no stripes that would
-## outshine the painted room or read as something to press (D65).
+## The buffer stop in a painted room (level 04): assembled from rusted cast-iron
+## kit pieces (column upright, switch box bumper block and pipe flange pad) so
+## it blends with the painted hall without flat code rectangles or bright stripes.
 func _buffer_iron(at: Vector2, iron: Color, light: Color, shadow: Color, outline: Color) -> void:
+	var post: Texture2D = _kit.get("column")
+	var block: Texture2D = _kit.get("switch_box")
+	var pad: Texture2D = _kit.get("pipe_wall")
+	var tint := Color(0.82, 0.78, 0.74)
+	if post != null and block != null:
+		KitTextures.draw_down(self, post, Rect2(at + Vector2(-7.0, -36.0), Vector2(14.0, 38.0)), tint)
+		draw_texture_rect(block, Rect2(at + Vector2(-11.0, -34.0), Vector2(22.0, 22.0)), false, tint)
+		if pad != null:
+			draw_texture_rect(pad, Rect2(at + Vector2(9.0, -34.0), Vector2(9.0, 22.0)), false, tint)
+		return
 	var frame := Rect2(at + Vector2(-8.0, -40.0), Vector2(16.0, 40.0))
 	draw_rect(frame.grow(2.0), outline)
 	draw_rect(frame, shadow)
@@ -150,7 +161,8 @@ func _buffer_iron(at: Vector2, iron: Color, light: Color, shadow: Color, outline
 
 
 ## Where the trestles stand: every POST_STEP along each segment, the lowest
-## track first; a post is left out near another one or over a lower track.
+## track first; a post is left out near another one, over a lower track, or
+## over the solid tunnel floor left of the pit (`hoist_from_x`).
 func _posts(rails: RailTrack) -> Array[Vector2]:
 	var candidates: Array[Vector2] = []
 	for id: String in rails.ids():
@@ -165,6 +177,8 @@ func _posts(rails: RailTrack) -> Array[Vector2]:
 	var posts: Array[Vector2] = []
 	for c in candidates:
 		if c.y >= ground_y:
+			continue
+		if hoist_from_x > 0.0 and c.x < hoist_from_x:
 			continue
 		var free := true
 		for p in posts:

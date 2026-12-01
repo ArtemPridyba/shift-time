@@ -75,18 +75,20 @@ func _physics_process(delta: float) -> void:
 			_carrier.call("get_off")
 			_carrier = null
 			_rig.seated = false
+			_rig.rotation = 0.0
 			# She jumps from the tub she sat in.
 			on_floor = true
 		else:
 			global_position = _carrier.call("seat_position")
 			velocity = Vector2.ZERO
 			_fall.step(global_position.y, true)
-			# She sits in the tub and looks the way the cart goes (D237).
+			# She sits in the tub, tilts with it on slopes and looks the way the cart goes (D237).
 			var face := float(_carrier.call("rider_facing"))
 			if face != _facing:
 				_facing = face
 				_rig.set_facing(_facing)
 			_rig.seated = true
+			_rig.rotation = _carrier.rotation
 			_rig.step(Vector2.ZERO, true, delta, {})
 			return
 	var water := water_contact()
@@ -169,6 +171,7 @@ func board(carrier: Node2D) -> void:
 func leave_carrier() -> void:
 	_carrier = null
 	_rig.seated = false
+	_rig.rotation = 0.0
 
 
 ## True while she rides a cart.
@@ -286,6 +289,7 @@ func respawn(at: Vector2) -> void:
 		_carrier.call("get_off")
 	_carrier = null
 	_rig.seated = false
+	_rig.rotation = 0.0
 	modulate.a = 1.0
 	_rig.set_exit(0.0)
 	_motion.reset()

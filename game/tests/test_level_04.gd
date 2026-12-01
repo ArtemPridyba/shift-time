@@ -697,3 +697,44 @@ func test_from_the_parked_cart_the_step_leads_to_the_walkway() -> void:
 	check(not cart.step_out(), "on the walkway the step folds again")
 	room.queue_free()
 	await _tree.process_frame
+
+
+func test_data_check_knows_backdrop_foreground_skew_and_plate_links() -> void:
+	var layout := WorldData.layout(WorldData.entry("level_04")).duplicate(true)
+	check(WorldData.validate_layout(layout, "level_04").is_empty(), "level 04 backdrop passes the data check")
+	var bad_fg := layout.duplicate(true)
+	bad_fg["backdrop"]["foreground"] = [[10, 10, 0, 50]]
+	check(not WorldData.validate_layout(bad_fg, "x").is_empty(), "a zero-width foreground rect is reported")
+	var bad_skew := layout.duplicate(true)
+	bad_skew["backdrop"]["painted"]["Exit/ExitDoor"]["skew_y"] = 2.0
+	check(not WorldData.validate_layout(bad_skew, "x").is_empty(), "a skew_y outside -0.5..0.5 is reported")
+	var bad_offset := layout.duplicate(true)
+	bad_offset["backdrop"]["painted"]["ShutterA"]["x_offset"] = "right"
+	check(not WorldData.validate_layout(bad_offset, "x").is_empty(), "a non-numeric x_offset is reported")
+	var bad_links := (Content.look()["kit_objects"] as Dictionary).duplicate(true)
+	bad_links["plate_links"]["switch_1"] = "not-a-color"
+	check(not Content.validate_kit_objects(bad_links).is_empty(), "a broken plate_links colour is reported")
+
+
+func test_seated_heroine_tilts_with_cart_on_slope_and_resets_on_exit() -> void:
+	var room: Node = (load(LEVEL_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(room)
+	await _tree.physics_frame
+	var cart := room.get_node("Minecart") as Minecart
+	var player := room.get_node("Player") as Player
+	await _intro_done(cart)
+	var deck := cart.seat_rect()
+	player.respawn(Vector2(deck.get_center().x, deck.position.y - 2.0))
+	var tilted := false
+	for i in 240:
+		await _tree.physics_frame
+		if player.is_riding() and absf(cart.rotation) > 0.2:
+			tilted = tilted or is_equal_approx(player.rig().rotation, cart.rotation)
+	check(tilted, "on a slope the seated heroine's rig tilts to match the cart's angle")
+	player.leave_carrier()
+	check(is_equal_approx(player.rig().rotation, 0.0), "leaving the cart resets the rig rotation to 0")
+	var manager := _tree.root.get_node_or_null("TimeManager")
+	if manager != null:
+		manager.call("reset")
+	room.queue_free()
+	await _tree.process_frame

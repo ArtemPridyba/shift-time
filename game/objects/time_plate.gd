@@ -36,8 +36,12 @@ const POST_COLOR := Color("#3c4148")
 ## The letter shared with its shutters (blockout look).
 @export var label := ""
 
-## The plate picture of a painted room (level 04), or null: drawn by code.
+## The plate and indicator pictures of a painted room (level 04), or null: drawn by code.
 var _kit: Texture2D
+var _box_kit: Texture2D
+var _arrow_kit: Texture2D
+var _post_kit: Texture2D
+var _link_color := Color.TRANSPARENT
 
 var mark := MARK_NONE
 
@@ -55,6 +59,16 @@ func _ready() -> void:
 	add_to_group("temporal")
 	add_to_group("plate")
 	_kit = ObjectLook.painted_picture(self, "time_plate")
+	if _kit != null:
+		z_index = -1
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_box_kit = ObjectLook.painted_picture(self, "switch_box")
+		_arrow_kit = ObjectLook.painted_picture(self, "flow_arrow")
+		_post_kit = ObjectLook.painted_picture(self, "column")
+		if not target_ids.is_empty():
+			var links := ObjectLook.of("plate_links")
+			if links.has(target_ids[0]):
+				_link_color = ObjectLook.color(links, target_ids[0], Color.TRANSPARENT)
 
 
 func capture_state() -> Dictionary:
@@ -122,17 +136,14 @@ func forget_step() -> void:
 
 func _draw() -> void:
 	if _kit != null:
-		# The yellow tread plate of sheet P-04 (level 04): its top at the
-		# body's top, the rest sunk into the painted floor's top face.
-		var w := width + 4.0
-		draw_texture_rect(_kit, Rect2(-w / 2.0, -6.0, w, w * float(_kit.get_height()) / float(_kit.get_width())), false)
-	else:
-		var rect := Rect2(Vector2(-width / 2.0, -6.0), Vector2(width, 6.0))
-		draw_rect(rect, BODY_COLOR)
-		draw_rect(rect, EDGE_COLOR, false, 2.0)
-		for i in range(1, 6):
-			var x := -width / 2.0 + width * i / 6.0
-			draw_line(Vector2(x, -6.0), Vector2(x, 0.0), EDGE_COLOR, 2.0)
+		_draw_kit()
+		return
+	var rect := Rect2(Vector2(-width / 2.0, -6.0), Vector2(width, 6.0))
+	draw_rect(rect, BODY_COLOR)
+	draw_rect(rect, EDGE_COLOR, false, 2.0)
+	for i in range(1, 6):
+		var x := -width / 2.0 + width * i / 6.0
+		draw_line(Vector2(x, -6.0), Vector2(x, 0.0), EDGE_COLOR, 2.0)
 	# The flag on a post at the plate's left end: down closes, up opens.
 	var post := Vector2(-width / 2.0 - 10.0, 0.0)
 	draw_line(post, post + Vector2(0.0, -48.0), POST_COLOR, 3.0)
@@ -143,3 +154,37 @@ func _draw() -> void:
 		draw_colored_polygon(arrow, FLAG_COLOR)
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-6.0, 22.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, BODY_COLOR)
+
+
+## Painted room look (level 04): recessed worn plate flush with the floor top
+## so her boots walk over it cleanly, a Night Shop indicator panel with a
+## turned arrow plate from the kit, and a muted factory paint band pairing the
+## plate with its target mechanism (no blockout letters).
+func _draw_kit() -> void:
+	var half := width / 2.0
+	# Dark recessed slot + slim weathered plate sitting flush with the walking line.
+	draw_rect(Rect2(-half - 2.0, -1.0, width + 4.0, 10.5), Color(0.05, 0.04, 0.04, 0.85))
+	draw_texture_rect(_kit, Rect2(-half, -2.0, width, 10.0), false, Color(0.68, 0.64, 0.58))
+	if _link_color.a > 0.0:
+		draw_rect(Rect2(-half + 4.0, 4.5, width - 8.0, 3.0), _link_color.darkened(0.1))
+	# Industrial indicator panel on a short iron post beside the plate.
+	var px := -half - 16.0
+	var post_r := Rect2(px - 2.5, -32.0, 5.0, 32.0)
+	if _post_kit != null:
+		KitTextures.draw_down(self, _post_kit, post_r, Color(0.75, 0.72, 0.7))
+	else:
+		draw_rect(post_r, POST_COLOR)
+	var box_at := Vector2(px, -42.0)
+	var box_r := Rect2(box_at - Vector2(15.0, 15.0), Vector2(30.0, 30.0))
+	if _box_kit != null:
+		draw_texture_rect(_box_kit, box_r, false, Color(0.85, 0.82, 0.78))
+	else:
+		draw_rect(box_r, POST_COLOR)
+	# Dark recessed display face so the directional arrow reads clearly from afar.
+	draw_rect(Rect2(box_at + Vector2(-10.0, -7.0), Vector2(20.0, 18.0)), Color(0.08, 0.07, 0.07, 0.92))
+	if _link_color.a > 0.0:
+		draw_rect(Rect2(box_r.position + Vector2(3.0, 2.0), Vector2(box_r.size.x - 6.0, 4.0)), _link_color)
+	if mark != MARK_NONE and _arrow_kit != null:
+		var angle := PI / 2.0 if mark == MARK_CLOSE else -PI / 2.0
+		var arrow_tint := Color(1.0, 0.96, 0.88)
+		ObjectLook.draw_turned(self, _arrow_kit, box_at + Vector2(0.0, 2.0), Vector2(18.0, 14.0), angle, arrow_tint)

@@ -340,6 +340,13 @@
       "_about": "Signal-yellow crate from the kit, size_px a side; for the crate object of a later level.",
       "size_px": 64
     },
+    "plate_links": {
+      "_about": "Muted worn-factory paint colours pairing each time plate with the shutter or rail switch it drives in a painted room (level 04), keyed by target object_id.",
+      "shutter_a": "#b58b3c",
+      "switch_2": "#4c7ea8",
+      "switch_1": "#b8523a",
+      "switch_3": "#5f8f58"
+    },
     "crane": {
       "_about": "The runaway crane of level 05: the crane_beam picture as its rail, rail_px high under the ceiling and rail_over_px longer than the load's way at each end; the crane picture is the trolley with the hook; two slings cable_px wide in cable_color run from the hook's eye (hook_eye_px above its lower end) to the load, sling_inset_px in from its ends.",
       "rail_px": 14,
@@ -472,7 +479,7 @@
       "ramp_board": "res://assets/art/kit/ramp_board.png",
       "time_plate": "res://assets/art/kit/time_plate.png",
       "rail_girder": "res://assets/art/kit/rail_girder.png",
-      "trestle_post": "res://assets/art/kit/trestle_post.png",
+      "trestle_post": "res://assets/art/kit/column.png",
       "hoist_beam": "res://assets/art/kit/hoist_beam.png",
       "barrier_bar": "res://assets/art/kit/barrier_bar.png",
       "cart_step": "res://assets/art/kit/cart_step.png",

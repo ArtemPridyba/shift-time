@@ -207,7 +207,12 @@
 				"dark": "res://assets/art/backdrop/level_04_dark.jpg",
 				"rect": [0, -0.3, 30.22, 17.44],
 				"cone": {"top_px": 30, "spread": 0.42, "length_px": 760, "soft": 0.35, "above_px": 60, "far": 0.3, "near_band_px": 96},
-				"painted": {"Entrance": {}, "Exit/ExitDoor": {"opening": [122, 675, 65, 142]}}
+				"foreground": [[751, 0, 26, 452], [700, 0, 77, 234], [1660, 0, 34, 514], [1628, 0, 66, 276]],
+				"painted": {
+					"Entrance": {},
+					"ShutterA": {"clip_y": 234, "x_offset": 16},
+					"Exit/ExitDoor": {"opening": [122, 676, 56, 144], "skew_y": -0.15}
+				}
 			},
 			"_about": "Level 04 «Плиты» in the Night shop (same kit and scale as levels 01 and 03, D112), one screen of 30x17 cells, the roof on rows 0-1. Upper tier: the low corridor (rows 5-6, under the block of rows 2-4) with plate A and shutter A, then the walkway (top of row 7) under the high hall with plates 2 and 1 and the factory clock on the wall. Lower tier: the rails on trestles over the pit, the tunnel with the station and the exit on the left. Lamps: 0 in the corridor over the stencil, 1 over plate A and shutter A, 2 over plates 2 and 1, 3 over the clock, 4 under the walkway over switch 3 and plate B, 5 over switches 2 and 1, 6 over the station and the exit, 7 over the shaft: the barrier, the parked cart and its step (level 04, painted room).",
 			"ceiling": 2,
@@ -220,13 +225,13 @@
 				{ "kind": "stain", "rect": [24.2, 9.4, 1.3, 0.9] }
 			],
 			"lamps": [
-				{ "x": 3.6, "drop": 3.05, "radius_px": 300 },
-				{ "x": 9.2, "drop": 3.05, "radius_px": 300 },
+				{ "x": 4.25, "ceiling": 4.53, "drop": 0.25, "radius_px": 320 },
+				{ "x": 9.4, "ceiling": 4.53, "drop": 0.4, "radius_px": 320 },
 				{ "x": 19.0, "drop": 2.2, "radius_px": 420 },
 				{ "x": 16.0, "drop": 0.9, "radius_px": 220 },
-				{ "x": 10.5, "drop": 6.2, "radius_px": 560 },
-				{ "x": 19.5, "drop": 6.2, "radius_px": 520 },
-				{ "x": 3.5, "drop": 7.1, "radius_px": 300 },
+				{ "x": 11.5, "ceiling": 8.0, "drop": 0.65, "radius_px": 560 },
+				{ "x": 19.5, "ceiling": 8.0, "drop": 0.65, "radius_px": 520 },
+				{ "x": 4.0, "ceiling": 8.85, "drop": 0.45, "radius_px": 320 },
 				{ "x": 26.7, "drop": 4.4, "radius_px": 380 }
 			],
 			"ground": {
