@@ -187,6 +187,7 @@
 	},
 	{
 		"id": "level_04",
+		"camera_zoom": 0.1,
 		"scene": "res://levels/level_04.tscn",
 		"prelude_seconds": 0.5,
 		"rewind_speed_max": 1,
@@ -241,7 +242,7 @@
 		"title": "04 Plates"
 	},
 	{
-		"id": "level_12", "scene": "res://levels/level_12.tscn",
+		"id": "level_12", "scene": "res://levels/level_12.tscn", "camera_zoom": 0.1,
 		"prelude_seconds": 12, "intro_seconds": 0.6, "fatal_fall_cells": 5, "history_seconds": 300, "replay_still": true, "objects": {"R": {"ignite_seconds": 3, "ember_seconds": 0.5}, "A": {"lifts_player": false}, "flood": {"lifts_player": false}},
 		"world": {
 			"_about": "Level 10 «Partner» v3 «Пуск» (D244) in the Night shop, 52x34 cells (layout in tools/level_12_layout.json): the crane's hall (rows 2-14) over the boiler room (rows 17-30). Lamps 0-4 hang from the boiler room's ceiling (row 17): by sump A, by furnace F, by rope R, over the lower rails, by S and cage L; lamps 5-10 from the roof: by tank C, over UP and the cab, by the riser, by barrier B, over pan P, by door E.",

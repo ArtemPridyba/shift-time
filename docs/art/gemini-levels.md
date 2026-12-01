@@ -448,6 +448,55 @@ Next change, keep the style and the layout: the three tanks become open pits we 
 Next change, keep the style and the layout: the back wall with the windows feels further away: slightly darker and hazier, with dust in the air in front of it. The light beams hang in the air between it and us and end as dim pools of light on the floors. Keep it old, sooty and broken.
 ```
 
+### Уровень 05 «Напарница» (сцена `level_12`) — 52×34 клетки, два этажа (1.12)
+
+- **Схема:** [gemini/level12_scheme.png](gemini/level12_scheme.png) (номера), без номеров — [gemini/level12_clean.png](gemini/level12_clean.png); как уровень выглядит в игре — [gemini/level12_shot.png](gemini/level12_shot.png). Номера — `ITEMS["level_12"]` в `tools/gemini_scheme.py`, места — из `tools/level_12_layout.json`. Карточка — [levels/05.md](../levels/05.md).
+- **Картинка:** две, ровно освещённая и ночная, 3:2 (комната 52×34 — не 16:9).
+- **Номера:** 1 бак C — вода, код; 2 кабина крана с рычагами T, H и плитой D2 — код; 3 тележка G в тупике — код; 4 люлька UP над шахтой крана — код; 5 рычаг U; 6 табло зала; 7 барьер B; 8 плита D3; 9 чаша P над её шахтой; 10 блок на стене шахты; 11 выход — дверь E (проём рисует картинка, створку — код); 12 рельсы зала; 13 стояк воды от C вниз; 14 сборник A — вода; 15 насос M; 16 печь F; 17 станция DOWN с тележкой W2; 18 плита D1, упор и стык; 19 верёвка R и камень K; 20 табло котельной; 21 рельсы котельной; 22 тележка V; 23 факел; 24 рычаг S; 25 клеть L, героиня начинает в ней. Всё, кроме 11, рисует код: на картинке там только стена и пол.
+- **Имена файлов:** `g12_room_v1.jpg`, `g12_room_dark_v1.jpg`.
+- **Проверка:** `python3 tools/gemini_scheme.py level_12 --check docs/art/gemini/raw/g12_room_v1.jpg`.
+
+**Запрос Ф-05** (новый чат, приложить только `level12_scheme.png`):
+
+```text
+Paint a finished background for a 2D side-view puzzle-platformer, aspect 3:2, at least 3840 px wide, over the attached layout scheme.
+
+THE MOST IMPORTANT THING: DEPTH. The picture must read as a real deep space, like a lit theatre stage or a dollhouse cut open, never as a flat wall. The camera looks from the side and very slightly from above. NEAR PLANE: the floors, the thick middle floor slab between the two storeys, the walls and the foundation; every floor shows its top face as a worn strip going back into depth, about a quarter of a cell deep, with a dark front edge; where a slab is cut open we see the cut face of massive dark concrete. FAR PLANE: the back walls of both storeys, several metres away: sooty red brick, iron trusses under the roof, cables, pipes, a tall arched window with night outside in the upper hall; darker and hazier than the near plane. Dust hangs in the air.
+
+THE LAYOUT IS EXACT. Keep every edge of the scheme in the same place and the same size, only add depth to it. The cyan lines are where the heroine walks: the middle of each floor's top face lies exactly on its cyan line. Grey is solid: walls, the middle floor slab, the shaft wall at the upper right, the foundation. The dark brown area is open air; the darker band at the top is the roof. The middle slab has three open shafts going through it (under 4, under 9, and under the exit platform at the right): paint them as dark open shafts with the slab's cut faces at their sides.
+
+WHAT THIS ROOM IS. An old two-storey factory hall at night. Upper storey: the crane hall, a long concrete floor with an overhead crane and a cart track. Lower storey: the boiler room, with a furnace, a pump, a sump, a cart track along the floor and a cage lift at the right.
+
+NUMBERS. Orange outlines and orange lines are things the game draws itself: paint there only the plain back wall and floor, nothing in front.
+1: a water tank high on the left wall (the game draws it and its water). Paint only the brick wall behind it.
+2: the game draws the crane cab with its levers. Paint only the hall behind.
+3: the game draws a small cart at the dead end. Paint only the floor.
+4: the game draws a cradle hanging over the crane's shaft. Paint the shaft open and dark.
+5, 7, 8: a lever, a wooden barrier and a pressure plate, drawn by the game. Paint only the floor and wall.
+6 and 20: the game hangs a status board on the wall here. Paint only a plain, even patch of old plaster on the brick, with no marks on it.
+9: the game draws a pan hanging over its shaft. Paint the shaft open and dark.
+10: the game draws a pulley here. Paint only the top of the shaft wall.
+11: the exit: an empty dark doorway in a flat rusty steel frame, set straight into a brick wall that faces us, its threshold on the cyan line of the small platform at the right. The game draws the door leaf.
+12 and 21: the game draws the rails. Paint only the floor.
+13: the game draws a water pipe along this line. Paint only the wall behind it.
+14: the game draws a sump with water here. Paint a dry, dark concrete basin sunk into the floor.
+15, 16: the game draws a pump and a furnace. Paint only the wall and the floor behind them, a little sooty around 16.
+17, 18, 22, 23, 24: carts, plates, a torch and a lever, drawn by the game. Paint only the floor and wall.
+19: the game draws a rope and a hanging stone. Paint only the open air of the boiler room.
+25: the game draws a cage lift; the heroine starts in it. Paint only the wall and floor behind.
+
+LIGHT. The picture has no light source of its own: paint no lamps, no cables, no light cones and no glowing points; the yellow dots are only notes. Light the whole room evenly and softly, like a neutral reference photo. The game adds its own lamps at the yellow dots.
+PALETTE. An old abandoned factory, decades without care, warm, dark and rusty: dark red-brown sooty brick, patches of fallen plaster; floors worn reddish brown; black cast iron under heavy orange-brown rust with rust streaks; old dirty warm grey-brown concrete with wet stains and cracks. No blue or grey modern factory look.
+DOORWAY. The exit (11) faces us straight on, set flat into a wall that faces the camera, not turned sideways.
+Leave no numbers, outlines or coloured lines of the scheme in the picture.
+```
+
+**Ф-т-05** (тот же чат, к утверждённой картинке):
+
+```text
+The same image, exactly the same, at night with every light out: the whole building in deep darkness, only faint cold moonlight from the window, details still faintly visible. Change nothing else.
+```
+
 ## 3. Что делает Claude Code, когда картинка готова
 
 - Проверка: `python3 tools/gemini_scheme.py level_NN --check raw/…jpg [--part K]`.

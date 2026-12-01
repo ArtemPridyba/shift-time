@@ -354,3 +354,17 @@ func _reset_time() -> void:
 	var manager := _tree.root.get_node_or_null("TimeManager")
 	if manager != null:
 		manager.call("reset")
+
+
+## 1.12 (Boris): levels 04 and 05 are too big to solve without seeing them
+## whole, so they start, and stay, at the farthest zoom: the whole room.
+func test_big_levels_start_with_the_whole_room_on_the_screen() -> void:
+	for path: String in ["res://levels/level_04.tscn", "res://levels/level_12.tscn"]:
+		PlayerCamera.forget_zoom()
+		var room := await _load(path)
+		var camera: PlayerCamera = room.get_node("Player/Camera2D")
+		await _ticks(10)
+		check(is_equal_approx(camera.chosen_zoom(), camera.far_zoom()),
+			"%s starts at the farthest zoom %.3f, not %.3f" % [path, camera.far_zoom(), camera.chosen_zoom()])
+		await _free(room)
+	PlayerCamera.forget_zoom()
