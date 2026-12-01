@@ -200,6 +200,32 @@ func _draw_foreground() -> void:
 		fg_picture.draw_texture_rect_region(_lit, piece, Rect2(src_pos, src_size))
 
 
+## Mirrors this backdrop into a secondary `SubViewport` (e.g. `FloorWindow`),
+## because a `CanvasLayer` only renders in its own viewport even when `world_2d`
+## is shared.
+func attach_to_viewport(viewport: SubViewport) -> void:
+	if viewport == null or _lit == null or _material == null:
+		return
+	if viewport.get_node_or_null("BackdropLayer") != null:
+		return
+	var level := get_parent() as Node2D
+	var sub_layer := CanvasLayer.new()
+	sub_layer.name = "BackdropLayer"
+	sub_layer.layer = -1
+	sub_layer.follow_viewport_enabled = true
+	viewport.add_child(sub_layer)
+	var sub_picture := Node2D.new()
+	sub_picture.name = "Picture"
+	sub_picture.material = _material
+	sub_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if level != null:
+		sub_picture.transform = level.global_transform
+	sub_picture.draw.connect(func() -> void:
+		if _lit != null:
+			sub_picture.draw_texture_rect(_lit, _rect, false))
+	sub_layer.add_child(sub_picture)
+
+
 ## The layer has no parent transform: it takes the level's own.
 func _follow_level() -> void:
 	var level := get_parent() as Node2D

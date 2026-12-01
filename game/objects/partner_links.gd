@@ -72,7 +72,7 @@ func _badge(link: int, field: String, at: Vector2, radius: float, role: String =
 	item.use_parent_material = true
 	var colour := PartnerLook.colour(role if link < 0 else PartnerLook.icon_role(icon))
 	item.draw.connect(func() -> void:
-		var shade := 1.0 if link < 0 or (link < _active.size() and _active[link]) else 0.7
+		var shade := 0.95 if link < 0 or (link < _active.size() and _active[link]) else 0.45
 		PartnerLook.draw_badge(item, icon, Vector2.ZERO, radius, Color(colour, shade)))
 	add_child(item, false, Node.INTERNAL_MODE_BACK)
 	_badges.append(item)

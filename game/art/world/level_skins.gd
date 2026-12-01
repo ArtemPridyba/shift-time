@@ -30,6 +30,8 @@ static func apply(room: Node, entries: Array) -> void:
 		var r: Array = entry.get("rect", [0, 0, 0, 0])
 		skin._rect = Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
 		skin._repeat = maxi(1, int(entry.get("repeat", 1)))
+		if entry.has("z_index"):
+			skin.z_index = int(entry["z_index"])
 		target.add_child(skin)
 
 
