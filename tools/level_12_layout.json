@@ -1,5 +1,5 @@
 {
- "_about": "Level 10 «Partner» v3 «Пуск» (card docs/levels/05_new.md, D244), scene level_12 until it replaces v2: one layout for tools/build_level_12.gd and tools/scheme_level_12.py. Map legend: '#' block, '.' empty, 'S' spawn (in cage L), 'E' exit (by door E on the platform over the cage's shaft). 52x34 cells of 64 px: the crane's hall rows 2-14, the boiler room rows 17-30; shafts through the floor between: crane (12-15), pan (39-42), cage (45-48).",
+ "_about": "Level 10 «Partner» v3 «Пуск» (card docs/levels/05.md, D244), scene level_12 until it replaces v2: one layout for tools/build_level_12.gd and tools/scheme_level_12.py. Map legend: '#' block, '.' empty, 'S' spawn (in cage L), 'E' exit (by door E on the platform over the cage's shaft). 52x34 cells of 64 px: the crane's hall rows 2-14, the boiler room rows 17-30; shafts through the floor between: crane (12-15), pan (39-42), cage (45-48).",
  "cell": 64,
  "map": [
   "####################################################",
@@ -38,7 +38,7 @@
   "####################################################"
  ],
  "parts": {
-  "_about": "Places of the parts in cells (x, y, w, h; y down, row 15 is the hall's floor, row 31 the boiler room's floor). Letters as in docs/levels/05_new.md.",
+  "_about": "Places of the parts in cells (x, y, w, h; y down, row 15 is the hall's floor, row 31 the boiler room's floor). Letters as in docs/levels/05.md.",
   "hall": {
    "C": {
     "rect": [

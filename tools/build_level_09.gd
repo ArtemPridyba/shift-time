@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds level 09 «Dive» `levels/level_09.tscn` (card docs/levels/02_new.md,
+## Builds level 09 «Dive» `levels/level_09.tscn` (card docs/levels/02.md,
 ## D222, D223, D225): the new one-screen flow level, 30x17 cells, beside the
 ## old 02 and 06 (which stay as they are until the team decides).
 ##

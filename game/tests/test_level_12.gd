@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 10 «Partner» v3 «Пуск» (card docs/levels/05_new.md, D244),
+## Tests of level 10 «Partner» v3 «Пуск» (card docs/levels/05.md, D244),
 ## built in the scene `level_12` until it replaces v2. Session 1 of task С8:
 ## the two floors, the history of the whole level, the heights and gaps that
 ## keep the floors apart and the door's platform out of reach («Как

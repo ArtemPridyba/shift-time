@@ -1,7 +1,7 @@
 class_name RailStop
 extends Node2D
 ## A stop on the rails of the recorded carts (level 10 «Partner» v3, card
-## docs/levels/05_new.md; С8 session 3). It keeps no history: it follows the
+## docs/levels/05.md; С8 session 3). It keeps no history: it follows the
 ## recorded state of the part it hangs on, like a mechanism (D44), so it
 ## rewinds with it.
 ##

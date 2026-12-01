@@ -1,7 +1,7 @@
 class_name CartRoll
 extends RefCounted
 ## The rules of the recorded carts of level 10 «Partner» v3 (card
-## docs/levels/05_new.md, D244; session 3 of С8). Unlike the minecart of level
+## docs/levels/05.md, D244; session 3 of С8). Unlike the minecart of level
 ## 04 (`CartRide`, out of time) these carts are recorded like a crate: the
 ## rules run only at the head, and under Shift the frames take them back.
 ##

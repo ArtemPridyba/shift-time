@@ -1,6 +1,6 @@
 class_name FloorWindow
 extends CanvasLayer
-## The window of the other floor in level 10 v3 (card docs/levels/05_new.md:
+## The window of the other floor in level 10 v3 (card docs/levels/05.md:
 ## «когда на другом этаже что-то движется, всплывает окошко того этажа»). A
 ## small view in the top right corner of the screen, a second camera on the
 ## same world (`SubViewport` sharing the room's `World2D`, so the room's dark

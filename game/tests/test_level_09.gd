@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of level 09 «Dive» (card docs/levels/02_new.md, D225): the new
+## Tests of level 09 «Dive» (card docs/levels/02.md, D225): the new
 ## one-screen flow level. Tank R drains down the drain in front of her; valve
 ## V1 on R's bottom turns «to M» only usefully in the past, under water (the
 ## dive). The water is one (`WaterPump`): it is either the bridge (float FM in
@@ -9,7 +9,7 @@ extends RefCounted
 ## that leaves F short, and the level's data.
 
 const LEVEL_PATH := "res://levels/level_09.tscn"
-const LEVEL_06_PATH := "res://levels/level_06.tscn"
+const LEVEL_01_PATH := "res://levels/level_01.tscn"
 ## R has run dry well before this many ticks after the room loads.
 const AFTER_DRAIN := 140
 ## M fills from R in 5 world seconds (240 ticks), M runs into T in 2.5 (120).
@@ -32,12 +32,10 @@ func check(condition: bool, message: String) -> void:
 
 func test_level_09_is_one_screen_in_the_night_shop() -> void:
 	var room := await _load(LEVEL_PATH)
-	var other := await _load(LEVEL_06_PATH)
-	var one_screen := _room_size(other)
-	await _free(other)
-	check(_room_size(room) == one_screen, "level 09 is %s px, one screen like level 06 is %s" % [_room_size(room), one_screen])
+	var size := _room_size(room)
+	check(size == Vector2i(30, 17) * int(CELL), "level 09 is %s px: 30×17 cells, one screen (the old level 06 was the same)" % [size])
 	check(room.get_node_or_null("WorldBack") != null and room.get_node_or_null("WorldLight") != null and room.get_node_or_null("WorldGround") != null,
-		"the room wears the Night shop kit like levels 01, 03 and 06")
+		"the room wears the Night shop kit like levels 01 and 03")
 	check(not (room.get_node("Blocks") as TileMapLayer).visible, "the blockout tiles stay the collision and are hidden")
 	var order := (room.get_node("RoomTime") as RoomTime).temporal_objects()
 	var last_tank := -1
@@ -147,7 +145,7 @@ func test_level_09_the_water_is_the_bridge_or_the_lift() -> void:
 ## T with F at its bottom and the exit at once.
 func test_level_09_camera_shows_the_whole_room_all_the_time() -> void:
 	PlayerCamera.forget_zoom()
-	var before := await _load(LEVEL_06_PATH)
+	var before := await _load(LEVEL_01_PATH)
 	(before.get_node("Player/Camera2D") as PlayerCamera).zoom_by(3.0)
 	await _free(before)
 	var room := await _load(LEVEL_PATH)
@@ -258,11 +256,10 @@ func test_level_09_windows_and_data() -> void:
 	for level: Variant in Content.listed_levels():
 		ids.append(str((level as Dictionary).get("id", "")))
 	check(ids.find("level_09") == 1, "Dive is the second level of the list (D232): %s" % [ids])
-	check(not "level_02" in ids and not "level_06" in ids, "the old 02 and 06 Flow are out of the list (D232): %s" % [ids])
 	var all: Array = []
 	for level: Variant in Content.levels():
 		all.append(str((level as Dictionary).get("id", "")))
-	check("level_02" in all and "level_06" in all, "the old flow levels keep their entries, scenes and tests")
+	check(not "level_02" in all and not "level_06" in all, "the old 02 and 06 Flow are gone from the game (D285): %s" % [all])
 	var objects: Dictionary = entry["objects"]
 	var tempo := float(Content.time()["world_tempo"])
 	var fill := float(objects["pump_1"]["full_seconds"])

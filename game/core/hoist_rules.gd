@@ -1,7 +1,7 @@
 class_name HoistRules
 extends RefCounted
 ## The rules of the crane of level 10 «Partner» v3 «Пуск» (card
-## docs/levels/05_new.md, D244; С8 session 4), plain data for `HoistCrane`:
+## docs/levels/05.md, D244; С8 session 4), plain data for `HoistCrane`:
 ## one tick of the hook in the shaft between the stations UP (the store, y 0)
 ## and DOWN (the cradle over the hopper, y `travel`).
 ##

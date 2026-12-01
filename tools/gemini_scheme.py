@@ -8,7 +8,7 @@ level's own data, so the picture Gemini paints over it lies on the collision.
     python3 tools/gemini_scheme.py level_03     # one level
     python3 tools/gemini_scheme.py all          # every level in ITEMS
     python3 tools/gemini_scheme.py level_03 --check docs/art/gemini/raw/g03_room_v1.jpg
-    python3 tools/gemini_scheme.py level_02 --check raw/g02_room_p2_v1.jpg --part 2
+    python3 tools/gemini_scheme.py level_09 --check raw/g09_room_v1.jpg
         -> build/backdrop/level_03_part1_check.jpg: the picture stretched over
            its rect with the lines and numbers of the scheme on top; a good
            picture has its floors on the cyan lines within half a cell
@@ -100,25 +100,6 @@ ITEMS = {
         ("leave", [25, 2.4, 2, 10.9]),           # 14 the cage, its cables and counterweight
         ("open", [27.1, 4.8, 1.75, 2.2], [27.98, 5.9]),  # 15 exit door on the gallery
     ],
-    "level_02": [
-        ("open", [1, 7, 1, 2]),                  # 1 entrance
-        ("leave", [3.1, 8.5, 0.8, 0.5]),         # 2 button 1
-        ("water", [5, 9, 9, 3]),                 # 3 pool 1
-        ("leave", [10.5, 8.75, 3, 0.5]),         # 4 float 1
-        ("leave", [14, 10, 0.5, 2]),             # 5 the sluice
-        ("water", [16, 12, 10, 3]),              # 6 pool 2
-        ("leave", [20.1, 14.5, 0.8, 0.5]),       # 7 the yellow valve wheel on the bottom
-        ("leave", [22.5, 11.75, 3, 0.5]),        # 8 float 2
-        ("pipe", None),                          # 9 the pipe with the open flange
-        ("water", [32, 12, 4, 3]),               # 10 the sump
-        ("leave", [36, 11, 1, 4]),               # 11 the sump's door
-        ("leave", [43.1, 11.5, 0.8, 0.5]),       # 12 button 2
-        ("leave", [45, 10, 1, 2]),               # 13 the tunnel's entry gate
-        ("leave", [46, 5.2, 10, 3.8]),           # 14 the pump room
-        ("water", [46, 12, 18, 2]),              # 15 the tunnel
-        ("leave", [64, 10, 1, 2]),               # 16 the tunnel's exit gate
-        ("open", [66.1, 10, 1.8, 2]),            # 17 exit
-    ],
     # level 04 «Plates», card D219 with the cart of D237/D240 (Boris, 30.11).
     # The rods from the plates to the switches are drawn by the code ("path").
     "level_04": [
@@ -143,18 +124,7 @@ ITEMS = {
         ("note", [17, 16.2]),                    # 15 the pit, open to the bottom
     ],
     # Level 05 on one screen (Artem, PR #121, D215).
-    "level_05": [
-        ("open", [1, 4, 1, 2]),                  # 1 entrance on the ledge
-        ("leave", [6, 4.6, 3, 1.6]),             # 2 the crane waiting at the ledge
-        ("line", [[6, 4], [28, 10.4]]),          # 3 the crane's sloping rail
-        ("leave", [9.8, 5, 2.8, 2.4]),           # 4 the door and the slab on two chains
-        ("leave", [15, 4.6, 2, 0.8]),            # 5 ceiling chunk 1
-        ("leave", [18.5, 5.7, 2, 0.8]),          # 6 ceiling chunk 2
-        ("leave", [22, 6.7, 2, 0.8]),            # 7 ceiling chunk 3
-        ("leave", [25, 11.4, 3, 1.6]),           # 8 the crane at its end stop
-        ("note", [15, 14.4]),                    # 9 the floor where the chunks lie
-    ],
-    # Level 02 «Dive», scene level_09 (D225, D229, D232; card docs/levels/02_new.md).
+    # Level 02 «Dive», scene level_09 (D225, D229, D232; card docs/levels/02.md).
     # Pipes of the two pumps are drawn by the code (flow marks, arrows): "path"
     # lines are orange like "line" but get no number.
     "level_09": [

@@ -1,6 +1,6 @@
 class_name ShopBoard
 extends Node2D
-## The shop's board of level 10 v3 «Пуск» (card docs/levels/05_new.md): one
+## The shop's board of level 10 v3 «Пуск» (card docs/levels/05.md): one
 ## on each floor, on the wall. Four rows (D280, after Artem's play; replaces
 ## «ни слова» of D244): PUMP, CRANE, LIGHT, DOOR, each with the icon and the
 ## colour its machine and the lever or plate that drives it wear

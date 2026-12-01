@@ -1,6 +1,6 @@
 class_name PartnerLook
 extends RefCounted
-## The shared look of level 10 v3 «Пуск» (card docs/levels/05_new.md; D279):
+## The shared look of level 10 v3 «Пуск» (card docs/levels/05.md; D279):
 ## one colour and one icon per purpose, so the board, a machine and the lever
 ## or plate that drives it read as one thing. For this level it replaces «all
 ## she uses is signal yellow» (D65): levers and plates take the colour of

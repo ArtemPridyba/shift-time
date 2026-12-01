@@ -1,7 +1,7 @@
 class_name Plant
 extends Node2D
 ## The shop's current and water in level 10 «Partner» v3 «Пуск» (card
-## docs/levels/05_new.md, D244), one recorded object for what works as one
+## docs/levels/05.md, D244), one recorded object for what works as one
 ## circle: furnace F with its hopper, the current along the cable to the lamps
 ## and switch S, pump M, the standpipe (whole or broken at the joint), the
 ## valve under plate D1 and tank C with its three divisions (D278: fork Y and

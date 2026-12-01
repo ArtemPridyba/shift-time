@@ -1,6 +1,6 @@
 extends SceneTree
 ## Plays level_12 (task С8, «Напарница» v3) by the steps of its card
-## (docs/levels/05_new.md, «Решение по шагам») watching the state of the world,
+## (docs/levels/05.md, «Решение по шагам») watching the state of the world,
 ## and writes the keys it pressed, tick by tick, as a solution file of
 ## `game/tests/solutions/`. The test runner then only replays that file.
 ##

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Level 10 «Partner» v3 in `level_12` (task С8 session 5, card
-## docs/levels/05_new.md): the wrong attempts of the card's table, recorded in
+## docs/levels/05.md): the wrong attempts of the card's table, recorded in
 ## `tests/solutions/level_12_*.json` by `tools/solve_level_12.gd`. The solution
 ## suite checks that none of them reaches the exit; here every one is played
 ## again and its end is checked for the reason the card gives, so a wrong file

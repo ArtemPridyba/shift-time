@@ -1,7 +1,7 @@
 class_name PanLift
 extends Node2D
 ## Pan P and cage L of level 10 «Partner» v3 «Пуск» (card
-## docs/levels/05_new.md, D244; С8 session 4): one recorded object for the two
+## docs/levels/05.md, D244; С8 session 4): one recorded object for the two
 ## ends of one rope over a pulley under the roof. The pan stands in the hall's
 ## floor at the end of the rails `pan_segment`; the cage, where she starts, at
 ## the bottom of its shaft in the boiler room. The rules are `PanRules`

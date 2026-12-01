@@ -1,6 +1,6 @@
 extends SceneTree
 ## Builds level 10 «Partner» v3 «Пуск» `levels/level_12.tscn` (card
-## docs/levels/05_new.md, D244). v3 has replaced v2 (D258: the files of v2
+## docs/levels/05.md, D244). v3 has replaced v2 (D258: the files of v2
 ## are gone); the scene keeps the name `level_12` and stays out of the level
 ## list (`"listed": false`) until it is played through by hand.
 ##

@@ -1,6 +1,6 @@
 class_name Collapse
 extends Node2D
-## The collapse of level 05 «Crane» (card docs/levels/05.md, D144), in three
+## The collapse of level 05 «Crane» (card docs/levels/later/05_crane.md, D144), in three
 ## quakes (`CollapsePlan`):
 ## 1. at the start the hall shakes, the hanging platforms fall one by one, each
 ##    followed by its lamp; the last one breaks on its stub and soon crumbles

@@ -1,6 +1,6 @@
 class_name Dawn
 extends Node2D
-## The end of level 10 v3 (card docs/levels/05_new.md: «в дверь: цех оживает
+## The end of level 10 v3 (card docs/levels/05.md: «в дверь: цех оживает
 ## на обоих этажах — и рассвет»). When the room is completed (the parent's
 ## `completed`), for `dawn_seconds` of `partner_look`: the camera pulls back
 ## to the whole shop, the night's dark of the room (`WorldLight`'s

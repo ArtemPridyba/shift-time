@@ -1,7 +1,7 @@
 class_name WeightPlate
 extends Node2D
 ## A plate that holds something while a weight lies on it (level 10 «Partner»
-## v3, card docs/levels/05_new.md: D1 keeps the standpipe's valve open, D2
+## v3, card docs/levels/05.md: D1 keeps the standpipe's valve open, D2
 ## and D3 come later): the heroine herself or a heavy body (group
 ## `plate_weight`, `presses_plate(rect)`, a cart with the stone in it).
 ##

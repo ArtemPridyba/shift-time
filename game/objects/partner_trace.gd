@@ -1,6 +1,6 @@
 class_name PartnerTrace
 extends Node2D
-## Her silhouette in level 10 v3 (card docs/levels/05_new.md, «Напарница
+## Her silhouette in level 10 v3 (card docs/levels/05.md, «Напарница
 ## видна»; D244). While the room shows a world tick earlier than her latest (a
 ## replay, Shift held, also over still ticks at the head) a half-clear figure in the time colour
 ## walks her old path there; it fades out when she comes close to it.
