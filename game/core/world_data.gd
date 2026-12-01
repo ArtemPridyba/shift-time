@@ -355,4 +355,6 @@ static func validate_skins(skins: Variant, where: String) -> PackedStringArray:
 			errors.append("%s: skin %s needs 'rect' [x, y, w, h] with w, h above 0" % [where, skin["node"]])
 		if skin.has("child") and not (skin["child"] is float or skin["child"] is int):
 			errors.append("%s: skin %s: 'child' must be an index" % [where, skin["node"]])
+		if skin.has("z_index") and not (skin["z_index"] is float or skin["z_index"] is int):
+			errors.append("%s: skin %s: 'z_index' must be a number" % [where, skin["node"]])
 	return errors

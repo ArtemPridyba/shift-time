@@ -103,6 +103,7 @@ func _physics_process(delta: float) -> void:
 	var own := get_real_velocity()
 	if is_on_floor():
 		own -= get_platform_velocity()
+	_rig.seated = is_on_floor() and absf(own.x) < 10.0 and _in_rail_cart()
 	_rig.step(own, is_on_floor(), delta, _footing())
 	if axis != 0.0 and signf(axis) != _facing:
 		_facing = signf(axis)
@@ -118,6 +119,18 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
 		_rig.play("press")
 		_try_interact()
+
+
+## True when her feet rest inside a recorded `RailCart` tub (level 05), so she
+## sits down inside it like in level 04 without changing her physics or controls.
+func _in_rail_cart() -> bool:
+	if not is_inside_tree():
+		return false
+	var rect := body_rect()
+	for node in get_tree().get_nodes_in_group("rail_cart"):
+		if node.has_method("carries") and bool(node.call("carries", rect)):
+			return true
+	return false
 
 
 ## The flight of stairs under her feet for the doll (D120): the top of the

@@ -24,6 +24,7 @@ var _fade_seconds := 0.3
 var _box: SubViewportContainer
 var _view: SubViewport
 var _camera: Camera2D
+var _backdrop_attached := false
 
 
 func _ready() -> void:
@@ -78,6 +79,12 @@ func floor_of(point: Vector2) -> int:
 func _process(delta: float) -> void:
 	if _view.world_2d != get_viewport().world_2d:
 		_view.world_2d = get_viewport().world_2d
+	if not _backdrop_attached:
+		var room := get_parent()
+		var backdrop := room.get_node_or_null("WorldBack/Backdrop") as WorldBackdrop if room != null else null
+		if backdrop != null:
+			backdrop.attach_to_viewport(_view)
+			_backdrop_attached = true
 	var player := get_node_or_null(player_path)
 	var hers := -1
 	if player != null and player.has_method("body_rect"):

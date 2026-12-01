@@ -371,17 +371,20 @@ func _draw() -> void:
 	var half := _length / 2.0
 	var bottom := -_wheel
 	var top := bottom - _body
-	var tub := PackedVector2Array([Vector2(-half, top), Vector2(half, top), Vector2(half - 10.0, bottom), Vector2(-half + 10.0, bottom)])
-	draw_colored_polygon(tub, TUB_COLOR)
-	draw_rect(Rect2(Vector2(-half + 6.0, top + 4.0), Vector2(_length - 12.0, 6.0)), INNER_COLOR)
+	var has_skin := get_node_or_null("Skin") != null
+	if not has_skin:
+		var tub := PackedVector2Array([Vector2(-half, top), Vector2(half, top), Vector2(half - 10.0, bottom), Vector2(-half + 10.0, bottom)])
+		draw_colored_polygon(tub, TUB_COLOR)
+		draw_rect(Rect2(Vector2(-half + 6.0, top + 4.0), Vector2(_length - 12.0, 6.0)), INNER_COLOR)
 	if wood:
 		for i in 4:
 			var at := Vector2(-half + 22.0 + float(i) * 22.0, top - 6.0 + float(i % 2) * 4.0)
 			draw_line(at + Vector2(-10.0, 0.0), at + Vector2(10.0, 0.0), WOOD_COLOR, 12.0)
 			draw_circle(at + Vector2(10.0, 0.0), 6.0, WOOD_END)
-	draw_line(Vector2(-half, top), Vector2(half, top), RIM_COLOR, 4.0)
-	for x: float in [-half + 8.0, -8.0, half - 22.0]:
-		draw_circle(Vector2(x + 7.0, top + 18.0), 2.5, RIVET_COLOR)
+	if not has_skin:
+		draw_line(Vector2(-half, top), Vector2(half, top), RIM_COLOR, 4.0)
+		for x: float in [-half + 8.0, -8.0, half - 22.0]:
+			draw_circle(Vector2(x + 7.0, top + 18.0), 2.5, RIVET_COLOR)
 	var axle := half - 22.0
 	for x: float in [-axle, axle]:
 		var hub := Vector2(x, -_wheel)
@@ -394,7 +397,7 @@ func _draw() -> void:
 		draw_rect(Rect2(shoe + Vector2(0.0, -8.0), Vector2(6.0, 16.0)), BRAKE_COLOR)
 		draw_line(shoe + Vector2(3.0, -8.0), shoe + Vector2(14.0, -_body - 8.0), BRAKE_COLOR, 4.0)
 		draw_circle(shoe + Vector2(14.0, -_body - 8.0), 5.0, BRAKE_COLOR)
-	else:
+	elif not has_skin:
 		draw_line(shoe + Vector2(8.0, -4.0), shoe + Vector2(26.0, -12.0), BRAKE_OFF_COLOR, 3.0)
-	if label != "":
+	if label != "" and not has_skin:
 		draw_string(ThemeDB.fallback_font, Vector2(-half + 12.0, top + 36.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, RIM_COLOR)

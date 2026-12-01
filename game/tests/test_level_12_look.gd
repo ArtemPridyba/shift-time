@@ -235,6 +235,8 @@ func test_floor_window() -> void:
 	room_time.apply_change("crane", crane.get_interaction_change([])[0]["state"])
 	await _ticks(20)
 	check(window.is_open() and window.floor_of(window.looks_at()) == 1, "the hook moves in the boiler room: its window opens (%s)" % window.looks_at())
+	var sub_view := window.get_node_or_null("Box/View") as SubViewport
+	check(sub_view != null and sub_view.get_node_or_null("BackdropLayer/Picture") != null, "the floor window mirrors the painted backdrop")
 	await _free(room)
 
 
@@ -306,7 +308,7 @@ func test_level_12_objects_wear_kit_pictures() -> void:
 		"pan P and cage L wear their pictures")
 	room.queue_free()
 	await room.get_tree().process_frame
-	for broken: Variant in [{}, [{"node": "CartV"}], [{"node": "CartV", "picture": "cage", "rect": [0, 0, 0, 5]}]]:
+	for broken: Variant in [{}, [{"node": "CartV"}], [{"node": "CartV", "picture": "cage", "rect": [0, 0, 0, 5]}], [{"node": "CartV", "picture": "cage", "rect": [0, 0, 5, 5], "z_index": "bad"}]]:
 		check(not WorldData.validate_skins(broken, "test").is_empty(), "broken skins %s are reported" % [broken])
 
 

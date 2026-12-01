@@ -414,11 +414,16 @@ func _draw_joint(t: float) -> void:
 func _draw_pump() -> void:
 	if not pump_rect.has_area():
 		return
-	draw_rect(pump_rect, IRON)
+	var casing := Color("#1f2226")
+	# Mounting feet anchored to the floor.
+	draw_rect(Rect2(pump_rect.position.x - 6.0, pump_rect.end.y - 8.0, 18.0, 8.0), IRON_EDGE)
+	draw_rect(Rect2(pump_rect.end.x - 12.0, pump_rect.end.y - 8.0, 18.0, 8.0), IRON_EDGE)
+	draw_rect(pump_rect, casing)
 	draw_rect(pump_rect, IRON_EDGE, false, 3.0)
 	var centre := pump_rect.get_center()
 	var angle := float(run) * 0.25
 	var r := minf(pump_rect.size.x, pump_rect.size.y) * 0.32
+	draw_circle(centre, r + 4.0, IRON)
 	for i in 3:
 		var a := angle + TAU * float(i) / 3.0
 		draw_line(centre, centre + Vector2(cos(a), sin(a)) * r, GAUGE, 4.0)
@@ -484,19 +489,35 @@ func _draw_pour() -> void:
 		draw_line(at - half, at + half, WOOD, 10.0)
 
 
-## Tank C on the hall's wall: water to its level and three marks, the gauge
-## needle on its divisions.
+## Tank C on the hall's wall: riveted iron shell mounted to the wall, a sight
+## glass showing water to its level with three marks, and its gauge dial.
 func _draw_tank() -> void:
 	if not tank_rect.has_area():
 		return
-	draw_rect(tank_rect, IRON)
+	var shell := Color("#1e2126")
+	var band := Color("#343940")
+	# Wall brackets anchoring the tank to the left wall.
+	for y_frac: float in [0.2, 0.8]:
+		var by := tank_rect.position.y + tank_rect.size.y * y_frac
+		draw_rect(Rect2(tank_rect.position.x - 16.0, by - 6.0, 18.0, 12.0), IRON_EDGE)
+	draw_rect(tank_rect, shell)
+	# Riveted horizontal bands across the tank body.
+	for y_frac: float in [0.06, 0.5, 0.94]:
+		var by := tank_rect.position.y + tank_rect.size.y * y_frac
+		draw_rect(Rect2(tank_rect.position.x, by - 4.0, tank_rect.size.x, 8.0), band)
+	# Sight glass in the middle: dark backing, water column, division marks.
+	var glass_w := clampf(tank_rect.size.x * 0.26, 24.0, 40.0)
+	var glass := Rect2(tank_rect.get_center().x - glass_w * 0.5, tank_rect.position.y + 18.0, glass_w, tank_rect.size.y - 36.0)
+	draw_rect(glass, Color("#101418"))
 	var full := float(c) / float(maxi(rules.c_max(), 1))
-	var h := tank_rect.size.y * full
-	draw_rect(Rect2(tank_rect.position.x, tank_rect.end.y - h, tank_rect.size.x, h), WATER)
+	var h := glass.size.y * full
+	if h > 0.0:
+		draw_rect(Rect2(glass.position.x + 2.0, glass.end.y - h, glass.size.x - 4.0, h), Color(0.45, 0.64, 0.78, 0.85))
 	for i in range(1, rules.divisions):
-		var y := tank_rect.end.y - tank_rect.size.y * float(i) / float(rules.divisions)
-		draw_line(Vector2(tank_rect.position.x, y), Vector2(tank_rect.position.x + 18.0, y), GAUGE, 3.0)
-	draw_rect(tank_rect, IRON_EDGE, false, 4.0)
+		var y := glass.end.y - glass.size.y * float(i) / float(rules.divisions)
+		draw_line(Vector2(glass.position.x - 6.0, y), Vector2(glass.end.x + 6.0, y), GAUGE, 2.0)
+	draw_rect(glass, IRON_EDGE, false, 2.0)
+	draw_rect(tank_rect, IRON_EDGE, false, 3.0)
 	_draw_dial(Vector2(tank_rect.end.x + 26.0, tank_rect.position.y + 26.0), 20.0)
 
 

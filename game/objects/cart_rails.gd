@@ -12,8 +12,9 @@ extends Node2D
 ##
 ## Data: `segments` as in `RailTrack.from_data`, in room px.
 
-const RAIL_COLOR := Color("#8a8f96")
-const SLEEPER_COLOR := Color("#4a3a2c")
+const RAIL_COLOR := Color("#5a6068")
+const RAIL_TOP := Color("#8a9199")
+const SLEEPER_COLOR := Color("#2e2620")
 const BUFFER_COLOR := Color("#d9b400")
 const SLEEPER_STEP := 24.0
 
@@ -85,12 +86,16 @@ func _draw() -> void:
 		var d := 0.0
 		while d <= length:
 			var at := track.point_at(id, d) + Vector2(0.0, rail_drop)
-			draw_line(at + Vector2(-5.0, 2.0), at + Vector2(5.0, 6.0), SLEEPER_COLOR, 6.0)
+			draw_line(at + Vector2(-6.0, 2.0), at + Vector2(6.0, 2.0), SLEEPER_COLOR, 4.0)
 			d += SLEEPER_STEP
 		var line := PackedVector2Array()
+		var top_line := PackedVector2Array()
 		for p in pts:
-			line.append(p + Vector2(0.0, rail_drop))
+			var at := p + Vector2(0.0, rail_drop)
+			line.append(at)
+			top_line.append(at + Vector2(0.0, -1.5))
 		draw_polyline(line, RAIL_COLOR, 4.0)
+		draw_polyline(top_line, RAIL_TOP, 1.5)
 		var end: Dictionary = track.end_of(id)
 		if str(end.get("kind", "")) == RailTrack.END_STOP and str(end.get("stop", "")) == RailTrack.STOP_DEAD_END:
 			var last := pts[pts.size() - 1] + Vector2(0.0, rail_drop)

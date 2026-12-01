@@ -117,9 +117,9 @@ static func draw_cells(item: CanvasItem, at: Vector2, full: int, total: int, cel
 
 ## A round badge with an icon in it: the dark disc, a ring of the colour.
 static func draw_badge(item: CanvasItem, icon: String, at: Vector2, radius: float, colour: Color) -> void:
-	item.draw_circle(at, radius + 2.0, DARK)
-	item.draw_arc(at, radius, 0.0, TAU, 24, colour, 3.0)
-	draw_icon(item, icon, at, radius * 1.2, colour)
+	item.draw_circle(at, radius + 1.5, Color(DARK, minf(colour.a + 0.25, 0.85)))
+	item.draw_arc(at, radius, 0.0, TAU, 24, colour, 2.0)
+	draw_icon(item, icon, at, radius * 1.15, colour)
 
 
 ## An icon `size` px across centred on `at`, in one colour. `turn`: the
