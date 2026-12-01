@@ -1,8 +1,8 @@
 extends SceneTree
 ## Builds level 10 «Partner» v3 «Пуск» `levels/level_12.tscn` (card
-## docs/levels/05_new.md, D244). The scene is `level_12` until v3 replaces
-## v2 in `level_10` (a separate decision, D-question in docs/decisions.md);
-## it stays out of the level list (`"listed": false`) while it is built.
+## docs/levels/05_new.md, D244). v3 has replaced v2 (D258: the files of v2
+## are gone); the scene keeps the name `level_12` and stays out of the level
+## list (`"listed": false`) until it is played through by hand.
 ##
 ## Two floors of one time, 52x34 cells: up top the crane's hall (rows 2-14),
 ## down below the boiler room (rows 17-30); between them only the shafts of
@@ -13,11 +13,13 @@ extends SceneTree
 ## exit on the platform and grey labelled markers where the parts will stand.
 ## Session 2 puts in the current and the water (`_add_current_and_water`):
 ## sump A and the flood over the floor, plate D1, rope R and stone K, switch
-## S, fork Y, the plant (furnace F, pump M, standpipe, tank C), the rains of
-## fire pipe Z and the torch by the cage. Session 3 puts in the recorded
-## carts (`_add_carts`): the rails, carts V, G and W2, stop U with its rod and
-## lever, switch H at the cradle UP, plate D2, barrier B; the rest are still
-## markers.
+## S, the plant (furnace F, pump M, standpipe, tank C) and the torch by the
+## cage. Session 3 puts in the recorded carts (`_add_carts`): the rails, carts
+## V, G and W2, stop U with its rod and lever, switch H, plate D2, barrier B.
+## Session 4 the crane, the pan and cage, the door. Session 6 how the partner
+## shows (`_add_partner_look`) and the dawn at the exit. After Artem's play
+## (1.12, D277, D278): the cab with T, H and D2 hangs by the cradle UP, fork Y
+## and fire pipe Z are gone, the riser bursts when tank C is overfilled.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_12.gd
@@ -30,8 +32,8 @@ const LAYOUT_FILE := "../tools/level_12_layout.json"
 
 ## Parts that are built (session 2: the current and the water), no markers.
 const BUILT := {
-	"hall": ["C", "Y", "Z", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E"],
-	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V", "L"],
+	"hall": ["C", "cab", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E", "board"],
+	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V", "L", "board"],
 }
 ## How high the torch's stand holds it over the floor (as in level 03).
 const TORCH_STAND_PX := 28.0
@@ -43,8 +45,6 @@ const LINE_COLOURS := {
 	"rails": Color(0.75, 0.7, 0.6, 0.8),
 	"standpipe": Color(0.35, 0.55, 0.75, 0.8),
 	"pipe_to_c": Color(0.35, 0.55, 0.75, 0.8),
-	"pipe_z": Color(0.35, 0.55, 0.75, 0.8),
-	"pipe_z_down": Color(0.35, 0.55, 0.75, 0.8),
 	"cable": Color(0.85, 0.7, 0.2, 0.8),
 	"rod_u": Color(0.6, 0.6, 0.6, 0.8),
 }
@@ -109,6 +109,8 @@ func _initialize() -> void:
 			_marker(root, markers, "%s_%s" % [floor_name.capitalize(), key], key, part["rect"], cell)
 
 	_add_current_and_water(root, parts_data, cell)
+	_add_links(root, parts_data, cell)
+	_add_partner_look(root, parts_data, cell, spawn.position)
 
 	# The way out: the door in the back wall of the platform over the cage's
 	# shaft, open while current goes to it (`Plant.door_fraction`).
@@ -122,6 +124,11 @@ func _initialize() -> void:
 	door.follow_path = NodePath("../../Plant")
 	exit.add_child(door)
 	door.owner = root
+	# The end: the shop comes alive and dawn comes in at the door.
+	var dawn := Dawn.new()
+	dawn.name = "Dawn"
+	dawn.glow_at = exit.position
+	_own(root, dawn)
 
 	var player: Node2D = (load("res://objects/player.tscn") as PackedScene).instantiate()
 	_own(root, player)
@@ -146,6 +153,12 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	# Neither lifts her: she drowns in them (`lifts_player` in levels.json).
 	_water(root, "A", parts["sump"]["rect"], cell, 8000)
 	_water(root, "flood", parts["flood"]["rect"], cell, 0)
+	# The cab before the controls in it: they are drawn over it.
+	var cab := ControlCab.new()
+	cab.name = "Cab"
+	cab.box = _rect(hall["cab"]["rect"], cell)
+	cab.hangers_to = float(parts["cab"]["hangers_to"]) * cell
+	_own(root, cab)
 	_add_carts(root, parts, cell)
 
 	var plate := WeightPlate.new()
@@ -154,6 +167,7 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	var d1: Array = boiler["D1"]["rect"]
 	plate.position = Vector2((float(d1[0]) + float(d1[2]) / 2.0) * cell, (float(d1[1]) + float(d1[3])) * cell)
 	plate.width = float(d1[2]) * cell
+	plate.role = "pump"
 	_own(root, plate)
 
 	var rope_data: Dictionary = parts["rope_r"]
@@ -176,15 +190,15 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	_own(root, stone)
 
 	var levers: Dictionary = parts["levers"]
-	for key: String in ["S", "Y"]:
-		var lever: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
-		lever.name = "Lever" + key
-		lever.object_id = key
-		lever.target_id = "plant"
-		lever.power_key = "s_door" if key == "S" else "y_z"
-		lever.on = false
-		lever.position = _point(levers[key], cell)
-		_own(root, lever)
+	var lever_s: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
+	lever_s.name = "LeverS"
+	lever_s.object_id = "S"
+	lever_s.target_id = "plant"
+	lever_s.power_key = "s_door"
+	lever_s.on = false
+	lever_s.role = "power"
+	lever_s.position = _point(levers["S"], cell)
+	_own(root, lever_s)
 
 	var plant := Plant.new()
 	plant.name = "Plant"
@@ -193,28 +207,16 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	plant.stone_id = "K"
 	plant.sump_id = "A"
 	plant.flood_id = "flood"
-	plant.z_ids = PackedStringArray(["z_hall", "z_boiler"])
 	plant.furnace_rect = _rect(boiler["F"]["rect"], cell)
 	plant.pump_rect = _rect(boiler["M"]["rect"], cell)
 	plant.tank_rect = _rect(hall["C"]["rect"], cell)
 	plant.joint_rect = _rect(joint, cell)
 	plant.standpipe = _points(parts["standpipe"], cell)
 	plant.pipe_to_c = _points(parts["pipe_to_c"], cell)
-	plant.pipe_z = _points(parts["pipe_z"], cell)
-	plant.pipe_z_down = _points(parts["pipe_z_down"], cell)
 	plant.cable = _points(parts["cable"], cell)
+	plant.gauge_at = _point(parts["pressure"]["gauge"], cell)
+	plant.burst_at = _point(parts["pressure"]["burst"], cell)
 	_own(root, plant)
-
-	var rains: Dictionary = parts["z_rain"]
-	for key: String in ["hall", "boiler"]:
-		var span: Array = rains[key]
-		var rain := Sprinkler.new()
-		rain.name = "Z" + key.capitalize()
-		rain.object_id = "z_" + key
-		rain.powered = false
-		rain.size = Vector2(float(span[1]) - float(span[0]), float(span[3]) - float(span[2])) * cell
-		rain.position = Vector2((float(span[0]) + float(span[1])) / 2.0, float(span[2])) * cell
-		_own(root, rain)
 
 	_add_crane_and_pan(root, parts, cell)
 
@@ -241,6 +243,11 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 		lever.object_id = key
 		lever.on = false
 		lever.position = _point(carts[key], cell)
+		# Off sends the cart right to the pan, on left into the dead end.
+		lever.handle_flip = key == "H"
+		# D279: the colour of its purpose; switch H's knob glows.
+		lever.role = "switch" if key == "H" else "stop"
+		lever.glow = key == "H"
 		_own(root, lever)
 	var d2 := WeightPlate.new()
 	d2.name = "PlateD2"
@@ -248,6 +255,7 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 	var d2_rect: Array = hall["D2"]["rect"]
 	d2.position = Vector2((float(d2_rect[0]) + float(d2_rect[2]) / 2.0) * cell, (float(d2_rect[1]) + float(d2_rect[3])) * cell)
 	d2.width = float(d2_rect[2]) * cell
+	d2.role = "stop"
 	_own(root, d2)
 	var b_rect := _rect(hall["B"]["rect"], cell)
 	var barrier: WoodZone = (load("res://objects/wood_zone.tscn") as PackedScene).instantiate()
@@ -328,7 +336,7 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 		_own(root, cart)
 
 
-## Session 4: the crane between UP and DOWN with lever T in the cab, plate
+## Session 4: the crane between UP and DOWN with lever T in the cab by UP, plate
 ## D3, pan P and cage L on one rope; after the carts and the plant (the crane
 ## moves a cart and takes pressure from C last in a tick, the pan moves its
 ## cart).
@@ -350,7 +358,10 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	var t: Array = hall["T"]["rect"]
 	crane.lever_point = Vector2((float(t[0]) + float(t[2]) / 2.0) * cell, (float(t[1]) + float(t[3])) * cell)
 	crane.cradle_width = float(hall["UP"]["rect"][2]) * cell
+	crane.lever_role = "crane"
 	_own(root, crane)
+	# The wood of W2 pours from its tub at DOWN into the hopper.
+	(root.get_node("Plant") as Plant).pour_from = crane.down_point + Vector2(0.0, -40.0)
 
 	var d3 := WeightPlate.new()
 	d3.name = "PlateD3"
@@ -358,6 +369,7 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	var d3_rect: Array = hall["D3"]["rect"]
 	d3.position = Vector2((float(d3_rect[0]) + float(d3_rect[2]) / 2.0) * cell, (float(d3_rect[1]) + float(d3_rect[3])) * cell)
 	d3.width = float(d3_rect[2]) * cell
+	d3.role = "stop"
 	_own(root, d3)
 
 	var pan := PanLift.new()
@@ -374,6 +386,60 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	pan.travel_px = (cage_floor - float(p_rect[1])) * cell
 	pan.pulley_rect = _rect(hall["pulley"]["rect"], cell)
 	_own(root, pan)
+
+
+## After Artem's play (D279): what drives what. From each lever and plate a
+## running dash and dot line to its machine, in the colour of its purpose, a
+## badge by the control and one on the machine; the machines the board names
+## wear its icon. The ways are drawn around the parts (`links` in the
+## layout: points in cells). After the parts: it reads them, and draws over.
+func _add_links(root: Node, parts: Dictionary, cell: int) -> void:
+	var data: Dictionary = parts["links"]
+	var links := PartnerLinks.new()
+	links.name = "PartnerLinks"
+	var list: Array = []
+	for entry: Dictionary in data["lines"]:
+		var one := entry.duplicate(true)
+		one["points"] = _points(entry["points"], cell)
+		list.append(one)
+	links.links = list
+	var badges: Array = []
+	for entry: Dictionary in data["badges"]:
+		badges.append({"icon": entry["icon"], "role": entry["role"], "at": _point(entry["at"], cell), "radius": float(entry.get("radius", 18))})
+	links.badges = badges
+	_own(root, links)
+
+
+## Session 6: how the partner shows (card «Напарница видна»): the shop's
+## board on both floors, the sparks on levers and plates and the boot prints,
+## her silhouette in the replay and the echoes under Shift, the window of the
+## other floor. Only the look; the trace is recorded but nothing reads it.
+func _add_partner_look(root: Node, parts: Dictionary, cell: int, spawn_at: Vector2) -> void:
+	for floor_name: String in ["hall", "boiler"]:
+		var board := ShopBoard.new()
+		board.name = "Board" + floor_name.capitalize()
+		var rect := _rect(parts[floor_name]["board"]["rect"], cell)
+		board.position = rect.position
+		board.size = rect.size
+		_own(root, board)
+	var marks := PartnerMarks.new()
+	marks.name = "PartnerMarks"
+	marks.watch = [
+		{"id": "U", "key": "on"}, {"id": "H", "key": "on"}, {"id": "S", "key": "on"},
+		{"id": "D1", "key": "pressed"}, {"id": "D2", "key": "pressed"}, {"id": "D3", "key": "pressed"},
+		{"id": "crane", "key": "to", "unless": "auto"}, {"id": "V", "key": "braked"},
+	]
+	_own(root, marks)
+	var trace := PartnerTrace.new()
+	trace.name = "PartnerTrace"
+	trace.home = spawn_at
+	_own(root, trace)
+	var window := FloorWindow.new()
+	window.name = "FloorWindow"
+	var floors: Array[Rect2] = [Rect2(0, 0, 52 * cell, 16 * cell), Rect2(0, 16 * cell, 52 * cell, 18 * cell)]
+	window.floors = floors
+	window.watch = PackedStringArray(["crane", "P", "V", "G", "W2"])
+	_own(root, window)
 
 
 ## How far along `segment` its line comes to `x` (the segments run one way

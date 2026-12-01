@@ -214,8 +214,7 @@ func _rewind(objects: Array, player_rect: Rect2, frames: int) -> Step:
 	for i in frames:
 		if timeline.at_start():
 			break
-		var back := timeline.cursor() if timeline.held() > 0 else timeline.cursor() - 1
-		if crushes(timeline.frame_at(back), objects, player_rect):
+		if crushes(timeline.frame_at(timeline.frame_back()), objects, player_rect):
 			if moved == 0:
 				return Step.WAITED
 			break

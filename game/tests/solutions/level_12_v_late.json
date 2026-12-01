@@ -8,7 +8,7 @@
 		{ "actions": ["interact"], "ticks": 2 },
 		{ "actions": [], "ticks": 2 },
 		{ "actions": ["rewind", "move_left"], "ticks": 55 },
-		{ "actions": ["rewind"], "ticks": 84 },
+		{ "actions": ["rewind"], "ticks": 190 },
 		{ "actions": ["rewind", "interact"], "ticks": 2 },
 		{ "actions": ["rewind"], "ticks": 2 },
 		{ "actions": [], "ticks": 234 }

@@ -47,7 +47,7 @@ const EXAMPLES := 3
 ## point `at` is checked instead. `fuel` of the plant counts ticks of fire
 ## left: the wood of a cart pours in at once (the hopper shows only whether
 ## it holds wood).
-const COUNTER_KEYS: Array[String] = ["since", "index", "target", "run", "d", "fuel"]
+const COUNTER_KEYS: Array[String] = ["since", "index", "target", "run", "d", "fuel", "wood_at"]
 ## Keys on a finer scale than the usual 0…1000, by how much: the water level
 ## and what a pump sent down the drain run 0…10000 (Water.LEVEL_MAX), and
 ## tank C of level 10 v3 (`PlantRules.DIVISION` a division).

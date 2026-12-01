@@ -51,19 +51,19 @@
    },
    "cab": {
     "rect": [
-     1,
-     11,
-     2.6,
-     4
+     8.3,
+     11.6,
+     3.6,
+     2.3
     ],
     "name": "cab"
    },
    "T": {
     "rect": [
-     3.3,
-     14,
+     11.0,
+     12.9,
      0.6,
-     1
+     1.0
     ],
     "name": "lever T"
    },
@@ -87,39 +87,21 @@
    },
    "D2": {
     "rect": [
-     1.1,
-     14.85,
-     1.8,
+     8.5,
+     13.75,
+     1.0,
      0.15
     ],
     "name": "plate D2"
    },
    "H": {
     "rect": [
-     11.0,
-     14,
+     9.9,
+     12.9,
      0.6,
-     1
+     1.0
     ],
     "name": "switch H"
-   },
-   "Y": {
-    "rect": [
-     20.6,
-     9.5,
-     1.2,
-     1.2
-    ],
-    "name": "fork Y"
-   },
-   "Z": {
-    "rect": [
-     21.5,
-     4.2,
-     2.4,
-     0.4
-    ],
-    "name": "fire pipe Z"
    },
    "U": {
     "rect": [
@@ -132,10 +114,10 @@
    },
    "board": {
     "rect": [
-     27,
-     4,
-     4.5,
-     2
+     25.5,
+     7.9,
+     6.5,
+     3.2
     ],
     "name": "board"
    },
@@ -296,10 +278,10 @@
    },
    "board": {
     "rect": [
-     27,
-     20,
-     4.5,
-     2
+     25.5,
+     23.2,
+     6.5,
+     3.2
     ],
     "name": "board"
    },
@@ -323,14 +305,51 @@
    }
   },
   "rails": {
-   "hall_dead_end": [[14, 15], [5.4, 15.25]],
-   "hall_to_pan": [[14, 15], [41, 15.3]],
-   "boiler": [[38, 30.2], [19, 30.9], [14, 31]]
+   "hall_dead_end": [
+    [
+     14,
+     15
+    ],
+    [
+     5.4,
+     15.25
+    ]
+   ],
+   "hall_to_pan": [
+    [
+     14,
+     15
+    ],
+    [
+     41,
+     15.3
+    ]
+   ],
+   "boiler": [
+    [
+     38,
+     30.2
+    ],
+    [
+     19,
+     30.9
+    ],
+    [
+     14,
+     31
+    ]
+   ]
   },
   "carts": {
-   "_about": "Session 3 (D264): the rails above are lines of a cart's middle, each laid downhill from its start and ending at a buffer (CartRoll): the cradle UP (14, 15) forks into the dead end (G rests at its end) and the way to pan P; the lower rails run from V's place on the right down to the station DOWN (14, 31). Switch H on its floor point tilts the cradle into the dead end; lever U drops stop U at the left end of D1 (column stop_U) through rod_u; V stands braked at its rect; W2 on DOWN, G at the dead end.",
-   "H": [11.3, 15],
-   "U": [25.3, 15]
+   "_about": "Session 3 (D264): the rails above are lines of a cart's middle, each laid downhill from its start and ending at a buffer (CartRoll): the cradle UP (14, 15) forks into the dead end (G rests at its end) and the way to pan P; the lower rails run from V's place on the right down to the station DOWN (14, 31). Switch H on its floor point in the cab tilts the cradle into the dead end (its handle leans to where the cart will go); lever U drops stop U at the left end of D1 (column stop_U) through rod_u; V stands braked at its rect; W2 on DOWN, G at the dead end.",
+   "H": [
+    10.2,
+    13.9
+   ],
+   "U": [
+    25.3,
+    15
+   ]
   },
   "standpipe": [
    [
@@ -347,12 +366,12 @@
    ],
    [
     21.2,
-    10.7
+    10
    ]
   ],
   "pipe_to_c": [
    [
-    20.6,
+    21.2,
     10
    ],
    [
@@ -362,34 +381,6 @@
    [
     3.4,
     9
-   ]
-  ],
-  "pipe_z": [
-   [
-    21.8,
-    10
-   ],
-   [
-    23.5,
-    10
-   ],
-   [
-    23.5,
-    4.6
-   ]
-  ],
-  "pipe_z_down": [
-   [
-    23.5,
-    10
-   ],
-   [
-    23.5,
-    17.6
-   ],
-   [
-    20.8,
-    17.6
    ]
   ],
   "cable": [
@@ -451,29 +442,25 @@
    ]
   },
   "levers": {
-   "_about": "Floor points (base of the handle) of the levers that reach the parts: Y under the fork in the hall, S by cage L.",
-   "Y": [
-    22.6,
-    15
-   ],
+   "_about": "Floor points (base of the handle) of the levers that reach the parts: S by cage L.",
    "S": [
     43.6,
     31
    ]
   },
-  "z_rain": {
-   "_about": "The rains of fire pipe Z: [x from, x to, pipe row, floor row]; over the passage by fork Y and over rope R.",
-   "hall": [
-    21.5,
-    23.9,
-    4.6,
-    15
+  "cab": {
+   "_about": "The cab with the crane's controls (D277): it hangs from the roof over the start of the dead end, left of the cradle UP; its floor (row 13.9) is one cell over the hall's, the carts roll under it into the dead end. In it from the cradle inwards: lever T, switch H, and plate D2 at its back wall, where no way across the hall passes.",
+   "hangers_to": 2.5
+  },
+  "pressure": {
+   "_about": "Once tank C is full and the pump still pushes, the pressure grows (D278): the gauge on the riser in the hall, in sight of lever U, goes into the red and the pipes shake; after plant.burst_seconds the riser bursts in the boiler room at `burst` and floods it.",
+   "gauge": [
+    21.2,
+    12.4
    ],
-   "boiler": [
-    16.8,
-    20.8,
-    17.6,
-    31
+   "burst": [
+    21.2,
+    25.5
    ]
   },
   "flood": {
@@ -492,6 +479,241 @@
     31,
     6,
     1
+   ]
+  },
+  "links": {
+   "_about": "D279, after Artem's play: what drives what (PartnerLinks). A running dash and dot line from each control to its machine, in cells, from a badge by the control; it runs while the control acts (`key` of its state equals `value`, true by default; `method` of the control instead; `also` must hold too; no key: always). `badges`: the machines the board names (pump M, the furnace = light, tank C of the crane) and the standpipe's valve wear their icon.",
+   "lines": [
+    {
+     "id": "crane",
+     "method": "stands",
+     "value": false,
+     "role": "crane",
+     "icon": "crane",
+     "end_icon": "crane",
+     "points": [
+      [
+       11.3,
+       12.6
+      ],
+      [
+       11.3,
+       2.44
+      ],
+      [
+       12.9,
+       2.44
+      ]
+     ]
+    },
+    {
+     "id": "H",
+     "role": "switch",
+     "icon": "switch",
+     "end_icon": "switch",
+     "points": [
+      [
+       10.2,
+       14.34
+      ],
+      [
+       12.19,
+       14.34
+      ],
+      [
+       12.19,
+       14.6
+      ]
+     ]
+    },
+    {
+     "id": "D2",
+     "key": "pressed",
+     "role": "stop",
+     "icon": "stop",
+     "end_icon": "stop",
+     "points": [
+      [
+       9.0,
+       14.34
+      ],
+      [
+       9.0,
+       14.88
+      ],
+      [
+       13.75,
+       14.88
+      ]
+     ]
+    },
+    {
+     "id": "U",
+     "key": "on",
+     "role": "stop",
+     "icon": "stop",
+     "end_icon": "stop",
+     "points": [
+      [
+       26.17,
+       14.45
+      ],
+      [
+       26.17,
+       17.03
+      ],
+      [
+       16.1,
+       17.03
+      ],
+      [
+       16.1,
+       30.08
+      ]
+     ]
+    },
+    {
+     "id": "D1",
+     "key": "pressed",
+     "role": "pump",
+     "icon": "pump",
+     "points": [
+      [
+       17.5,
+       31.4
+      ],
+      [
+       19.35,
+       31.4
+      ],
+      [
+       19.35,
+       30.95
+      ]
+     ]
+    },
+    {
+     "id": "S",
+     "key": "on",
+     "value": false,
+     "also": [
+      {
+       "id": "plant",
+       "key": "fire"
+      }
+     ],
+     "role": "power",
+     "icon": "pump",
+     "points": [
+      [
+       43.1,
+       29.7
+      ],
+      [
+       43.1,
+       26.64
+      ],
+      [
+       7.2,
+       26.64
+      ],
+      [
+       7.2,
+       28.55
+      ]
+     ]
+    },
+    {
+     "id": "S",
+     "key": "on",
+     "value": true,
+     "also": [
+      {
+       "id": "plant",
+       "key": "fire"
+      }
+     ],
+     "role": "power",
+     "icon": "door",
+     "end_icon": "door",
+     "points": [
+      [
+       44.14,
+       29.7
+      ],
+      [
+       44.14,
+       16.1
+      ],
+      [
+       51.4,
+       16.1
+      ],
+      [
+       51.4,
+       12.19
+      ],
+      [
+       50.1,
+       12.19
+      ]
+     ]
+    },
+    {
+     "id": "D3",
+     "key": "pressed",
+     "role": "stop",
+     "icon": "stop",
+     "end_icon": "stop",
+     "points": [
+      [
+       36.9,
+       15.6
+      ],
+      [
+       38.85,
+       15.6
+      ]
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "icon": "pump",
+     "role": "pump",
+     "at": [
+      7.2,
+      28.9
+     ],
+     "radius": 18
+    },
+    {
+     "icon": "light",
+     "role": "power",
+     "at": [
+      10.0,
+      27.1
+     ],
+     "radius": 16
+    },
+    {
+     "icon": "crane",
+     "role": "crane",
+     "at": [
+      2.3,
+      4.5
+     ],
+     "radius": 16
+    },
+    {
+     "icon": "pump",
+     "role": "pump",
+     "at": [
+      19.35,
+      29.9
+     ],
+     "radius": 12
+    }
    ]
   }
  }

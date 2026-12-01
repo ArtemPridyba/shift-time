@@ -284,3 +284,60 @@ func test_clear_forgets_the_still_ticks() -> void:
 	timeline.hold()
 	timeline.clear()
 	check(timeline.held() == 0 and timeline.world_tick() == -1 and not timeline.hold(), "clear must forget the still ticks")
+
+
+## D275: a level may have its still ticks lived again one by one: a rewind
+## and a replay walk through them, the held ticks at the head stay the
+## recorded future, and a branch inside still time keeps the ticks lived.
+func test_still_ticks_replay_one_by_one() -> void:
+	var timeline := Timeline.new(20, true)
+	for value in 3:
+		timeline.record(_frame(value))
+	for i in 5:
+		timeline.hold()
+	timeline.record(_frame(3))
+	for i in 3:
+		timeline.hold()
+	check(timeline.replays_still() and timeline.head() == 3 and timeline.world_tick() == 11, "frames at ticks 0, 1, 2, 8 and three still ticks after: tick %d" % timeline.world_tick())
+	check(timeline.still_after(2) == 5 and timeline.still_after(3) == 3, "the still ticks after each frame")
+	var ticks: Array[int] = []
+	var frames: Array[int] = []
+	while timeline.step_back():
+		ticks.append(timeline.world_tick())
+		frames.append(timeline.cursor())
+	check(ticks == [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0], "the rewind goes back tick by tick: %s" % [ticks])
+	check(frames == [3, 3, 3, 2, 2, 2, 2, 2, 2, 1, 0], "each still tick shows the frame before it: %s" % [frames])
+	check(timeline.at_start() and timeline.still_after(3) == 3, "at the start; the still ticks at the head are not lost")
+	ticks.clear()
+	while timeline.step_forward():
+		ticks.append(timeline.world_tick())
+	check(ticks == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] and timeline.at_head(), "the replay lives every still tick again: %s" % [ticks])
+	for i in 6:
+		timeline.step_back()
+	check(timeline.cursor() == 2 and timeline.world_tick() == 5 and timeline.frame_back() == 2 and not timeline.at_head(), "inside the still time after frame 2")
+	timeline.branch()
+	check(timeline.head() == 2 and timeline.at_head() and timeline.held() == 3 and timeline.world_tick() == 5, "a branch there keeps the still ticks lived")
+	check(timeline.replace_current(_frame(9)) and timeline.head() == 3 and timeline.tick_of(3) == 5, "the change is a new frame on the tick of the present")
+
+
+## D267: a part whose state did not change shares it with the frame before;
+## a rewrite of the past never leaks into the frames that share it.
+func test_unchanged_states_are_shared_and_rewrites_stay_apart() -> void:
+	var timeline := Timeline.new(10)
+	timeline.record({"door": {"y": 0.0}, "lamp": {"on": true}})
+	timeline.record({"door": {"y": 4.0}, "lamp": {"on": true}})
+	timeline.record({"door": {"y": 8.0}, "lamp": {"on": true}})
+	var slots: Array = timeline.get("_slots")
+	check(is_same(slots[0]["lamp"], slots[1]["lamp"]) and is_same(slots[1]["lamp"], slots[2]["lamp"]), "the unchanged lamp is one state in three frames")
+	check(not is_same(slots[0]["door"], slots[1]["door"]), "the moving door has a state a frame")
+	timeline.step_back()
+	timeline.rewrite_past("lamp", {"on": false})
+	check(timeline.frame_at(0)["lamp"]["on"] == false and timeline.frame_at(2)["lamp"]["on"] == true, "rewriting the lamp's past leaves its future as it was")
+	timeline.write_at(2, "lamp", {"on": false})
+	check(timeline.frame_at(1)["lamp"]["on"] == true, "writing one frame leaves the frame before it")
+	var copy := timeline.frame_at(1)
+	copy["lamp"]["on"] = false
+	check(timeline.frame_at(1)["lamp"]["on"] == true, "a frame read out is a copy")
+	timeline.branch()
+	check(timeline.replace_current({"door": {"y": 4.0}, "lamp": {"on": true}}), "an interference writes the present")
+	check(timeline.frame_at(1) == {"door": {"y": 4.0}, "lamp": {"on": true}}, "the present holds what was written")

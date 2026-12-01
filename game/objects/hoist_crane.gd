@@ -43,6 +43,9 @@ const LEVER_BASE := Color("#4a4e55")
 ## (the shaft); 0 — none. One-way: she walks across the store over it, and the
 ## hook brings a cart (and her in it) up through it (С8 session 5).
 @export var cradle_width := 0.0
+## Lever T wears the colour of its purpose (`PartnerLook`, D279); empty keeps
+## signal yellow.
+@export var lever_role := ""
 
 var rules := HoistRules.new()
 var y := 0.0
@@ -163,6 +166,11 @@ func get_interaction_change(_room_objects: Array) -> Array:
 	return [{"id": object_id, "state": HoistRules.call_change(capture_state())}]
 
 
+## Where the window of the other floor looks while the crane moves (`FloorWindow`).
+func window_point() -> Vector2:
+	return hook_point()
+
+
 ## The cart's point under the hook now, room px.
 func hook_point() -> Vector2:
 	return Vector2(up_point.x, up_point.y + y)
@@ -259,8 +267,14 @@ func _draw() -> void:
 	for dx: float in [-56.0, 56.0]:
 		draw_line(hook + Vector2(dx, -2.0), hook + Vector2(dx, 18.0), IRON_EDGE, 4.0)
 	# Lever T: forward (to the right) sends the hook down, back brings it up.
-	draw_rect(Rect2(lever_point + Vector2(-12.0, -10.0), Vector2(24.0, 10.0)), LEVER_BASE)
-	var lean := 0.45 if out_to(capture_state()) == HoistRules.DOWN else -0.45
-	var tip := lever_point + Vector2(0.0, -6.0) + Vector2(0.0, -46.0).rotated(lean)
-	draw_line(lever_point + Vector2(0.0, -6.0), tip, LEVER, 6.0)
-	draw_circle(tip, 7.0, LEVER)
+	var colour := LEVER if lever_role.is_empty() else PartnerLook.colour(lever_role)
+	var base := Rect2(lever_point + Vector2(-18.0, -16.0), Vector2(36.0, 16.0))
+	draw_rect(base, LEVER_BASE)
+	draw_rect(Rect2(base.position, Vector2(base.size.x, 5.0)), colour)
+	var lean := 0.5 if out_to(capture_state()) == HoistRules.DOWN else -0.5
+	var pivot := lever_point + Vector2(0.0, -14.0)
+	var tip := pivot + Vector2(0.0, -46.0).rotated(lean)
+	draw_line(pivot, tip, PartnerLook.DARK, 10.0)
+	draw_line(pivot, tip, colour, 6.0)
+	draw_circle(tip, 9.0, PartnerLook.DARK)
+	draw_circle(tip, 7.0, colour)

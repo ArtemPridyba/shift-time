@@ -43,6 +43,10 @@ func _on_exit_reached() -> void:
 		return
 	is_completed = true
 	var seconds := float((Content.objects().get("exit_zone", {}) as Dictionary).get("delay_seconds", 0.6))
+	# A finale of its own (`Dawn`, level 10 v3) plays before the next level.
+	var finale := get_node_or_null("Dawn")
+	if finale != null and finale.has_method("seconds"):
+		seconds = maxf(seconds, float(finale.call("seconds")))
 	var per_second := float(Content.time().get("physics_ticks_per_second", 60))
 	_exit_ticks_left = maxi(int(round(seconds * per_second)), 1)
 	completed.emit()

@@ -103,9 +103,13 @@ const RAMP_KEYS: Array[String] = ["fall_seconds", "thickness_px"]
 const TORCH_KEYS: Array[String] = ["stand_px", "reach_px", "follow_px"]
 const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
 ## The shop's current and water of level 10 v3 (`PlantRules`) and its stone K.
-const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
+const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "burst_seconds", "relief_seconds", "flood_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
 const HOIST_KEYS: Array[String] = ["trip_seconds", "trip_divisions", "auto_seconds", "stand_off_px", "interact_radius_px", "cradle_px"]
 const PAN_LIFT_KEYS: Array[String] = ["ride_seconds", "grate_open_seconds", "grate_seconds", "floor_px", "bars_px"]
+const PARTNER_LOOK_KEYS: Array[String] = ["board_alpha", "spark_seconds", "spark_px", "print_alpha", "ghost_alpha", "ghost_near_px", "ghost_join_seconds", "echo_count", "echo_seconds", "echo_alpha", "window_hold_seconds", "window_width_px", "window_zoom", "window_fade_seconds", "pour_seconds", "dawn_seconds", "link_dash_px", "link_dot_px", "link_gap_px", "link_speed_px", "link_width_px", "link_alpha", "link_idle_alpha", "board_blink_seconds", "scatter_seconds", "plate_glow_alpha", "switch_glow_px"]
+## The purposes of level 10 v3, each with its colour (`partner_look.roles`, D279), and the board's words.
+const PARTNER_ROLES: Array[String] = ["crane", "pump", "power", "door", "switch", "stop"]
+const PARTNER_BOARD_WORDS: Array[String] = ["pump", "crane", "light", "door"]
 const STONE_KEYS: Array[String] = ["fall_seconds"]
 const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px", "fall_accel_px", "fall_max_px"]
 const WINCH_RAMP_KEYS: Array[String] = ["thickness_px"]
@@ -155,6 +159,8 @@ static func time_for_level(entry: Dictionary) -> Dictionary:
 	var data := time().duplicate()
 	if entry.has("history_seconds") and _is_number(entry["history_seconds"]):
 		data["history_seconds"] = float(entry["history_seconds"])
+	if entry.has("replay_still"):
+		data["replay_still"] = bool(entry["replay_still"])
 	return data
 
 
@@ -501,6 +507,8 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 			errors.append("%s: 'prelude_seconds' must be between 0 and the history length" % where)
 		if not entry["title"] is String:
 			errors.append("%s: 'title' must be a string" % where)
+		if entry.has("replay_still") and not entry["replay_still"] is bool:
+			errors.append("%s: 'replay_still' must be true or false" % where)
 		if entry.has("rewind_speed_max") and (not _is_number(entry["rewind_speed_max"]) or float(entry["rewind_speed_max"]) < 1.0):
 			errors.append("%s: 'rewind_speed_max' must be a number, 1 or more" % where)
 		if entry.has("intro_seconds") and (not _is_number(entry["intro_seconds"]) \
@@ -523,8 +531,6 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 			var world: Variant = entry.get("world", {})
 			var lamps: Variant = world.get("lamps", []) if world is Dictionary else []
 			errors.append_array(QuakePlan.problems(entry["quakes"], where, lamps.size() if lamps is Array else 0))
-		if entry.has("partner"):
-			errors.append_array(PartnerPlan.validate(entry["partner"], where))
 		if entry.has("collapse"):
 			var collapse_world: Variant = entry.get("world", {})
 			var collapse_lamps: Variant = collapse_world.get("lamps", []) if collapse_world is Dictionary else []
@@ -696,7 +702,7 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 	# 10000 is Water.LEVEL_MAX (core/ does not refer to objects/).
 	if 10000.0 / (float(data["water"]["full_seconds"]) * ticks) > max_step:
 		errors.append("objects.json: 'water.full_seconds' is too short: the level would jump more than max_state_step per tick")
-	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS], ["rail_cart", RAIL_CART_KEYS], ["hoist", HOIST_KEYS], ["pan_lift", PAN_LIFT_KEYS]]:
+	for interact_section: Variant in [["button", BUTTON_KEYS], ["lever", LEVER_KEYS], ["pipe_plug", PIPE_PLUG_KEYS], ["lamp", LAMP_KEYS], ["wood", WOOD_KEYS], ["steam", STEAM_KEYS], ["fire_look", FIRE_LOOK_KEYS], ["flamethrower", FLAMETHROWER_KEYS], ["torch", TORCH_KEYS], ["rope", ROPE_KEYS], ["winch_ramp", WINCH_RAMP_KEYS], ["cage", CAGE_KEYS], ["ramp", RAMP_KEYS], ["sprinkler", SPRINKLER_KEYS], ["exit_zone", EXIT_ZONE_KEYS], ["shutter", SHUTTER_KEYS], ["time_plate", TIME_PLATE_KEYS], ["rail_switch", RAIL_SWITCH_KEYS], ["minecart", MINECART_KEYS], ["plant", PLANT_KEYS], ["stone", STONE_KEYS], ["rail_cart", RAIL_CART_KEYS], ["hoist", HOIST_KEYS], ["pan_lift", PAN_LIFT_KEYS], ["partner_look", PARTNER_LOOK_KEYS]]:
 		var isec := interact_section as Array
 		var isec_name: String = isec[0]
 		var ientry: Variant = data.get(isec_name)
@@ -707,6 +713,17 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			if not ientry.has(key) or not _is_number(ientry[key]) or float(ientry[key]) <= 0.0:
 				errors.append("objects.json: '%s.%s' must be a number above 0" % [isec_name, key])
 	if errors.is_empty():
+		for alpha_key: String in ["board_alpha", "print_alpha", "ghost_alpha", "echo_alpha", "window_zoom", "link_alpha", "link_idle_alpha", "plate_glow_alpha"]:
+			if float(data["partner_look"][alpha_key]) > 1.0:
+				errors.append("objects.json: 'partner_look.%s' must be at most 1" % alpha_key)
+		var roles: Variant = data["partner_look"].get("roles")
+		for role: String in PARTNER_ROLES:
+			if not roles is Dictionary or not roles.get(role) is String or not Color.html_is_valid(str(roles.get(role))):
+				errors.append("objects.json: 'partner_look.roles.%s' must be a colour like \"#ff9a2e\"" % role)
+		var words: Variant = data["partner_look"].get("board_words")
+		for word: String in PARTNER_BOARD_WORDS:
+			if not words is Dictionary or not words.get(word) is String or str(words.get(word)).strip_edges().is_empty():
+				errors.append("objects.json: 'partner_look.board_words.%s' must be a short word" % word)
 		if 1000.0 / (float(data["shutter"]["move_seconds"]) * ticks) > max_step:
 			errors.append("objects.json: 'shutter.move_seconds' is too short: the shutter would jump more than max_state_step per tick")
 		if 1000.0 / (float(data["rail_switch"]["move_seconds"]) * ticks) > max_step:
@@ -775,6 +792,10 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			errors.append("objects.json: 'plant.division_sump' times 'c_divisions' must be at most the whole sump (1)")
 		if float(plant["drown_fraction"]) > 1.0:
 			errors.append("objects.json: 'plant.drown_fraction' must be at most 1")
+		if float(plant["burst_seconds"]) < MIN_WINDOW_SECONDS:
+			errors.append("objects.json: 'plant.burst_seconds' is a window to act and must be at least %d s" % MIN_WINDOW_SECONDS)
+		if 10000.0 / (float(plant["flood_seconds"]) * ticks) > max_step:
+			errors.append("objects.json: 'plant.flood_seconds' is too short: the flood would jump more than max_state_step per tick")
 		var dark: Variant = data.get("darkness")
 		if not dark is Dictionary:
 			errors.append("objects.json: missing object 'darkness'")

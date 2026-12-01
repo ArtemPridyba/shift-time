@@ -13,11 +13,15 @@ extends RefCounted
 ## - The pump runs with current and S on the pump. Water goes up the standpipe
 ##   only while the pipe is whole and the valve under plate D1 is open; a
 ##   broken pipe throws it as a jet into the furnace.
-## - Fork Y (`y_z`) sends the water into tank C (off) or into fire pipe Z
-##   (on). C fills one division in `division_ticks` and takes the same water
-##   from the sump; Z rains and drains back into the sump with the city's
-##   main behind it, so the lower water rises (the card: «Z переполняет
-##   сборник»).
+## - The water goes into tank C only (D278: fork Y and fire pipe Z are gone).
+##   C fills one division in `division_ticks` and takes the same water from
+##   the sump. Once C is full and the pump still pushes, the pressure grows
+##   (`over`, ticks); after `burst_ticks` of it the pipe bursts (`burst`) and
+##   the city's main behind the pump floods the boiler room: the lower water
+##   rises by a full tank in `flood_ticks` and C runs dry down the pipe over
+##   the same time. When the pump stops pushing (the valve shut, S on the
+##   door, no current) the pressure falls back within `relief_ticks`. A burst
+##   pipe stays burst; only a rewind mends it.
 ## - The lamps follow the current over `light_ticks`.
 ## - Door E opens over `door_ticks` while current goes to it and shuts again
 ##   without (С8 session 4).
@@ -27,7 +31,8 @@ extends RefCounted
 ## State (all of it recorded by `Plant`): fire (bool), fuel (ticks of fire
 ## left), soak (ticks of jet in the furnace, back down 1 a tick without it),
 ## pipe (bool, whole), c (0 … c_max), run (ticks the pump ran), light
-## (0 … LIGHT_MAX), s_door (bool), y_z (bool), door (0 … DOOR_MAX).
+## (0 … LIGHT_MAX), s_door (bool), door (0 … DOOR_MAX), over (0 …
+## burst_ticks), burst (bool).
 
 const LIGHT_MAX := 1000
 const DOOR_MAX := 1000
@@ -46,8 +51,14 @@ var c_step := 3
 ## Units of the lower water (Water levels, 0 … LOWER_MAX a tank) one
 ## tick of pumping into C takes from the sump.
 var take_step := 4
-## Units Z brings into the lower water a tick.
-var z_step := 20
+## Ticks of pushing into the full tank C before the pipe bursts.
+var burst_ticks := 750
+## Units of `over` the pressure falls a tick while the pump does not push.
+var relief_step := 3
+## Units the burst pipe brings into the lower water a tick.
+var flood_step := 13
+## Units of `c` the burst pipe drains a tick.
+var drain_step := 39
 var light_step := 21
 var door_step := 7
 ## Ticks of fire the wood of one cart gives the hopper.
@@ -68,7 +79,11 @@ static func from_data(data: Dictionary, time_data: Dictionary) -> PlantRules:
 	var division_ticks := maxf(float(data.get("division_seconds", 8)) * ticks, 1.0)
 	rules.c_step = maxi(int(round(float(DIVISION) / division_ticks)), 1)
 	rules.take_step = maxi(int(round(float(data.get("division_sump", 0.15)) * float(LOWER_MAX) / division_ticks)), 1)
-	rules.z_step = maxi(int(round(float(LOWER_MAX) / maxf(float(data.get("z_rise_seconds", 10)) * ticks, 1.0))), 1)
+	rules.burst_ticks = maxi(int(round(float(data.get("burst_seconds", 10)) * ticks)), 1)
+	rules.relief_step = maxi(int(round(float(rules.burst_ticks) / maxf(float(data.get("relief_seconds", 3)) * ticks, 1.0))), 1)
+	var flood_ticks := maxf(float(data.get("flood_seconds", 10)) * ticks, 1.0)
+	rules.flood_step = maxi(int(round(float(LOWER_MAX) / flood_ticks)), 1)
+	rules.drain_step = maxi(int(ceil(float(rules.c_max()) / flood_ticks)), 1)
 	rules.light_step = maxi(int(ceil(float(LIGHT_MAX) / maxf(float(data.get("light_seconds", 1)) * ticks, 1.0))), 1)
 	rules.door_step = maxi(int(ceil(float(DOOR_MAX) / maxf(float(data.get("door_seconds", 2)) * ticks, 1.0))), 1)
 	rules.wood_ticks = maxi(int(round(float(data.get("wood_seconds", 600)) * ticks)), 1)
@@ -85,7 +100,7 @@ func c_max() -> int:
 func start_state() -> Dictionary:
 	return {"fire": true, "fuel": fuel_ticks, "soak": 0, "pipe": true,
 		"c": start_divisions * DIVISION, "run": 0, "light": LIGHT_MAX,
-		"s_door": false, "y_z": false, "door": 0}
+		"s_door": false, "door": 0, "over": 0, "burst": false}
 
 
 ## How many whole divisions tank C shows.
@@ -97,8 +112,8 @@ static func shown_divisions(c: int) -> int:
 ## (bool, stone K lies on the joint), flooded (bool, the flood over the grate),
 ## lower (int, the water in the sump and the flood). Returns the new state
 ## plus what the tick did: pour (units into the lower water, negative to
-## take), z (Z rains), jet (the broken pipe throws water), up (water goes up
-## the standpipe).
+## take), jet (the broken pipe throws water), up (water goes up the standpipe
+## into C).
 func step(state: Dictionary, inputs: Dictionary) -> Dictionary:
 	var s := state.duplicate()
 	if bool(inputs.get("joint_hit", false)):
@@ -111,17 +126,25 @@ func step(state: Dictionary, inputs: Dictionary) -> Dictionary:
 	var pump := power and not bool(s["s_door"])
 	var jet := pump and not bool(s["pipe"])
 	s["soak"] = int(s["soak"]) + 1 if jet else maxi(int(s["soak"]) - 1, 0)
-	var up := pump and bool(s["pipe"]) and bool(inputs.get("valve", false))
+	var burst := bool(s.get("burst", false))
+	var push := pump and bool(s["pipe"]) and bool(inputs.get("valve", false)) and not burst
+	var over := int(s.get("over", 0))
+	var up := false
 	var pour := 0
-	var z := false
-	if up and bool(s["y_z"]):
-		z = true
-		pour = z_step
-	elif up and int(s["c"]) < c_max() and int(inputs.get("lower", 0)) >= take_step:
-		s["c"] = mini(int(s["c"]) + c_step, c_max())
-		pour = -take_step
+	if push and int(s["c"]) >= c_max():
+		over = mini(over + 1, burst_ticks)
+		burst = over >= burst_ticks
 	else:
-		up = false
+		over = maxi(over - relief_step, 0) if not burst else over
+		if push and int(inputs.get("lower", 0)) >= take_step:
+			up = true
+			s["c"] = mini(int(s["c"]) + c_step, c_max())
+			pour = -take_step
+	if burst:
+		pour = flood_step
+		s["c"] = maxi(int(s["c"]) - drain_step, 0)
+	s["over"] = over
+	s["burst"] = burst
 	if pump:
 		s["run"] = int(s["run"]) + 1
 	var light := int(s["light"])
@@ -129,10 +152,14 @@ func step(state: Dictionary, inputs: Dictionary) -> Dictionary:
 	var door := int(s.get("door", 0))
 	s["door"] = mini(door + door_step, DOOR_MAX) if door_powered(s) else maxi(door - door_step, 0)
 	s["pour"] = pour
-	s["z"] = z
 	s["jet"] = jet
 	s["up"] = up
 	return s
+
+
+## How far the pressure in the full tank has risen towards the burst, 0 … 1.
+func pressure(state: Dictionary) -> float:
+	return clampf(float(int(state.get("over", 0))) / float(burst_ticks), 0.0, 1.0)
 
 
 ## Whether the furnace can be lit by a torch now: out, with fuel, no flood

@@ -7,11 +7,10 @@ extends RefCounted
 ## cannot fail for a reason of its own. Together they are «без находки N не
 ## выйти»:
 ##
-## - finding 1 (K into V in the prologue): `no_shift`, `v_late`, `relight_now`,
-##   `sprinkler_only`;
+## - finding 1 (K into V in the prologue): `no_shift`, `v_late`, `relight_now`;
 ## - finding 2 (up on the past in W2): `door_now` — down below there is no way up;
 ## - finding 3 (clear the way, keep the water): `no_torch`, `u_early`,
-##   `empty_on_pan`, `flood`;
+##   `empty_on_pan`, `overflow` (C overfilled: the riser bursts, D278);
 ## - finding 4 (a weight in the past on D3): `d3_alone`, `fall`;
 ## - finding 5 (down on the pan, S last): `s_first`, `s_before_full`.
 
@@ -36,7 +35,7 @@ func check(condition: bool, message: String) -> void:
 
 
 func test_level_12_wrong_attempts_fail_for_their_reason() -> void:
-	var expected := ["no_shift", "relight_now", "door_now", "v_late", "sprinkler_only", "flood", "no_torch", "u_early", "empty_on_pan", "d3_alone", "fall", "s_first", "s_before_full"]
+	var expected := ["no_shift", "relight_now", "door_now", "v_late", "overflow", "no_torch", "u_early", "empty_on_pan", "d3_alone", "fall", "s_first", "s_before_full"]
 	for path in Solutions.solution_files():
 		var file := path.get_file()
 		if file.begins_with("level_12_") and str(Content.load_json(path).get("expect", "")) == Solutions.EXPECT_NO_EXIT:
@@ -80,20 +79,14 @@ func _check_v_late(room: Node, _seen: Dictionary) -> void:
 	check(not v.is_heavy(), "v_late: V stays empty and light")
 
 
-func _check_sprinkler_only(room: Node, _seen: Dictionary) -> void:
-	var plant: Plant = room.get_node("Plant")
-	var stone: HangingStone = room.get_node("StoneK")
-	check(plant.y_z, "sprinkler_only: Y stands on Z")
-	check(stone.on_joint() and not plant.pipe and not plant.fire, "sprinkler_only: no weight on D1, no water for Z: R burns, K breaks the standpipe as before")
-	check(not (room.get_node("CartV") as RailCart).is_heavy(), "sprinkler_only: V stays empty")
-
-
-func _check_flood(room: Node, _seen: Dictionary) -> void:
+func _check_overflow(room: Node, seen: Dictionary) -> void:
 	var plant: Plant = room.get_node("Plant")
 	var flood: Water = room.get_node("WaterFlood")
 	var sump: Water = room.get_node("WaterA")
-	check(sump.level == Water.LEVEL_MAX and flood.level >= plant.rules.drown_level, "flood: the sump overflows and floods the boiler room")
-	check(not plant.fire, "flood: the water puts the furnace out")
+	check(plant.burst, "overflow: C stood full with V on D1: the riser burst")
+	check(float(int(seen.get("red", 0))) / 60.0 >= Content.MIN_WINDOW_SECONDS, "overflow: the needle stood in the red %.1f s before the burst" % (float(int(seen.get("red", 0))) / 60.0))
+	check(sump.level == Water.LEVEL_MAX and flood.level >= plant.rules.drown_level, "overflow: the water floods the boiler room")
+	check(not plant.fire and plant.c < plant.rules.c_max(), "overflow: the flood puts the furnace out, C runs dry")
 
 
 func _check_no_torch(room: Node, _seen: Dictionary) -> void:
@@ -175,6 +168,8 @@ func _play(data: Dictionary, seen: Dictionary) -> Node:
 				seen["s_door"] = true
 			if crane.cart == "V":
 				seen["crane_v"] = true
+			if plant.pressure() > 0.0 and not plant.burst:
+				seen["red"] = int(seen.get("red", 0)) + 1
 	for action: Variant in actions:
 		Input.action_release(action)
 	return room

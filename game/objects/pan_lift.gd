@@ -151,6 +151,11 @@ func pan_floor_at(at: float) -> Rect2:
 	return Rect2(pan_rect.position + Vector2(0.0, at), Vector2(pan_rect.size.x, _floor_px))
 
 
+## Where the window of the other floor looks while the pan rides: the cage.
+func window_point() -> Vector2:
+	return cage_floor_at(pos).get_center()
+
+
 func cage_floor_at(at: float) -> Rect2:
 	return Rect2(cage_rect.position - Vector2(0.0, at), Vector2(cage_rect.size.x, _floor_px))
 

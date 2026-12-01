@@ -25,15 +25,18 @@ var v: RailCart
 var w2: RailCart
 var stone: HangingStone
 var barrier: WoodZone
-const T_X := 3.6 * CELL
-const H_X := 11.3 * CELL
-const D2_X := 2.0 * CELL
+## The cab by UP (D277): its floor one cell over the hall's, T, H and D2 in it.
+const CAB_FLOOR_Y := 13.9 * CELL
+## On the cradle UP, right of the cab: from here she jumps up into it.
+const CAB_STEP_X := 12.5 * CELL
+const T_X := 11.3 * CELL
+const H_X := 10.2 * CELL
+const D2_X := 9.0 * CELL
 const U_X := 25.3 * CELL
 const B_X := 31.4 * CELL
 const D3_X := 36.9 * CELL
 const OFF_D3_X := 38.5 * CELL
 const S_X := 43.6 * CELL
-const Y_X := 22.6 * CELL
 const CAGE_X := 47.0 * CELL
 const EXIT_X := 50.1 * CELL
 var _keys: Array[String] = []
@@ -131,30 +134,20 @@ func plan_v_late() -> void:
 	log_state("too late")
 
 
-## «Y → Z в прологе» (finding 2 before finding 1): Z wets R, the standpipe
-## holds, but K hangs, V is empty, the valve shut, C one division; the rain at
-## Y puts her torch out.
-func plan_sprinkler_only() -> void:
-	await step_torch()
-	await into_w2()
-	await ride_up()
-	await walk_to(Y_X, ["rewind"])
-	await press(["rewind"])
-	log_state("Y to Z")
-	await idle(900)
-	log_state("after")
-
-
-## «Y на Z надолго»: the sump overflows, the boiler room floods, the furnace
-## drowns.
-func plan_flood() -> void:
+## «Перелил бак»: she waits by U and lets C stay full with V on D1: the
+## pressure rises, the riser bursts and the water floods the boiler room.
+func plan_overflow() -> void:
 	await step_torch()
 	await step_v_in_prologue()
 	await step_up_on_w2()
-	await walk_to(Y_X)
-	await press()
-	await wait_until(func() -> bool: return not plant.fire, 4000)
-	await idle(60)
+	await store_w2_away()
+	await walk_to(U_X)
+	await wait_until(func() -> bool: return plant.c >= 3 * PlantRules.DIVISION, 6000)
+	log_state("C full")
+	await wait_until(func() -> bool: return plant.burst, 3000)
+	log_state("burst")
+	await wait_until(func() -> bool: return not plant.fire, 3000)
+	await idle(240)
 	log_state("flooded")
 
 
@@ -186,7 +179,7 @@ func plan_u_early() -> void:
 	await walk_to(U_X)
 	await press()
 	log_state("U early")
-	await walk_to(H_X)
+	await to_cab(H_X)
 	await press()
 	await walk_to(D2_X)
 	await wait_until(func() -> bool: return w2.segment == "hall_dead_end" and not w2.is_rolling(), 1000)
@@ -294,7 +287,7 @@ func step_v_in_prologue_released() -> void:
 func step_up_on_w2() -> void:
 	await into_w2()
 	await ride_up()
-	await walk_to(10.5 * CELL)
+	await walk_to(CAB_STEP_X)
 	log_state("at UP")
 
 
@@ -327,7 +320,7 @@ func step_store() -> void:
 
 
 func t_w2_up() -> void:
-	await walk_to(T_X)
+	await to_cab(T_X)
 	await wait_until(func() -> bool: return crane.stands() and crane.y > 0.0 and not w2.wood, 3000)
 	log_state("at T")
 	await press()
@@ -361,7 +354,7 @@ func pull_u_when_full() -> void:
 
 
 func v_up() -> void:
-	await walk_to(T_X)
+	await to_cab(T_X)
 	await wait_until(func() -> bool: return v.stands_at_end("boiler") and crane.stands(), 2000)
 	log_state("V on DOWN")
 	await press()
@@ -460,6 +453,16 @@ func idle_keys(keys: Array, count: int) -> void:
 func press(extra: Array = []) -> void:
 	await idle_keys(extra + ["interact"], 2)
 	await idle_keys(extra, 2)
+
+
+## Into the cab by UP: from the cradle she jumps up to x on its floor; in
+## it she walks.
+func to_cab(x: float, extra: Array = []) -> void:
+	if player.position.y > CAB_FLOOR_Y + 8.0:
+		await walk_to(CAB_STEP_X, extra)
+		await jump_to(x, extra)
+	else:
+		await walk_to(x, extra)
 
 
 ## Walks to x (within 6 px), holding `extra` too.
