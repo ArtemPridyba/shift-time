@@ -103,10 +103,10 @@ const RAMP_KEYS: Array[String] = ["fall_seconds", "thickness_px"]
 const TORCH_KEYS: Array[String] = ["stand_px", "reach_px", "follow_px"]
 const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
 ## The shop's current and water of level 10 v3 (`PlantRules`) and its stone K.
-const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "z_rise_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
+const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "burst_seconds", "relief_seconds", "flood_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
 const HOIST_KEYS: Array[String] = ["trip_seconds", "trip_divisions", "auto_seconds", "stand_off_px", "interact_radius_px", "cradle_px"]
 const PAN_LIFT_KEYS: Array[String] = ["ride_seconds", "grate_open_seconds", "grate_seconds", "floor_px", "bars_px"]
-const PARTNER_LOOK_KEYS: Array[String] = ["board_alpha", "spark_seconds", "spark_px", "print_alpha", "ghost_alpha", "ghost_near_px", "echo_count", "echo_seconds", "echo_alpha", "window_hold_seconds", "window_width_px", "window_zoom", "window_fade_seconds", "pour_seconds", "dawn_seconds"]
+const PARTNER_LOOK_KEYS: Array[String] = ["board_alpha", "spark_seconds", "spark_px", "print_alpha", "ghost_alpha", "ghost_near_px", "ghost_join_seconds", "echo_count", "echo_seconds", "echo_alpha", "window_hold_seconds", "window_width_px", "window_zoom", "window_fade_seconds", "pour_seconds", "dawn_seconds"]
 const STONE_KEYS: Array[String] = ["fall_seconds"]
 const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px", "fall_accel_px", "fall_max_px"]
 const WINCH_RAMP_KEYS: Array[String] = ["thickness_px"]
@@ -156,6 +156,8 @@ static func time_for_level(entry: Dictionary) -> Dictionary:
 	var data := time().duplicate()
 	if entry.has("history_seconds") and _is_number(entry["history_seconds"]):
 		data["history_seconds"] = float(entry["history_seconds"])
+	if entry.has("replay_still"):
+		data["replay_still"] = bool(entry["replay_still"])
 	return data
 
 
@@ -502,6 +504,8 @@ static func validate_levels(data: Variant, history_seconds: float, file := "leve
 			errors.append("%s: 'prelude_seconds' must be between 0 and the history length" % where)
 		if not entry["title"] is String:
 			errors.append("%s: 'title' must be a string" % where)
+		if entry.has("replay_still") and not entry["replay_still"] is bool:
+			errors.append("%s: 'replay_still' must be true or false" % where)
 		if entry.has("rewind_speed_max") and (not _is_number(entry["rewind_speed_max"]) or float(entry["rewind_speed_max"]) < 1.0):
 			errors.append("%s: 'rewind_speed_max' must be a number, 1 or more" % where)
 		if entry.has("intro_seconds") and (not _is_number(entry["intro_seconds"]) \
@@ -777,6 +781,10 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			errors.append("objects.json: 'plant.division_sump' times 'c_divisions' must be at most the whole sump (1)")
 		if float(plant["drown_fraction"]) > 1.0:
 			errors.append("objects.json: 'plant.drown_fraction' must be at most 1")
+		if float(plant["burst_seconds"]) < MIN_WINDOW_SECONDS:
+			errors.append("objects.json: 'plant.burst_seconds' is a window to act and must be at least %d s" % MIN_WINDOW_SECONDS)
+		if 10000.0 / (float(plant["flood_seconds"]) * ticks) > max_step:
+			errors.append("objects.json: 'plant.flood_seconds' is too short: the flood would jump more than max_state_step per tick")
 		var dark: Variant = data.get("darkness")
 		if not dark is Dictionary:
 			errors.append("objects.json: missing object 'darkness'")

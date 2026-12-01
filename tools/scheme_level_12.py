@@ -26,7 +26,7 @@ TEXT, DIM, PIPE, CABLE, RAIL, EXIT = (220, 220, 220), (150, 150, 150), (90, 140,
 # What each letter is drawn as: worked by her (yellow), water, wood, stone, the rest grey.
 KIND = {
     "T": YELLOW, "H": YELLOW, "U": YELLOW, "D1": YELLOW, "D2": YELLOW, "D3": YELLOW, "S": YELLOW, "torch": YELLOW,
-    "C": WATER, "A": WATER, "Y": PIPE, "Z": PIPE, "joint": PIPE, "M": PIPE,
+    "C": WATER, "A": WATER, "joint": PIPE, "M": PIPE, "cab": DIM,
     "B": WOOD, "R": WOOD, "F": (200, 90, 50), "K": STONE,
     "V": RAIL, "W2": RAIL, "G": RAIL, "UP": RAIL, "DOWN": RAIL, "P": RAIL, "L": RAIL, "stop_U": YELLOW,
     "E": EXIT,
@@ -45,15 +45,24 @@ for y, row in enumerate(MAP):
     for x, ch in enumerate(row):
         fill = BRICK if ch == "#" else (EXIT if ch == "E" else AIR)
         d.rectangle([*p(x, y), *p(x + 1, y + 1)], fill=fill, outline=GRID)
-for key, color in (("standpipe", PIPE), ("pipe_to_c", PIPE), ("pipe_z", PIPE), ("pipe_z_down", PIPE), ("cable", CABLE), ("rod_u", DIM)):
+for key, color in (("standpipe", PIPE), ("pipe_to_c", PIPE), ("cable", CABLE), ("rod_u", DIM)):
     poly(PARTS[key], color, 3 if key == "standpipe" else 2)
 for points in PARTS["rails"].values():
     poly(points, RAIL, 3)
 poly(PARTS["rope_r"]["points"], WOOD, 3)
-for x0, x1, top, bottom in [v for k, v in PARTS["z_rain"].items() if not k.startswith("_")]:
-    for i in range(int((x1 - x0) * 2) + 1):
-        x = x0 + i * 0.5
-        d.line([p(x, top + 0.3), p(x, top + 1.2)], fill=WATER, width=1)
+# The cab hangs from the roof on two rods (D277); the gauge on the riser and
+# where it bursts when C is overfilled (D278).
+cx, cy, cw, ch = PARTS["hall"]["cab"]["rect"]
+for rx in (cx + 0.2, cx + cw - 0.2):
+    d.line([p(rx, PARTS["cab"]["hangers_to"]), p(rx, cy)], fill=DIM, width=1)
+d.line([p(cx, cy + ch), p(cx + cw, cy + ch)], fill=TEXT, width=3)
+gx, gy = PARTS["pressure"]["gauge"]
+d.ellipse([p(gx - 0.35, gy - 0.35), p(gx + 0.35, gy + 0.35)], outline=(220, 70, 60), width=2)
+d.text((p(gx + 0.45, gy - 0.3)), "манометр", font=f10, fill=DIM)
+bx, by = PARTS["pressure"]["burst"]
+d.line([p(bx - 0.4, by - 0.4), p(bx + 0.4, by + 0.4)], fill=(220, 70, 60), width=3)
+d.line([p(bx - 0.4, by + 0.4), p(bx + 0.4, by - 0.4)], fill=(220, 70, 60), width=3)
+d.text((p(bx + 0.5, by - 0.3)), "прорыв", font=f10, fill=DIM)
 fx, fy, fw, fh = PARTS["flood"]["rect"]
 d.rectangle([*p(fx, fy), *p(fx + fw, fy + fh)], outline=WATER, width=1)
 for floor in ("hall", "boiler"):
@@ -75,7 +84,10 @@ x0, y = OX + W_MAP * C + 24, OY
 NOTES = [
     ("Части", fb14),
     ("жёлтое — то, что она трогает: рычаги T H U S, плиты D1 D2 D3, факел", f12),
-    ("синее — вода: сборник A, насос M, стояк и стык, развилка Y, бак C, труба Z", f12),
+    ("синее — вода: сборник A, насос M, стояк и стык, бак C (только в него)", f12),
+    ("красное — манометр на стояке и место прорыва: C полон,", f12),
+    ("   насос качает — через 10 с труба лопается, низ топит", f12),
+    ("cab — кабина у UP: T, H, D2 (пол на клетку выше зала)", f12),
     ("коричневое — дерево: верёвка R, барьер B; K — камень; F — печь", f12),
     ("рельсы — вагонетки V, W2, G; станции UP/DOWN, чаша P, клеть L", f12),
     ("жёлтая линия — кабель тока, серая — тяга U", f12),
@@ -88,8 +100,9 @@ NOTES = [
     ("1. факел у клети", f12),
     ("2. Shift в прологе, τ ≤ 3: тормоз V — K падает в V", f12),
     ("3. в пустой W2 на DOWN под Shift — наверх, сойти у UP", f12),
-    ("4. T, H в тупик + D2, T, сжечь B; когда C полон — U;", f12),
-    ("   T (тяжёлая V наверх), H к чаше + D2", f12),
+    ("4. в кабине: T, H в тупик + D2, T; сжечь B;", f12),
+    ("   когда C полон — U (до прорыва 10 с);", f12),
+    ("   в кабине: T (тяжёлая V наверх), H к чаше + D2", f12),
     ("5. встать на D3 — клеть уходит наверх пустой", f12),
     ("6. Shift до D3, шагнуть на V на чаше — вниз; S на дверь", f12),
     ("7. Shift до спуска чаши, войти в клеть L, отпустить —", f12),

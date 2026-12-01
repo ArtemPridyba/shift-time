@@ -13,12 +13,13 @@ extends SceneTree
 ## exit on the platform and grey labelled markers where the parts will stand.
 ## Session 2 puts in the current and the water (`_add_current_and_water`):
 ## sump A and the flood over the floor, plate D1, rope R and stone K, switch
-## S, fork Y, the plant (furnace F, pump M, standpipe, tank C), the rains of
-## fire pipe Z and the torch by the cage. Session 3 puts in the recorded
-## carts (`_add_carts`): the rails, carts V, G and W2, stop U with its rod and
-## lever, switch H at the cradle UP, plate D2, barrier B. Session 4 the crane,
-## the pan and cage, the door. Session 6 how the partner shows
-## (`_add_partner_look`) and the dawn at the exit.
+## S, the plant (furnace F, pump M, standpipe, tank C) and the torch by the
+## cage. Session 3 puts in the recorded carts (`_add_carts`): the rails, carts
+## V, G and W2, stop U with its rod and lever, switch H, plate D2, barrier B.
+## Session 4 the crane, the pan and cage, the door. Session 6 how the partner
+## shows (`_add_partner_look`) and the dawn at the exit. After Artem's play
+## (1.12, D277, D278): the cab with T, H and D2 hangs by the cradle UP, fork Y
+## and fire pipe Z are gone, the riser bursts when tank C is overfilled.
 ##
 ## Run from the repository root after build_blockout.gd made the tile set:
 ##   godot --headless --path game --script $PWD/tools/build_level_12.gd
@@ -31,7 +32,7 @@ const LAYOUT_FILE := "../tools/level_12_layout.json"
 
 ## Parts that are built (session 2: the current and the water), no markers.
 const BUILT := {
-	"hall": ["C", "Y", "Z", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E", "board"],
+	"hall": ["C", "cab", "G", "D2", "H", "U", "B", "T", "D3", "P", "pulley", "E", "board"],
 	"boiler": ["A", "M", "F", "joint", "D1", "R", "K", "torch", "S", "W2", "stop_U", "V", "L", "board"],
 }
 ## How high the torch's stand holds it over the floor (as in level 03).
@@ -44,8 +45,6 @@ const LINE_COLOURS := {
 	"rails": Color(0.75, 0.7, 0.6, 0.8),
 	"standpipe": Color(0.35, 0.55, 0.75, 0.8),
 	"pipe_to_c": Color(0.35, 0.55, 0.75, 0.8),
-	"pipe_z": Color(0.35, 0.55, 0.75, 0.8),
-	"pipe_z_down": Color(0.35, 0.55, 0.75, 0.8),
 	"cable": Color(0.85, 0.7, 0.2, 0.8),
 	"rod_u": Color(0.6, 0.6, 0.6, 0.8),
 }
@@ -153,6 +152,12 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	# Neither lifts her: she drowns in them (`lifts_player` in levels.json).
 	_water(root, "A", parts["sump"]["rect"], cell, 8000)
 	_water(root, "flood", parts["flood"]["rect"], cell, 0)
+	# The cab before the controls in it: they are drawn over it.
+	var cab := ControlCab.new()
+	cab.name = "Cab"
+	cab.box = _rect(hall["cab"]["rect"], cell)
+	cab.hangers_to = float(parts["cab"]["hangers_to"]) * cell
+	_own(root, cab)
 	_add_carts(root, parts, cell)
 
 	var plate := WeightPlate.new()
@@ -183,15 +188,14 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	_own(root, stone)
 
 	var levers: Dictionary = parts["levers"]
-	for key: String in ["S", "Y"]:
-		var lever: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
-		lever.name = "Lever" + key
-		lever.object_id = key
-		lever.target_id = "plant"
-		lever.power_key = "s_door" if key == "S" else "y_z"
-		lever.on = false
-		lever.position = _point(levers[key], cell)
-		_own(root, lever)
+	var lever_s: Lever = (load("res://objects/lever.tscn") as PackedScene).instantiate()
+	lever_s.name = "LeverS"
+	lever_s.object_id = "S"
+	lever_s.target_id = "plant"
+	lever_s.power_key = "s_door"
+	lever_s.on = false
+	lever_s.position = _point(levers["S"], cell)
+	_own(root, lever_s)
 
 	var plant := Plant.new()
 	plant.name = "Plant"
@@ -200,28 +204,16 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	plant.stone_id = "K"
 	plant.sump_id = "A"
 	plant.flood_id = "flood"
-	plant.z_ids = PackedStringArray(["z_hall", "z_boiler"])
 	plant.furnace_rect = _rect(boiler["F"]["rect"], cell)
 	plant.pump_rect = _rect(boiler["M"]["rect"], cell)
 	plant.tank_rect = _rect(hall["C"]["rect"], cell)
 	plant.joint_rect = _rect(joint, cell)
 	plant.standpipe = _points(parts["standpipe"], cell)
 	plant.pipe_to_c = _points(parts["pipe_to_c"], cell)
-	plant.pipe_z = _points(parts["pipe_z"], cell)
-	plant.pipe_z_down = _points(parts["pipe_z_down"], cell)
 	plant.cable = _points(parts["cable"], cell)
+	plant.gauge_at = _point(parts["pressure"]["gauge"], cell)
+	plant.burst_at = _point(parts["pressure"]["burst"], cell)
 	_own(root, plant)
-
-	var rains: Dictionary = parts["z_rain"]
-	for key: String in ["hall", "boiler"]:
-		var span: Array = rains[key]
-		var rain := Sprinkler.new()
-		rain.name = "Z" + key.capitalize()
-		rain.object_id = "z_" + key
-		rain.powered = false
-		rain.size = Vector2(float(span[1]) - float(span[0]), float(span[3]) - float(span[2])) * cell
-		rain.position = Vector2((float(span[0]) + float(span[1])) / 2.0, float(span[2])) * cell
-		_own(root, rain)
 
 	_add_crane_and_pan(root, parts, cell)
 
@@ -248,6 +240,8 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 		lever.object_id = key
 		lever.on = false
 		lever.position = _point(carts[key], cell)
+		# Off sends the cart right to the pan, on left into the dead end.
+		lever.handle_flip = key == "H"
 		_own(root, lever)
 	var d2 := WeightPlate.new()
 	d2.name = "PlateD2"
@@ -335,7 +329,7 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 		_own(root, cart)
 
 
-## Session 4: the crane between UP and DOWN with lever T in the cab, plate
+## Session 4: the crane between UP and DOWN with lever T in the cab by UP, plate
 ## D3, pan P and cage L on one rope; after the carts and the plant (the crane
 ## moves a cart and takes pressure from C last in a tick, the pan moves its
 ## cart).
@@ -400,7 +394,7 @@ func _add_partner_look(root: Node, parts: Dictionary, cell: int, spawn_at: Vecto
 	var marks := PartnerMarks.new()
 	marks.name = "PartnerMarks"
 	marks.watch = [
-		{"id": "U", "key": "on"}, {"id": "H", "key": "on"}, {"id": "S", "key": "on"}, {"id": "Y", "key": "on"},
+		{"id": "U", "key": "on"}, {"id": "H", "key": "on"}, {"id": "S", "key": "on"},
 		{"id": "D1", "key": "pressed"}, {"id": "D2", "key": "pressed"}, {"id": "D3", "key": "pressed"},
 		{"id": "crane", "key": "to", "unless": "auto"}, {"id": "V", "key": "braked"},
 	]
