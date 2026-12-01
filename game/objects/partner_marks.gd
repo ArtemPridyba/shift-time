@@ -26,6 +26,8 @@ var _spark_seconds := 0.6
 var _spark_px := 46.0
 var _print_alpha := 0.8
 var _colour := Color.WHITE
+var _glow_alpha := 0.75
+var _clock := 0.0
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 	_spark_seconds = float(data.get("spark_seconds", 0.6))
 	_spark_px = float(data.get("spark_px", 46.0))
 	_print_alpha = float(data.get("print_alpha", 0.8))
+	_glow_alpha = float(data.get("plate_glow_alpha", 0.75))
 	_colour = Content.time_colour()
 	var unshaded := CanvasItemMaterial.new()
 	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -57,6 +60,7 @@ func printed() -> Array:
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	var past := in_past()
 	var player := get_node_or_null(player_path)
 	var her := Rect2()
@@ -118,6 +122,16 @@ func _draw() -> void:
 			draw_line(at + dir * reach * 0.4, at + dir * reach, colour, 2.0)
 	for plate: Dictionary in _prints:
 		var top: Rect2 = plate["rect"]
+		# The plate glows all the while her recorded self stands on it (D281):
+		# a halo round it, breathing slowly, and a beam up where she stands.
+		var breath := 0.8 + 0.2 * sin(_clock * 4.0)
+		var halo := top.grow_individual(8.0, 10.0, 8.0, 14.0)
+		draw_rect(halo, Color(_colour, _glow_alpha * 0.3 * breath))
+		draw_rect(halo, Color(_colour, _glow_alpha * breath), false, 3.0)
+		var beam := Rect2(top.position.x, top.position.y - 60.0, top.size.x, 60.0)
+		for k in 6:
+			var band := Rect2(beam.position.x, beam.end.y - float(k + 1) * 10.0, beam.size.x, 10.0)
+			draw_rect(band, Color(_colour, _glow_alpha * 0.12 * breath * (1.0 - float(k) / 6.0)))
 		var colour := Color(_colour, _print_alpha)
 		# The sole and the heel of a boot, toes towards the plate's middle.
 		var at := top.get_center() + Vector2(-10.0, -2.0)

@@ -109,6 +109,7 @@ func _initialize() -> void:
 			_marker(root, markers, "%s_%s" % [floor_name.capitalize(), key], key, part["rect"], cell)
 
 	_add_current_and_water(root, parts_data, cell)
+	_add_links(root, parts_data, cell)
 	_add_partner_look(root, parts_data, cell, spawn.position)
 
 	# The way out: the door in the back wall of the platform over the cage's
@@ -166,6 +167,7 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	var d1: Array = boiler["D1"]["rect"]
 	plate.position = Vector2((float(d1[0]) + float(d1[2]) / 2.0) * cell, (float(d1[1]) + float(d1[3])) * cell)
 	plate.width = float(d1[2]) * cell
+	plate.role = "pump"
 	_own(root, plate)
 
 	var rope_data: Dictionary = parts["rope_r"]
@@ -194,6 +196,7 @@ func _add_current_and_water(root: Node, parts: Dictionary, cell: int) -> void:
 	lever_s.target_id = "plant"
 	lever_s.power_key = "s_door"
 	lever_s.on = false
+	lever_s.role = "power"
 	lever_s.position = _point(levers["S"], cell)
 	_own(root, lever_s)
 
@@ -242,6 +245,9 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 		lever.position = _point(carts[key], cell)
 		# Off sends the cart right to the pan, on left into the dead end.
 		lever.handle_flip = key == "H"
+		# D279: the colour of its purpose; switch H's knob glows.
+		lever.role = "switch" if key == "H" else "stop"
+		lever.glow = key == "H"
 		_own(root, lever)
 	var d2 := WeightPlate.new()
 	d2.name = "PlateD2"
@@ -249,6 +255,7 @@ func _add_carts(root: Node, parts: Dictionary, cell: int) -> void:
 	var d2_rect: Array = hall["D2"]["rect"]
 	d2.position = Vector2((float(d2_rect[0]) + float(d2_rect[2]) / 2.0) * cell, (float(d2_rect[1]) + float(d2_rect[3])) * cell)
 	d2.width = float(d2_rect[2]) * cell
+	d2.role = "stop"
 	_own(root, d2)
 	var b_rect := _rect(hall["B"]["rect"], cell)
 	var barrier: WoodZone = (load("res://objects/wood_zone.tscn") as PackedScene).instantiate()
@@ -351,6 +358,7 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	var t: Array = hall["T"]["rect"]
 	crane.lever_point = Vector2((float(t[0]) + float(t[2]) / 2.0) * cell, (float(t[1]) + float(t[3])) * cell)
 	crane.cradle_width = float(hall["UP"]["rect"][2]) * cell
+	crane.lever_role = "crane"
 	_own(root, crane)
 	# The wood of W2 pours from its tub at DOWN into the hopper.
 	(root.get_node("Plant") as Plant).pour_from = crane.down_point + Vector2(0.0, -40.0)
@@ -361,6 +369,7 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	var d3_rect: Array = hall["D3"]["rect"]
 	d3.position = Vector2((float(d3_rect[0]) + float(d3_rect[2]) / 2.0) * cell, (float(d3_rect[1]) + float(d3_rect[3])) * cell)
 	d3.width = float(d3_rect[2]) * cell
+	d3.role = "stop"
 	_own(root, d3)
 
 	var pan := PanLift.new()
@@ -377,6 +386,28 @@ func _add_crane_and_pan(root: Node, parts: Dictionary, cell: int) -> void:
 	pan.travel_px = (cage_floor - float(p_rect[1])) * cell
 	pan.pulley_rect = _rect(hall["pulley"]["rect"], cell)
 	_own(root, pan)
+
+
+## After Artem's play (D279): what drives what. From each lever and plate a
+## running dash and dot line to its machine, in the colour of its purpose, a
+## badge by the control and one on the machine; the machines the board names
+## wear its icon. The ways are drawn around the parts (`links` in the
+## layout: points in cells). After the parts: it reads them, and draws over.
+func _add_links(root: Node, parts: Dictionary, cell: int) -> void:
+	var data: Dictionary = parts["links"]
+	var links := PartnerLinks.new()
+	links.name = "PartnerLinks"
+	var list: Array = []
+	for entry: Dictionary in data["lines"]:
+		var one := entry.duplicate(true)
+		one["points"] = _points(entry["points"], cell)
+		list.append(one)
+	links.links = list
+	var badges: Array = []
+	for entry: Dictionary in data["badges"]:
+		badges.append({"icon": entry["icon"], "role": entry["role"], "at": _point(entry["at"], cell), "radius": float(entry.get("radius", 18))})
+	links.badges = badges
+	_own(root, links)
 
 
 ## Session 6: how the partner shows (card «Напарница видна»): the shop's

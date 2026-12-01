@@ -106,7 +106,10 @@ const ROPE_KEYS: Array[String] = ["burn_seconds", "reach_px"]
 const PLANT_KEYS: Array[String] = ["fuel_seconds", "jet_seconds", "c_divisions", "c_start_divisions", "division_seconds", "division_sump", "burst_seconds", "relief_seconds", "flood_seconds", "light_seconds", "drown_fraction", "wood_seconds", "door_seconds"]
 const HOIST_KEYS: Array[String] = ["trip_seconds", "trip_divisions", "auto_seconds", "stand_off_px", "interact_radius_px", "cradle_px"]
 const PAN_LIFT_KEYS: Array[String] = ["ride_seconds", "grate_open_seconds", "grate_seconds", "floor_px", "bars_px"]
-const PARTNER_LOOK_KEYS: Array[String] = ["board_alpha", "spark_seconds", "spark_px", "print_alpha", "ghost_alpha", "ghost_near_px", "ghost_join_seconds", "echo_count", "echo_seconds", "echo_alpha", "window_hold_seconds", "window_width_px", "window_zoom", "window_fade_seconds", "pour_seconds", "dawn_seconds"]
+const PARTNER_LOOK_KEYS: Array[String] = ["board_alpha", "spark_seconds", "spark_px", "print_alpha", "ghost_alpha", "ghost_near_px", "ghost_join_seconds", "echo_count", "echo_seconds", "echo_alpha", "window_hold_seconds", "window_width_px", "window_zoom", "window_fade_seconds", "pour_seconds", "dawn_seconds", "link_dash_px", "link_dot_px", "link_gap_px", "link_speed_px", "link_width_px", "link_alpha", "link_idle_alpha", "board_blink_seconds", "scatter_seconds", "plate_glow_alpha", "switch_glow_px"]
+## The purposes of level 10 v3, each with its colour (`partner_look.roles`, D279), and the board's words.
+const PARTNER_ROLES: Array[String] = ["crane", "pump", "power", "door", "switch", "stop"]
+const PARTNER_BOARD_WORDS: Array[String] = ["pump", "crane", "light", "door"]
 const STONE_KEYS: Array[String] = ["fall_seconds"]
 const RAIL_CART_KEYS: Array[String] = ["accel_px", "max_speed_px", "friction_px", "length_px", "body_px", "deck_px", "wheel_radius_px", "interact_radius_px", "fall_accel_px", "fall_max_px"]
 const WINCH_RAMP_KEYS: Array[String] = ["thickness_px"]
@@ -710,9 +713,17 @@ static func validate_objects(data: Variant, time_data: Dictionary) -> PackedStri
 			if not ientry.has(key) or not _is_number(ientry[key]) or float(ientry[key]) <= 0.0:
 				errors.append("objects.json: '%s.%s' must be a number above 0" % [isec_name, key])
 	if errors.is_empty():
-		for alpha_key: String in ["board_alpha", "print_alpha", "ghost_alpha", "echo_alpha", "window_zoom"]:
+		for alpha_key: String in ["board_alpha", "print_alpha", "ghost_alpha", "echo_alpha", "window_zoom", "link_alpha", "link_idle_alpha", "plate_glow_alpha"]:
 			if float(data["partner_look"][alpha_key]) > 1.0:
 				errors.append("objects.json: 'partner_look.%s' must be at most 1" % alpha_key)
+		var roles: Variant = data["partner_look"].get("roles")
+		for role: String in PARTNER_ROLES:
+			if not roles is Dictionary or not roles.get(role) is String or not Color.html_is_valid(str(roles.get(role))):
+				errors.append("objects.json: 'partner_look.roles.%s' must be a colour like \"#ff9a2e\"" % role)
+		var words: Variant = data["partner_look"].get("board_words")
+		for word: String in PARTNER_BOARD_WORDS:
+			if not words is Dictionary or not words.get(word) is String or str(words.get(word)).strip_edges().is_empty():
+				errors.append("objects.json: 'partner_look.board_words.%s' must be a short word" % word)
 		if 1000.0 / (float(data["shutter"]["move_seconds"]) * ticks) > max_step:
 			errors.append("objects.json: 'shutter.move_seconds' is too short: the shutter would jump more than max_state_step per tick")
 		if 1000.0 / (float(data["rail_switch"]["move_seconds"]) * ticks) > max_step:

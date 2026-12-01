@@ -27,6 +27,9 @@ const SINK_PX := 6.0
 
 @export var object_id := "plate"
 @export var width := 160.0
+## The colour of its purpose (`PartnerLook` role, D279: pump for D1, stop for
+## D2 and D3); empty keeps signal yellow.
+@export var role := ""
 
 var pressed := false
 ## She stood on the plate at the last sense; live, never recorded.
@@ -110,9 +113,37 @@ func _weight_on() -> bool:
 	return false
 
 
+## The plate (D279): a bright pad with dark stripes standing over the floor
+## on springs in a pit; pressed, it sinks level with the floor and the springs
+## close up. Taller than the old slab so it reads from across the room; the
+## rules still see `THICK_PX` (its top while free).
 func _draw() -> void:
-	var sink := SINK_PX if pressed else 0.0
-	var body := Rect2(-width / 2.0, -THICK_PX + sink, width, THICK_PX - sink)
-	draw_rect(Rect2(-width / 2.0 - 4.0, -4.0, width + 8.0, 4.0), EDGE_COLOR)
-	draw_rect(body, BODY_COLOR)
-	draw_rect(body, EDGE_COLOR, false, 2.0)
+	var colour := PartnerLook.colour(role) if not role.is_empty() else BODY_COLOR
+	var dark := PartnerLook.DARK
+	var half := width / 2.0
+	var pit_depth := 22.0
+	var pad_h := 12.0
+	var top := -THICK_PX + (SINK_PX + 2.0 if pressed else 0.0)
+	# The pit in the floor and the springs between its bottom and the pad.
+	draw_rect(Rect2(-half - 4.0, -2.0, width + 8.0, pit_depth + 2.0), dark)
+	draw_rect(Rect2(-half - 4.0, -2.0, width + 8.0, pit_depth + 2.0), EDGE_COLOR, false, 2.0)
+	var spring_top := top + pad_h
+	var count := maxi(int(width / 40.0), 2)
+	for k in count:
+		var x := -half + (float(k) + 0.5) * width / float(count)
+		var zig := PackedVector2Array()
+		var turns := 5
+		for j in turns + 1:
+			var y := lerpf(spring_top, pit_depth - 2.0, float(j) / float(turns))
+			zig.append(Vector2(x + (5.0 if j % 2 == 0 else -5.0), y))
+		draw_polyline(zig, Color("#9aa0a8"), 2.0)
+	# The pad with its stripes.
+	var pad := Rect2(-half, top, width, pad_h)
+	draw_rect(pad, colour)
+	var x0 := -half + 4.0
+	while x0 < half - 4.0:
+		var a := Vector2(x0, top + pad_h - 1.0)
+		var b := Vector2(minf(x0 + 8.0, half - 1.0), top + 1.0)
+		draw_line(a, b, Color(dark, 0.7), 4.0)
+		x0 += 16.0
+	draw_rect(pad, dark, false, 2.0)
