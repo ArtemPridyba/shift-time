@@ -28,6 +28,9 @@ const WHEEL_RADIUS := 22.0
 ## The key of the targets' state this lever sets: `powered` for a door or a
 ## water source; the crane of level 10 has two levers, `hook` and `powered`.
 @export var power_key := "powered"
+## The handle leans the other way: a rail switch whose `on` sends the cart
+## left shows where the cart will go (switch H of level 10 v3, D277).
+@export var handle_flip := false
 
 ## Interaction radius in pixels, read from objects.json.
 var _radius := 80.0
@@ -110,7 +113,7 @@ func _draw() -> void:
 	# Draw the base.
 	draw_rect(Rect2(Vector2(-SIZE.x / 2.0, -SIZE.y * 0.3), Vector2(SIZE.x, SIZE.y * 0.3)), BODY_COLOR)
 	# Draw the handle angled left (off) or right (on).
-	var angle := -0.5 if on else 0.5
+	var angle := (-0.5 if on else 0.5) * (-1.0 if handle_flip else 1.0)
 	var handle_len := SIZE.y * 0.65
 	var tip := Vector2(sin(angle) * handle_len, -cos(angle) * handle_len)
 	draw_line(Vector2.ZERO, tip, ON_COLOR if on else BODY_COLOR, 6.0, true)
@@ -150,7 +153,7 @@ func _draw_kit() -> bool:
 	var pivot := Vector2(0.0, -base_h + ObjectLook.number(look, "pivot_from_top", 6.0))
 	var length := ObjectLook.number(look, "handle_px", 46.0)
 	var handle_size := Vector2(length * float(handle.get_width()) / float(handle.get_height()), length)
-	var angle := deg_to_rad(ObjectLook.number(look, "angle_degrees", 32.0)) * (1.0 if on else -1.0)
+	var angle := deg_to_rad(ObjectLook.number(look, "angle_degrees", 32.0)) * (1.0 if on else -1.0) * (-1.0 if handle_flip else 1.0)
 	# The handle behind the base's top: its ring end sits on the pivot.
 	var centre := pivot + Vector2(0.0, -length / 2.0 + handle_size.x / 2.0).rotated(angle)
 	ObjectLook.draw_turned(self, handle, centre, handle_size, angle)

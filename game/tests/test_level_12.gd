@@ -153,11 +153,28 @@ func test_plant_rules_current_pump_and_water() -> void:
 	check(not bool(out["fire"]), "a flood over the grate puts the furnace out")
 	out = rules.step(start.merged({"fuel": 0}, true), flow)
 	check(not bool(out["fire"]), "no fuel: the furnace goes out")
-	# Y on Z: the lower water rises; C full: nothing flows.
-	out = rules.step(start.merged({"y_z": true}, true), flow)
-	check(bool(out["z"]) and int(out["pour"]) > 0 and int(out["c"]) == int(start["c"]), "Y on Z: Z rains and the sump rises (the card: Z overflows it)")
-	out = rules.step(start.merged({"c": rules.c_max()}, true), flow)
-	check(not bool(out["up"]) and int(out["pour"]) == 0, "C full: no more water goes up")
+	# C full and the pump still pushes: the pressure grows to the burst (D278).
+	var full := start.merged({"c": rules.c_max()}, true)
+	out = rules.step(full, flow)
+	check(not bool(out["up"]) and int(out["pour"]) == 0 and int(out["over"]) == 1 and rules.pressure(out) > 0.0, "C full: no more water goes up, the pressure rises")
+	var pushed := 1
+	while not bool(out["burst"]) and pushed < rules.burst_ticks + 10:
+		out = rules.step(out, flow)
+		pushed += 1
+	var per_second := Content.world_ticks_per_second(Content.time())
+	check(bool(out["burst"]) and pushed == rules.burst_ticks, "the riser bursts after burst_seconds of pushing (%d ticks)" % pushed)
+	check(float(pushed) / per_second >= Content.MIN_WINDOW_SECONDS, "the window before the burst is at least %d s" % Content.MIN_WINDOW_SECONDS)
+	check(int(out["pour"]) > 0 and int(out["c"]) < rules.c_max(), "burst: the water floods the boiler room and C runs dry")
+	out = rules.step(out, {"valve": false, "lower": 10000})
+	check(bool(out["burst"]) and int(out["pour"]) > 0, "burst stays burst: shutting the valve does not mend it")
+	var eased := full.merged({"over": rules.burst_ticks - 1}, true)
+	var relief := 0
+	while int(eased["over"]) > 0 and relief < rules.burst_ticks:
+		eased = rules.step(eased, {"valve": false, "lower": 10000})
+		relief += 1
+	check(not bool(eased["burst"]) and absf(float(relief) / per_second - float(Content.objects()["plant"]["relief_seconds"])) < 0.5, "the valve shut in time: the pressure falls back in relief_seconds (%.1f s)" % (float(relief) / per_second))
+	out = rules.step(full.merged({"s_door": true}, true), flow)
+	check(int(out["over"]) == 0 and not bool(out["burst"]), "S on the door: the pump does not push, no pressure")
 	var one := start.merged({"c": PlantRules.DIVISION}, true)
 	var division_ticks := 0
 	while PlantRules.shown_divisions(int(one["c"])) < 2 and division_ticks < 5000:
@@ -170,7 +187,7 @@ func test_plant_rules_current_pump_and_water() -> void:
 func test_plant_data_is_checked() -> void:
 	var time_data := Content.time()
 	check(Content.validate_objects(Content.objects(), time_data).is_empty(), "objects.json is valid with the plant and the stone")
-	for bad: Dictionary in [{"light_seconds": 0.01}, {"c_start_divisions": 4}, {"division_sump": 0.5}, {"drown_fraction": 2}, {"fuel_seconds": 0}]:
+	for bad: Dictionary in [{"light_seconds": 0.01}, {"c_start_divisions": 4}, {"division_sump": 0.5}, {"drown_fraction": 2}, {"fuel_seconds": 0}, {"burst_seconds": 2}, {"flood_seconds": 0.01}, {"relief_seconds": 0}]:
 		var data := Content.objects().duplicate(true)
 		(data["plant"] as Dictionary).merge(bad, true)
 		check(not Content.validate_objects(data, time_data).is_empty(), "a broken plant number is caught: %s" % bad)
@@ -239,34 +256,43 @@ func test_level_12_relit_furnace_is_put_out_by_the_jet() -> void:
 	await _free(room)
 
 
-## «Z переполняет сборник», «утонуть можно», «вода гасит печь».
-func test_level_12_fire_pipe_floods_the_boiler_room() -> void:
+## «Перелил бак — затопило» (D278), «утонуть можно», «вода гасит печь»:
+## with C full and D1 held the needle goes into the red and the pipes shake
+## for burst_seconds, then the riser bursts and the boiler room floods.
+func test_level_12_overfilled_tank_bursts_and_floods() -> void:
 	var room := await _load_with_catcher()
 	var room_time: RoomTime = room.get_node("RoomTime")
 	var plant: Plant = room.get_node("Plant")
 	var flood: Water = room.get_node("WaterFlood")
 	var sump: Water = room.get_node("WaterA")
 	check(plant.fire and plant.pipe, "with K caught the standpipe holds and the furnace burns")
-	room_time.apply_change("plant", {"y_z": true})
-	await _hold_on_d1(room, 30)
-	var rain: Sprinkler = room.get_node("ZBoiler")
-	check(plant.to_z and rain.powered, "Y on Z: water rains from Z")
-	await _hold_on_d1(room, 40)
-	var torch: Torch = room.get_node("Torch")
-	torch.held = true
-	torch.mounted = false
-	torch.lit = true
-	torch.position = rain.position + Vector2(0, rain.size.y - 60.0)
-	await _tree.physics_frame
-	check(not torch.lit, "the rain of Z puts the torch in her hands out")
-	torch.held = false
+	check(room.get_node_or_null("LeverY") == null and room.get_node_or_null("ZBoiler") == null and room.get_node_or_null("ZHall") == null, "fork Y and fire pipe Z are gone: the water goes only into C")
+	room_time.apply_change("plant", {"c": plant.rules.c_max()})
+	var red := 0
+	while not plant.burst and red < plant.rules.burst_ticks * 2:
+		await _hold_on_d1(room, 1)
+		if plant.pressure() > 0.0 and not plant.burst:
+			red += 1
+	var seconds := float(red) / 60.0
+	check(plant.burst, "C full and the pump pushing: the riser bursts")
+	check(seconds >= float(Content.objects()["plant"]["burst_seconds"]) * 0.75 and seconds >= Content.MIN_WINDOW_SECONDS, "the needle stands in the red %.1f s before the burst: a visible window" % seconds)
 	var ticks := 0
 	while plant.fire and ticks < 1200:
 		await _hold_on_d1(room, 1)
 		ticks += 1
 	check(sump.level == Water.LEVEL_MAX and flood.level >= plant.rules.drown_level, "the sump overflows and the floor floods")
 	check(not plant.fire, "the flood puts the furnace out")
-	check(flood.size.y > 92.0 * 1.5, "the flood can rise over her head: she can drown")
+	# She stands in the boiler room while it fills: the water closes over her head.
+	var drowned := [false]
+	room_time.was_reset.connect(func() -> void: drowned[0] = true)
+	var player: CharacterBody2D = room.get_node("Player")
+	ticks = 0
+	while not drowned[0] and ticks < 60 * 20:
+		player.position = Vector2(25.0, 31.0) * CELL
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+		ticks += 1
+	check(drowned[0], "she drowns in the flooded boiler room (%d ticks)" % ticks)
 	await _free(room)
 
 

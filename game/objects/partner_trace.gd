@@ -11,10 +11,17 @@ extends Node2D
 ## while she walks would stop the history from folding still stretches into
 ## one frame (`Timeline.hold`), and Shift would then rewind less world time.
 ## An action of hers or of a live source (`RoomTime.acted`) makes the track
-## drop what lies after its world tick, and a reset all of it, so the
+## drop what lies from its world tick on, and a reset all of it, so the
 ## silhouette forgets the work the branch erased; it keeps no more than the
-## room's history. During the prelude
-## she stands at `home` (the start in the cage).
+## room's history. Before the first pose of the track she stands at `home`
+## (the start in the cage, where she spent the prelude); a pose taken at the
+## head is where she really is, in the prelude's time too, once she has come
+## back there under Shift (D276).
+##
+## Where she comes back to the head after a replay or a branch, her old self
+## had left for the past there (she held Shift): the track marks a join, and
+## the silhouette fades out before it and in after it over `ghost_join_seconds`
+## instead of jumping from her old place to her new one (D276).
 ##
 ## Under Shift `echo_count` echoes trail the live heroine, one taken every
 ## `echo_seconds`: a figure of her, ever fainter (D86 left them for after the
@@ -39,6 +46,11 @@ var _feet := PackedVector2Array()
 ## Bit 0: facing right, bit 1: in the air.
 var _flags := PackedByteArray()
 var _walks := PackedFloat32Array()
+## The world ticks of the joins, growing.
+var _joins := PackedInt32Array()
+## Whether the room left the head since the last pose: the next is a join.
+var _left_head := false
+var _join_ticks := 18
 var _ghost_alpha := 0.4
 var _near_px := 60.0
 var _echo_count := 5
@@ -62,6 +74,7 @@ func _ready() -> void:
 	_echo_count = int(data.get("echo_count", 5))
 	_echo_seconds = float(data.get("echo_seconds", 0.12))
 	_echo_alpha = float(data.get("echo_alpha", 0.35))
+	_join_ticks = maxi(int(round(float(data.get("ghost_join_seconds", 0.3)) * Content.world_ticks_per_second(Content.time()))), 1)
 	_colour = Content.time_colour()
 	var unshaded := CanvasItemMaterial.new()
 	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -88,14 +101,15 @@ func _physics_process(_delta: float) -> void:
 	var tick := timeline.world_tick()
 	if room_time != _watched:
 		_watched = room_time
-		room_time.acted.connect(_cut_after)
-		room_time.was_reset.connect(_cut_after.bind(-1))
+		room_time.acted.connect(_cut_from)
+		room_time.was_reset.connect(_cut_from.bind(-1))
 	if not timeline.at_head() or tick <= track_end():
+		_left_head = _left_head or not timeline.at_head()
 		_show_at(tick)
 		return
 	var at := home
 	var flag := 1
-	if player != null and tick > room_time.prelude_ticks():
+	if player != null:
 		var rect: Rect2 = player.call("body_rect")
 		at = Vector2(rect.get_center().x, rect.end.y)
 		var body := player as CharacterBody2D
@@ -104,6 +118,11 @@ func _physics_process(_delta: float) -> void:
 			_walked = fposmod(_walked + absf(at.x - _last_feet.x), 1000.0)
 		flag = (1 if float(player.call("facing")) >= 0.0 else 0) | (2 if flying else 0)
 	_last_feet = at
+	# Her old self left for the past here and she goes on from another place.
+	var before := _feet[_feet.size() - 1] if not _feet.is_empty() else home
+	if _left_head and before.distance_to(at) > _near_px:
+		_joins.append(tick)
+	_left_head = false
 	_ticks.append(tick)
 	_feet.append(at)
 	_flags.append(flag)
@@ -115,7 +134,20 @@ func _physics_process(_delta: float) -> void:
 		_feet = _feet.slice(cut)
 		_flags = _flags.slice(cut)
 		_walks = _walks.slice(cut)
+		_joins = _joins.slice(_joins.bsearch(_ticks[0]))
 	_show_at(tick)
+
+
+## How many joins the track holds (tests).
+func join_count() -> int:
+	return _joins.size()
+
+
+## An action at world tick `tick` (`RoomTime.acted`): the track forgets that
+## tick and all after it, so the pose she takes there in the new branch is
+## written again; a reset (-1) forgets everything.
+func _cut_from(tick: int) -> void:
+	_cut_after(tick - 1 if tick >= 0 else -1)
 
 
 ## Forgets the track after world tick `tick`.
@@ -124,6 +156,8 @@ func _cut_after(tick: int) -> void:
 	_feet.resize(_ticks.size())
 	_flags.resize(_ticks.size())
 	_walks.resize(_ticks.size())
+	_joins.resize(_joins.bsearch(tick + 1))
+	_left_head = true
 
 
 ## Index of the first kept tick after `tick`.
@@ -155,7 +189,21 @@ func ghost_alpha() -> float:
 		return _ghost_alpha
 	var rect: Rect2 = player.call("body_rect")
 	var gap := Vector2(rect.get_center().x, rect.end.y).distance_to(feet)
-	return _ghost_alpha * clampf(gap / _near_px - 0.5, 0.0, 1.0)
+	return _ghost_alpha * clampf(gap / _near_px - 0.5, 0.0, 1.0) * join_fade(room_time.world.timeline.world_tick())
+
+
+## 1 away from joins, down to 0 on a join's world tick: the silhouette fades
+## out where her old self left for the past and in where she went on.
+func join_fade(tick: int) -> float:
+	if _joins.is_empty():
+		return 1.0
+	var i := _joins.bsearch(tick)
+	var near := _join_ticks
+	if i < _joins.size():
+		near = mini(near, _joins[i] - tick)
+	if i > 0:
+		near = mini(near, tick - _joins[i - 1])
+	return clampf(float(near) / float(_join_ticks), 0.0, 1.0)
 
 
 ## How many echoes trail her now (tests).

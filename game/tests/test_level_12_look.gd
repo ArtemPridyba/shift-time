@@ -140,6 +140,83 @@ func test_silhouette_and_echoes() -> void:
 	await _free(room)
 
 
+## D275, D276 (Artem, 1.12: «копия будто телепортируется»): while the shop
+## stands dead nothing in the room changes as she walks, and the history folds
+## those still ticks; a rewind and a replay must still walk through them tick
+## by tick, so her silhouette moves without jumps, under Shift and in the
+## replay alike. A branch in the prologue's time records where she really
+## was, not the cage, and her old self fades out where she came back.
+func test_silhouette_walks_still_time_and_the_prologue() -> void:
+	var room := await _load()
+	var room_time: RoomTime = room.get_node("RoomTime")
+	var timeline := room_time.world.timeline
+	var trace: PartnerTrace = room.get_node("PartnerTrace")
+	var player: CharacterBody2D = room.get_node("Player")
+	check(timeline.replays_still(), "level_12 replays its still ticks one by one (replay_still)")
+	_put_player_away(room)
+	var start := player.position
+	var head := timeline.head()
+	for i in 240:
+		player.position = start + Vector2(3.0 * float(i), 0.0)
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+	check(timeline.head() == head and timeline.held() >= 239, "the dead shop stands still while she walks: no frames, %d still ticks" % timeline.held())
+	var away := start - Vector2(4.0 * CELL, 0.0)
+	var worst := [0.0, 0.0]
+	var steps := [0, 0]
+	var seen := [false, false]
+	Input.action_press("rewind")
+	var last_feet := trace.feet
+	var last_tick := room_time.world_tick()
+	for i in 90:
+		player.position = away
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+		worst[0] = maxf(worst[0], trace.feet.distance_to(last_feet))
+		steps[0] = maxi(steps[0], last_tick - room_time.world_tick())
+		seen[0] = seen[0] or trace.ghost_alpha() > 0.0
+		last_feet = trace.feet
+		last_tick = room_time.world_tick()
+	Input.action_release("rewind")
+	check(steps[0] <= 3 and worst[0] <= 12.0, "under Shift the still walk goes back tick by tick: at most %d ticks and %.0f px a tick" % [steps[0], worst[0]])
+	check(seen[0], "under Shift her silhouette shows")
+	last_feet = trace.feet
+	last_tick = room_time.world_tick()
+	for i in 60:
+		player.position = away
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+		worst[1] = maxf(worst[1], trace.feet.distance_to(last_feet))
+		steps[1] = maxi(steps[1], room_time.world_tick() - last_tick)
+		seen[1] = seen[1] or trace.ghost_alpha() > 0.0
+		last_feet = trace.feet
+		last_tick = room_time.world_tick()
+	check(steps[1] == 1 and worst[1] <= 4.0, "the replay walks the still ticks one by one: %d ticks and %.0f px a tick" % [steps[1], worst[1]])
+	check(seen[1] and not timeline.at_head(), "in the replay, without Shift, her silhouette walks her old path")
+	# Back into the prologue's time, a touch there, and a walk.
+	Input.action_press("rewind")
+	var guard := 0
+	while room_time.world_tick() > room_time.prelude_ticks() / 2 and guard < 2000:
+		player.position = away
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+		guard += 1
+	Input.action_release("rewind")
+	var lever_s: Lever = room.get_node("LeverS")
+	room_time.player_action("S", {"on": not lever_s.on})
+	var walk_from := (room.get_node("SpawnPoint") as Marker2D).position - Vector2(10.0 * CELL, 0.0)
+	for i in 60:
+		player.position = walk_from + Vector2(2.0 * float(i), 0.0)
+		player.velocity = Vector2.ZERO
+		await _tree.physics_frame
+	check(trace.join_count() >= 1, "she went on from another place than her old self: a join")
+	Input.action_press("rewind")
+	await _ticks(20)
+	Input.action_release("rewind")
+	check(room_time.world_tick() < room_time.prelude_ticks() and trace.feet.distance_to(trace.home) > 4.0 * CELL, "in the prologue's time her silhouette walks where she was (%s), not in the cage" % trace.feet)
+	await _free(room)
+
+
 ## The window of the other floor opens while the crane moves on a floor she is
 ## not on, and looks at its hook.
 func test_floor_window() -> void:

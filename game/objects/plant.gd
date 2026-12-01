@@ -4,23 +4,25 @@ extends Node2D
 ## docs/levels/05_new.md, D244), one recorded object for what works as one
 ## circle: furnace F with its hopper, the current along the cable to the lamps
 ## and switch S, pump M, the standpipe (whole or broken at the joint), the
-## valve under plate D1, fork Y, tank C with its three divisions and fire pipe
-## Z. The rules are `PlantRules` (core/); this node reads its neighbours at
-## the head (plate D1, stone K on the joint, the sump and the flood), pours
-## the water of the sump and the flood, powers the rain of Z and draws the
+## valve under plate D1 and tank C with its three divisions (D278: fork Y and
+## fire pipe Z are gone). The rules are `PlantRules` (core/); this node reads
+## its neighbours at the head (plate D1, stone K on the joint, the sump and
+## the flood), pours the water of the sump and the flood and draws the
 ## blockout look: the furnace and its glow, the pump, the pipes with water
 ## running in them, the cable with sparks running while it carries current,
-## tank C with its gauge, the jet from the broken joint.
+## tank C with its gauge, the jet from the broken joint; once C is full and
+## the pump still pushes, the needles of the gauges on C and on the riser go
+## into the red and the standpipe shakes, ever harder, until it bursts at
+## `burst_at` and the water floods the boiler room.
 ##
-## Lever S sets `s_door`, lever Y sets `y_z` (`Lever.power_key`). A burning
+## Lever S sets `s_door` (`Lever.power_key`). A burning
 ## torch carried past the furnace's mouth lights it (group `torch_lightable`,
 ## left of the head that is interference); the burning furnace lights a torch
 ## in the hands again (group `torch_fire`). The lamps of the room (`WorldLight`)
 ## follow `light` (group `lamp_fault`).
 ##
 ## It must stand after the sump and the flood in the room (their own tick
-## starts their flow at 0, then the plant pours) and before the sprinklers of
-## Z (they read `powered` in the same tick).
+## starts their flow at 0, then the plant pours).
 ##
 ## Positions are room pixels from the builder; the node stays at the origin.
 ##
@@ -36,6 +38,12 @@ const FIRE := Color("#ff8a3d")
 const FIRE_CORE := Color("#ffd27a")
 const WOOD := Color("#6b4a2a")
 const GAUGE := Color("#d8d2c0")
+const RED_ZONE := Color("#b8322a")
+const NEEDLE := Color("#a02a20")
+## How far the pipes shake just before they burst, px.
+const SHAKE_PX := 5.0
+## The part of a gauge's arc that is the red zone (over the full tank).
+const RED_ARC := 0.25
 ## Dashes of water and sparks: their length, gap and speed (px, px per world second).
 const DASH_PX := 14.0
 const GAP_PX := 26.0
@@ -46,16 +54,16 @@ const DASH_SPEED := 160.0
 @export var stone_id := "K"
 @export var sump_id := "A"
 @export var flood_id := "flood"
-## The sprinklers of fire pipe Z, powered while Z gets water.
-@export var z_ids := PackedStringArray()
 @export var furnace_rect := Rect2()
 @export var pump_rect := Rect2()
 @export var tank_rect := Rect2()
 @export var joint_rect := Rect2()
 @export var standpipe := PackedVector2Array()
 @export var pipe_to_c := PackedVector2Array()
-@export var pipe_z := PackedVector2Array()
-@export var pipe_z_down := PackedVector2Array()
+## The pressure gauge on the riser in the hall, seen from lever U.
+@export var gauge_at := Vector2.ZERO
+## Where the riser bursts in the boiler room.
+@export var burst_at := Vector2.ZERO
 @export var cable := PackedVector2Array()
 ## Where the wood of a cart set down at DOWN starts to pour from (its tub).
 @export var pour_from := Vector2.ZERO
@@ -69,12 +77,14 @@ var c := 0
 var run := 0
 var light := PlantRules.LIGHT_MAX
 var s_door := false
-var y_z := false
+## Ticks the pump has pushed into the full tank C (the pressure), and
+## whether the pipe burst of it.
+var over := 0
+var burst := false
 ## Door E, 0 shut … `PlantRules.DOOR_MAX` open.
 var door := 0
 ## What the last tick at the head did, recorded for the look.
 var to_c := false
-var to_z := false
 var jet := false
 ## The world tick of the last load of wood, -1 before one: the logs fall into
 ## the hopper for `pour_seconds` after it, drawn from the world clock, so under
@@ -102,7 +112,7 @@ func _configure(settings: Dictionary) -> void:
 	var data: Dictionary = (Content.objects().get("plant", {}) as Dictionary).duplicate()
 	data.merge(settings, true)
 	rules = PlantRules.from_data(data, Content.time())
-	restore_state(rules.start_state().merged({"to_c": false, "to_z": false, "jet": false}))
+	restore_state(rules.start_state().merged({"to_c": false, "jet": false}))
 
 
 ## Per-level settings: any number of `objects.plant` in data/objects.json.
@@ -128,8 +138,8 @@ func _ready() -> void:
 
 func capture_state() -> Dictionary:
 	return {"fire": fire, "fuel": fuel, "soak": soak, "pipe": pipe, "c": c,
-		"run": run, "light": light, "s_door": s_door, "y_z": y_z,
-		"to_c": to_c, "to_z": to_z, "jet": jet, "door": door, "wood_at": wood_at}
+		"run": run, "light": light, "s_door": s_door, "over": over, "burst": burst,
+		"to_c": to_c, "jet": jet, "door": door, "wood_at": wood_at}
 
 
 func restore_state(state: Dictionary) -> void:
@@ -141,9 +151,9 @@ func restore_state(state: Dictionary) -> void:
 	run = int(state["run"])
 	light = int(state["light"])
 	s_door = bool(state["s_door"])
-	y_z = bool(state["y_z"])
+	over = int(state.get("over", 0))
+	burst = bool(state.get("burst", false))
 	to_c = bool(state.get("to_c", false))
-	to_z = bool(state.get("to_z", false))
 	jet = bool(state.get("jet", false))
 	door = int(state.get("door", 0))
 	wood_at = int(state.get("wood_at", -1))
@@ -165,14 +175,10 @@ func simulate_tick(tick: int) -> void:
 	})
 	restore_state({"fire": out["fire"], "fuel": out["fuel"], "soak": out["soak"],
 		"pipe": out["pipe"], "c": out["c"], "run": out["run"], "light": out["light"],
-		"s_door": out["s_door"], "y_z": out["y_z"],
-		"to_c": bool(out["up"]) and not bool(out["z"]), "to_z": out["z"], "jet": out["jet"],
+		"s_door": out["s_door"], "over": out["over"], "burst": out["burst"],
+		"to_c": out["up"], "jet": out["jet"],
 		"door": out["door"], "wood_at": wood_at})
 	_pour(int(out["pour"]), sump, flood)
-	for id in z_ids:
-		var rain := _find(id)
-		if rain != null:
-			rain.set("powered", bool(out["z"]))
 
 
 func on_time_direction_changed(_direction: int) -> void:
@@ -223,6 +229,11 @@ func load_wood() -> void:
 	fuel = int(rules.load_wood(capture_state())["fuel"])
 	wood_at = _sim_tick
 	queue_redraw()
+
+
+## How far the pressure in the full tank has risen towards the burst, 0 … 1.
+func pressure() -> float:
+	return rules.pressure(capture_state())
 
 
 ## Whole divisions tank C shows.
@@ -320,17 +331,18 @@ func _draw() -> void:
 	_draw_path(cable, COPPER, 4.0)
 	if fire:
 		_draw_dashes(cable, SPARK, t, 3.0)
+	# Under pressure the pipes shake, ever harder towards the burst.
+	var shake := Vector2(sin(t * 47.0), cos(t * 39.0)) * SHAKE_PX * pressure() if not burst else Vector2.ZERO
+	draw_set_transform(shake)
 	_draw_path(standpipe, PIPE, 10.0)
 	_draw_path(pipe_to_c, PIPE, 8.0)
-	_draw_path(pipe_z, PIPE, 8.0)
-	_draw_path(pipe_z_down, PIPE, 8.0)
-	if to_c or to_z:
-		_draw_dashes(standpipe, WATER, t, 4.0)
 	if to_c:
+		_draw_dashes(standpipe, WATER, t, 4.0)
 		_draw_dashes(pipe_to_c, WATER, t, 4.0)
-	if to_z:
-		_draw_dashes(pipe_z, WATER, t, 4.0)
-		_draw_dashes(pipe_z_down, WATER, t, 4.0)
+	draw_set_transform(Vector2.ZERO)
+	_draw_burst(t)
+	if gauge_at != Vector2.ZERO:
+		_draw_dial(gauge_at, 24.0)
 	_draw_valve()
 	_draw_joint(t)
 	_draw_pump()
@@ -472,10 +484,37 @@ func _draw_tank() -> void:
 		var y := tank_rect.end.y - tank_rect.size.y * float(i) / float(rules.divisions)
 		draw_line(Vector2(tank_rect.position.x, y), Vector2(tank_rect.position.x + 18.0, y), GAUGE, 3.0)
 	draw_rect(tank_rect, IRON_EDGE, false, 4.0)
-	var dial := Vector2(tank_rect.end.x + 26.0, tank_rect.position.y + 26.0)
-	draw_circle(dial, 20.0, GAUGE)
+	_draw_dial(Vector2(tank_rect.end.x + 26.0, tank_rect.position.y + 26.0), 20.0)
+
+
+## A gauge of tank C: the divisions on the first part of the arc, the red
+## zone after them; the needle stands on the water in C and goes into the red
+## as the pressure rises over the full tank.
+func _draw_dial(dial: Vector2, radius: float) -> void:
+	var from := PI * 0.75
+	var sweep := PI * 1.5
+	var full := float(c) / float(maxi(rules.c_max(), 1))
+	draw_circle(dial, radius + 3.0, IRON_EDGE)
+	draw_circle(dial, radius, GAUGE)
+	draw_arc(dial, radius * 0.78, from + sweep * (1.0 - RED_ARC), from + sweep, 12, RED_ZONE, radius * 0.3)
 	for i in rules.divisions + 1:
-		var a := PI * 0.75 + PI * 1.5 * float(i) / float(rules.divisions)
-		draw_line(dial + Vector2(cos(a), sin(a)) * 13.0, dial + Vector2(cos(a), sin(a)) * 18.0, IRON, 2.0)
-	var needle := PI * 0.75 + PI * 1.5 * full
-	draw_line(dial, dial + Vector2(cos(needle), sin(needle)) * 16.0, Color("#a02a20"), 3.0)
+		var a := from + sweep * (1.0 - RED_ARC) * float(i) / float(rules.divisions)
+		draw_line(dial + Vector2(cos(a), sin(a)) * radius * 0.65, dial + Vector2(cos(a), sin(a)) * radius * 0.9, IRON, 2.0)
+	var at := (1.0 - RED_ARC) * full + RED_ARC * (1.0 if burst else pressure())
+	var needle := from + sweep * at
+	draw_line(dial, dial + Vector2(cos(needle), sin(needle)) * radius * 0.8, NEEDLE, 3.0)
+	draw_circle(dial, 3.0, IRON)
+
+
+## The riser burst of the pressure: torn ends and water spraying out of it
+## into the boiler room, falling back down to the floor by the world clock.
+func _draw_burst(t: float) -> void:
+	if not burst or burst_at == Vector2.ZERO:
+		return
+	draw_line(burst_at + Vector2(-8, -14), burst_at + Vector2(-14, -2), PIPE, 5.0)
+	draw_line(burst_at + Vector2(8, 14), burst_at + Vector2(14, 2), PIPE, 5.0)
+	for i in 14:
+		var f := fposmod(float(i) / 14.0 + t * 1.3, 1.0)
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var p := burst_at + Vector2(side * f * (90.0 + float(i % 5) * 24.0), -sin(f * PI) * 70.0 + f * f * 260.0)
+		draw_circle(p, 5.0 + float(i % 3), WATER)
