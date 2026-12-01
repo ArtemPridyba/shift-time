@@ -297,6 +297,16 @@ func is_raining() -> bool:
 	return flow >= FLOW_MAX
 
 
+## Painted room (`world.backdrop`, D131): the pipe, riser and detector take the
+## picture's light cones and haze via `use_picture_light`.
+func use_backdrop(_config: Dictionary) -> void:
+	queue_redraw()
+
+
+func use_picture_light(light: ShaderMaterial) -> void:
+	material = light
+
+
 func _draw() -> void:
 	var nozzles := maxi(int(size.x / _nozzle_spacing), 1)
 	var gap := size.x / float(nozzles)
@@ -305,7 +315,10 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(-size.x / 2.0, -10.0), Vector2(size.x, 12.0)), PIPE_COLOR)
 	var reach := size.y * float(flow) / float(FLOW_MAX)
 	var seconds := float(_world_tick) / _per_second
+	var hide_center := kit and torch_sensor and nozzles % 2 == 1
 	for n in nozzles:
+		if hide_center and n == nozzles / 2:
+			continue
 		var x := -size.x / 2.0 + gap * (n + 0.5)
 		if not kit:
 			draw_rect(Rect2(Vector2(x - 5.0, 2.0), Vector2(10.0, 8.0)), PIPE_COLOR.darkened(0.3))
@@ -331,11 +344,12 @@ func _draw() -> void:
 func _draw_detector(seconds: float) -> void:
 	var picture := ObjectLook.picture("fire_detector")
 	var at := Vector2(0.0, -26.0)
+	var det_top := PIPE_MID + 5.0
 	if picture != null:
-		# Sheet P-03 (D258): it hangs under the pipe on its stem, the lamp is
+		# Sheet P-03 (D258): bolted under the pipe on its flange, the lamp is
 		# its dark glass dome.
-		var size := Vector2(picture.get_size()) / ObjectLook.texel("fire_detector")
-		at = Vector2(0.0, PIPE_MID + size.y * DETECTOR_LENS)
+		var dsize := Vector2(picture.get_size()) / ObjectLook.texel("fire_detector")
+		at = Vector2(0.0, det_top + dsize.y * DETECTOR_LENS)
 	var half := size.x / 2.0
 	var watch := DETECTOR_WATCH
 	if powered:
@@ -349,8 +363,8 @@ func _draw_detector(seconds: float) -> void:
 	elif not powered and not is_armed():
 		lamp = LAMP_OFF
 	if picture != null:
-		var size := Vector2(picture.get_size()) / ObjectLook.texel("fire_detector")
-		draw_texture_rect(picture, Rect2(Vector2(-size.x / 2.0, PIPE_MID), size), false)
+		var dsize := Vector2(picture.get_size()) / ObjectLook.texel("fire_detector")
+		draw_texture_rect(picture, Rect2(Vector2(-dsize.x / 2.0, det_top), dsize), false)
 		# The dome glows red while armed, blinks while it rains, is dark glass when off.
 		if lamp != LAMP_OFF:
 			draw_circle(at, 7.0, Color(lamp, 0.35 if lamp != DETECTOR_LAMP else 0.85))
@@ -377,8 +391,26 @@ func _draw_kit_pipe(gap: float) -> bool:
 	var right := size.x / 2.0
 	if riser_px > 0.0:
 		right = riser_x - RISER_PX / 2.0
-	ObjectLook.draw_region_across(self, pipe, region, Rect2(left, top, right - left, h), Color.WHITE,
-		gap * (PIPE_HEAD_AT - 0.5))
+	var nozzles := maxi(int(size.x / _nozzle_spacing), 1)
+	var offset := gap * (PIPE_HEAD_AT - 0.5)
+	if torch_sensor and nozzles % 2 == 1:
+		# Leave a plain straight pipe section in the middle where the fire
+		# detector bolts on so no hidden nozzle pokes out behind it.
+		var clear_half := 24.0
+		ObjectLook.draw_region_across(self, pipe, region, Rect2(left, top, (-clear_half) - left, h), Color.WHITE, offset)
+		ObjectLook.draw_region_across(self, pipe, region, Rect2(clear_half, top, right - clear_half, h), Color.WHITE,
+			offset + (clear_half - left))
+		var plain := Rect2(0.0, 0.0, 52.0, region.size.y)
+		draw_texture_rect_region(pipe, Rect2(-clear_half, top, clear_half * 2.0, h), plain)
+	else:
+		ObjectLook.draw_region_across(self, pipe, region, Rect2(left, top, right - left, h), Color.WHITE, offset)
+	# Cap the open left end of the horizontal pipe with a kit flange.
+	var cap := ObjectLook.picture("pipe_wall")
+	if cap != null:
+		var cap_h := 22.0
+		var cap_w := cap_h * float(cap.get_width()) / maxf(float(cap.get_height()), 1.0)
+		draw_texture_rect(cap, Rect2(left - cap_w * 0.55, PIPE_MID - cap_h / 2.0, cap_w, cap_h), false,
+			Color(0.85, 0.88, 0.92))
 	if riser_px > 0.0:
 		var esize := Vector2(elbow.get_size()) / ObjectLook.texel("sprinkler_elbow")
 		esize *= RISER_PX / (esize.x * ELBOW_RISER_SHARE)
