@@ -146,8 +146,35 @@ ITEMS = {
         ("path", [[14.6, 11], [14.6, 13.75], [12.5, 13.75], [12.5, 15.5],
                   [21.875, 15.5], [21.875, 10.1], [23.3, 10.1]]),
     ],
+    # Level 05 «Partner», scene level_12 (D244; parts from tools/level_12_layout.json).
+    "level_12": [
+        ("water", [1.2, 5, 2.2, 4]),             # 1 tank C
+        ("leave", [8.3, 11.6, 3.6, 2.3]),        # 2 the crane cab with levers T, H and plate D2
+        ("leave", [4.5, 14.2, 1.8, 0.8]),        # 3 cart G at the dead end
+        ("leave", [12, 14.6, 4, 0.8]),           # 4 cradle UP over the crane shaft
+        ("leave", [25, 14, 0.6, 1]),             # 5 lever U
+        ("leave", [25.5, 7.9, 6.5, 3.2]),        # 6 the board of the hall
+        ("leave", [31, 13, 0.8, 2]),             # 7 barrier B
+        ("leave", [36, 14.7, 1.8, 0.3]),         # 8 plate D3
+        ("leave", [39, 14.6, 4, 0.8]),           # 9 pan P over its shaft
+        ("leave", [43, 2, 2, 1]),                # 10 the pulley on the shaft wall
+        ("open", [49.4, 12.6, 1.4, 2.4]),        # 11 exit door E
+        ("line", [[14, 15], [41, 15.3]]),        # 12 the rails of the hall
+        ("line", [[2.3, 9], [2.3, 10], [21.3, 10], [21.3, 30.5], [18, 30.5]], [22.2, 20]),  # 13 the water riser
+        ("water", [1, 30.6, 6, 1.4]),            # 14 sump A
+        ("leave", [6.4, 29.4, 1.6, 1.6]),        # 15 pump M
+        ("leave", [8.4, 27.5, 3.2, 3.5]),        # 16 furnace F
+        ("leave", [12, 30.2, 4, 1.2]),           # 17 station DOWN with cart W2
+        ("leave", [16.2, 30.2, 2.6, 0.8]),       # 18 plate D1, stop U and the joint
+        ("leave", [16.9, 17, 1.2, 7]),           # 19 rope R and stone K
+        ("leave", [25.5, 23.2, 6.5, 3.2]),       # 20 the board of the boiler room
+        ("line", [[38, 30.2], [19, 30.9], [14, 31]]),  # 21 the rails of the boiler room
+        ("leave", [33.4, 29.4, 1.8, 0.8]),       # 22 cart V
+        ("leave", [37.8, 28.6, 0.4, 1.4]),       # 23 the torch
+        ("leave", [43.3, 29.6, 0.6, 1.4]),       # 24 switch S
+        ("leave", [45, 28.2, 4, 2.8]),           # 25 cage L, the heroine starts in it
+    ],
 }
-
 
 def vec_list(text: str) -> list:
     nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", text)]
@@ -238,8 +265,9 @@ def draw_room(level: str, lv: dict, numbers: bool, base: Image.Image = None) -> 
         if kind in ("line", "path"):
             d.line([(x * CELL, y * CELL) for x, y in geo], fill=ORANGE, width=8)
     for lamp in world.get("lamps", []):
-        cx, cy = float(lamp["x"]) * CELL, (ceiling + float(lamp["drop"])) * CELL
-        d.line([(cx, ceiling * CELL), (cx, cy)], fill=LAMP, width=2)
+        top = float(lamp.get("ceiling", ceiling))
+        cx, cy = float(lamp["x"]) * CELL, (top + float(lamp["drop"])) * CELL
+        d.line([(cx, top * CELL), (cx, cy)], fill=LAMP, width=2)
         d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=LAMP)
     if numbers:
         font = ImageFont.truetype(FONT, 30)
